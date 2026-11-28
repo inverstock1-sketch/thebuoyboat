@@ -1291,8 +1291,8 @@ async function initSupa(){
  }catch(e){LIVE.status="error";renderLive()}
 }
 function setSession(s){const u=s&&s.user;LIVE.uid=u?u.id:null;LIVE.email=u?(u.email||""):"";
- LIVE.owner=!!u&&SUPA.adminIds.includes(u.id);
- if(u&&LIVE.sb){const id=u.id;LIVE.sb.rpc("is_admin").then(r=>{if(LIVE.uid===id&&r&&r.data===true&&!LIVE.owner){LIVE.owner=true;render()}}).catch(()=>{})}
+ LIVE.owner=!!u&&(SUPA.adminIds.includes(u.id)||LIVE.adminUid===u.id);
+ if(u&&LIVE.sb&&LIVE.adminUid!==u.id){const id=u.id;setTimeout(()=>{LIVE.sb.rpc("is_admin").then(r=>{if(LIVE.uid===id&&r&&r.data===true){LIVE.adminUid=id;LIVE.owner=true;render()}}).catch(()=>{})},50)}
  LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u)LIVE.me=null}
 async function loadSellers(){
  const sb=LIVE.sb;if(!sb)return;
