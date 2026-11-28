@@ -62,21 +62,25 @@ grant execute on function public.is_admin() to authenticated;
 -- Make an account admin (run after that account has signed up on the site):
 -- insert into public.admins (id) select id from auth.users where email = 'islandyacht@hotmail.com' on conflict do nothing;
 
--- Registration (private): full name, address, phone and date of birth for every buyer/seller.
+-- Registration (private). Buyers: full name + phone. Sellers also: address, city, country, date of birth (18+).
 -- Only the account owner and admins can read it. It is never shown publicly.
 create table if not exists public.profiles_private (
   id uuid primary key references auth.users (id) on delete cascade,
   full_name text not null check (char_length(full_name) between 3 and 120),
-  birth_date date not null check (birth_date >= date '1900-01-01' and birth_date <= (current_date - interval '18 years')::date),
+  birth_date date check (birth_date >= date '1900-01-01' and birth_date <= (current_date - interval '18 years')::date),
   phone text not null check (char_length(phone) between 7 and 30),
-  address text not null check (char_length(address) between 5 and 200),
-  city text not null check (char_length(city) between 2 and 80),
+  address text check (char_length(address) between 5 and 200),
+  city text check (char_length(city) between 2 and 80),
   state text not null default '' check (char_length(state) <= 80),
   postal_code text not null default '' check (char_length(postal_code) <= 20),
-  country text not null check (char_length(country) between 2 and 60),
+  country text check (char_length(country) between 2 and 60),
   updated_at timestamptz not null default now()
 );
 alter table public.profiles_private enable row level security;
+-- Buyers only give name + phone, so seller fields are optional (safe to re-run).
+alter table public.profiles_private
+  alter column birth_date drop not null, alter column address drop not null,
+  alter column city drop not null, alter column country drop not null;
 
 drop policy if exists "private own or admin read" on public.profiles_private;
 create policy "private own or admin read" on public.profiles_private for select to authenticated
