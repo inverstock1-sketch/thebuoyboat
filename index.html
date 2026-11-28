@@ -91,6 +91,7 @@ nav button.shop{color:var(--accent)}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
 .card .pic{position:relative;aspect-ratio:16/10;max-width:100%}
+.card .pic[data-open],.card .pic[data-popen]{cursor:pointer}
 .card .pic svg,.card .pic img{display:block;width:100%;height:100%;object-fit:cover}
 .modal .pic img{display:block;width:100%;max-height:60vh;object-fit:cover}
 .gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:4px;background:#0B2540}
@@ -594,7 +595,7 @@ function boatCard(b){
   <div class="body" aria-disabled="true"><h3>${esc(b.title)}</h3><span class="price">${fmt(b.price)}</span>
    <span class="specs"><span>${b.year}</span><span>${b.len} ft · ${ft2m(b.len)} m</span><span>${t("types")[b.type]}</span></span>
    <span class="loc">📍 ${c.n}</span><span class="example">${t("soldNote")}</span></div></article>`;
- return `<article class="card"><div class="pic">${picOf(b)||boatSVG(b)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span>
+ return `<article class="card"><div class="pic" data-open="${b.id}" title="${esc(b.title)}">${picOf(b)||boatSVG(b)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span>
   <button class="fav" data-fav="${b.id}" aria-pressed="${fav}" aria-label="Favorite">${fav?"♥":"♡"}</button></div>
   <button class="body" data-open="${b.id}"><h3>${esc(b.title)}</h3><span class="price">${fmt(b.price)}</span>
    <span class="specs"><span>${b.year}</span><span>${b.len} ft · ${ft2m(b.len)} m</span><span>${t("types")[b.type]}</span></span>
@@ -605,7 +606,7 @@ function prodCard(p){
  if(p.sample)return `<article class="card sold"><div class="pic">${prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><div class="soldrib"><span>${t("sold")}</span></div></div>
   <div class="body" aria-disabled="true"><h3>${esc(ptitle(p))}</h3><span class="buy-row"><span class="price">${fmt(p.price)}</span></span>
    <span class="loc">📍 ${c.n}</span><span class="example">${t("soldNote")}</span></div></article>`;
- return `<article class="card"><div class="pic">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
+ return `<article class="card"><div class="pic" data-popen="${p.id}" title="${esc(ptitle(p))}">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
   <button class="body" data-popen="${p.id}"><h3>${esc(ptitle(p))}</h3>
    <span class="buy-row"><span class="price">${fmt(p.price)}</span><small>${t("buyNow")} · ${t("orOffer")}</small></span>
    <span class="loc">📍 ${c.n}</span>${p.ship?`<span class="ship">✓ ${t("ships")}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
@@ -733,7 +734,7 @@ function go(w){
 addEventListener("hashchange",render);
 
 document.addEventListener("click",e=>{
- const el=e.target.closest("button,[data-go]");if(!el)return;const d=el.dataset;
+ const el=e.target.closest("button,[data-go],[data-open],[data-popen]");if(!el)return;const d=el.dataset;
  if(d.go){e.preventDefault();go(d.go);return}
  if(d.region){S.region=d.region;$("#fCity").value="";render();return}
  if(d.type){S.type=d.type;render();return}
