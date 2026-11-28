@@ -679,12 +679,12 @@ function renderSell(){
  renderLive();
  $$("[data-sell]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sell===S.sell));
  $("#usage").innerHTML=`<span>${L.admin?"⭐ Admin":planName()}</span><span>${t("boatsW")}: <strong>${L.admin?nb+" · ∞":t("used")(nb,L.b)}</strong></span><span>${t("prodsW")}: <strong>${L.admin?np+" · ∞":t("used")(np,L.p)}</strong></span>`;
- const needAcct=LIVE.on&&!LIVE.me,full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
- $("#sellLock").hidden=!full;$("#lockTxt").textContent=needAcct?t("needAcct"):isB?t("lockBoat"):t("lockProd");
- const lb=$("#sellLock .btn");if(needAcct){lb.removeAttribute("data-go");lb.id="lockAcct";lb.textContent=t("signUp")}else{lb.dataset.go="planes";lb.id="";lb.textContent=t("seePlans")}
+ const needAcct=LIVE.on&&(LIVE.sb?!profileOK():!LIVE.me),full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
+ $("#sellLock").hidden=!full;$("#lockTxt").textContent=needAcct?(LIVE.uid?t("needReg"):t("needAcct")):isB?t("lockBoat"):t("lockProd");
+ const lb=$("#sellLock .btn");if(needAcct){lb.removeAttribute("data-go");lb.id="lockAcct";lb.textContent=LIVE.uid?t("regFinish"):t("signUp")}else{lb.dataset.go="planes";lb.id="";lb.textContent=t("seePlans")}
  $$(".photo-f").forEach(el=>el.hidden=false);
  if(typeof renderEdit==="function")renderEdit();
- if(LIVE.me){["#sPhoneIn","#pPhoneIn"].forEach(q=>{if(!$(q).value)$(q).value=LIVE.me.phone||""})}
+ {const ph=(LIVE.me&&LIVE.me.phone)||(LIVE.priv&&LIVE.priv.phone)||"";if(ph)["#sPhoneIn","#pPhoneIn"].forEach(q=>{if(!$(q).value)$(q).value=ph})}
  $("#sellForm").hidden=!isB;$("#prodForm").hidden=isB;
  $$(`#${isB?"sellForm":"prodForm"} input,#${isB?"sellForm":"prodForm"} select,#${isB?"sellForm":"prodForm"} textarea,#${isB?"sellForm":"prodForm"} button`).forEach(el=>el.disabled=full);
 }
@@ -718,6 +718,7 @@ function renderShop(){
  $("#pgrid").innerHTML=list.length?list.map(prodCard).join(""):`<div class="empty">${t("emptyProd")}</div>`;
 }
 function contactBlock(phone,offer){
+ if(LIVE.sb&&!profileOK())return `<div class="contact"><strong>${t("contactTitle")}</strong><p style="margin:0">${t("regToContact")}</p><div><button class="btn sm" type="button" data-acct>${LIVE.uid?t("regFinish"):t("signUp")}</button></div></div>`;
  return `<div class="contact"><strong>${t("contactTitle")}</strong>
   <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="price" style="user-select:all">${esc(phone)}</span><button class="btn sea sm" data-copy="${esc(phone)}">${t("copy")}</button></div>
   ${offer?`<div class="offer"><input id="offerIn" type="number" min="1" placeholder="${t("offerPh")}" aria-label="${t("offerPh")}"><button class="btn sm" data-offer>${t("offerBtn")}</button></div>`:""}</div>`;
@@ -771,7 +772,7 @@ document.addEventListener("click",e=>{
  if(d.agree!==undefined){openAgree();return}
  if(el.id==="agreeOk"){$$(".agreeIn").forEach(i=>i.checked=true);$("#scrim").hidden=true;return}
  if(d.gal){const g=$("#modal .gal");if(g)g.scrollBy({left:+d.gal*g.clientWidth,behavior:smooth()});return}
- if(el.id==="acctBtn"||el.id==="lockAcct"){openAcct();return}
+ if(el.id==="acctBtn"||el.id==="lockAcct"||d.acct!==undefined){openAcct();return}
  if(d.del){delItem(d.del,d.k,d.u);return}
  if(el.id==="acctSave"){return}
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
@@ -797,10 +798,10 @@ $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit
  if(S.edit&&S.edit.kind==="products"){if(!await saveEdit("products",item,$("#pPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("products",item,$("#pPhotoIn")))return}else{item.photos=await localPhotos($("#pPhotoIn"),MAXPH.products);S.mineP.unshift(item);if(!store.trySet("mineP",S.mineP)){item.photos=[];store.set("mineP",S.mineP)}}$("#pPhotoN").textContent="";e.target.reset();S.cat="all";location.hash="tienda";render();toast(t("published"))});
 $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  const ad={n:$("#adNameIn").value,c:$("#adCityIn").value,m:$("#adMsgIn").value,p:$("#adPhoneIn").value};
- if(LIVE.on){if(!LIVE.me){openAcct();return}if(!await liveAdd("ads",ad,null))return}else{S.ads.unshift(ad);store.set("ads",S.ads)}e.target.reset();$("#adForm").hidden=true;renderAds();toast(t("adDone"))});
+ if(LIVE.on){if(LIVE.sb&&profileOK())ensureMe();if(!LIVE.me||!profileOK()){openAcct();return}if(!await liveAdd("ads",ad,null))return}else{S.ads.unshift(ad);store.set("ads",S.ads)}e.target.reset();$("#adForm").hidden=true;renderAds();toast(t("adDone"))});
 // ---- Live accounts & shared listings ----
 Object.assign(T.es,{signUp:"Regístrate",myAcct:"Mi cuenta",needAcct:"Regístrate gratis para publicar tus anuncios.",photoL:"Foto (opcional)",
- acctTitle:"Tu cuenta de vendedor",acctLead:"Con tu cuenta publicas barcos, productos y anuncios que todos los visitantes ven.",acctName:"Tu nombre o el de tu negocio",
+ acctTitle:"Tu cuenta",acctLead:"Para comprar o vender en The BuoyBoat completa tu registro. Los campos con * son obligatorios.",acctName:"Nombre público o de tu negocio",
  acctPhone:"WhatsApp de contacto",acctCity:"Ciudad",acctSave:"Guardar cuenta",myListings:"Mis anuncios",none:"Todavía no tienes anuncios.",del:"Eliminar",
  saved:"Cuenta guardada. Ya puedes publicar.",saveErr:"No se pudo guardar. Intenta de nuevo.",uploading:"Subiendo foto…",photoErr:"La foto no se pudo subir; se publicó sin foto.",
  photoBig:"La foto debe pesar menos de 10 MB.",liveOn:n=>`En vivo: lo que publiques lo ven todos los visitantes · ${n} vendedores registrados`,
@@ -808,7 +809,7 @@ Object.assign(T.es,{signUp:"Regístrate",myAcct:"Mi cuenta",needAcct:"Regístrat
  liveFail:"No se pudo conectar con los anuncios publicados.",liveOff:"Modo de prueba: lo que publiques se guarda solo en este dispositivo.",
  localAcct:"Las cuentas funcionan cuando abres la app desde su enlace en línea. Aquí estás en modo de prueba.",deleted:"Anuncio eliminado.",adsW:"Anuncios",noWrite:"Tu acceso a esta app es solo de lectura, así que no puedes publicar."});
 Object.assign(T.en,{signUp:"Sign up",myAcct:"My account",needAcct:"Sign up for free to post your listings.",photoL:"Photo (optional)",
- acctTitle:"Your seller account",acctLead:"With an account you post boats, products and ads that every visitor sees.",acctName:"Your name or business name",
+ acctTitle:"Your account",acctLead:"To buy or sell on The BuoyBoat, complete your registration. Fields marked * are required.",acctName:"Public or business name",
  acctPhone:"Contact WhatsApp",acctCity:"City",acctSave:"Save account",myListings:"My listings",none:"You have no listings yet.",del:"Delete",
  saved:"Account saved. You can post now.",saveErr:"Could not save. Please try again.",uploading:"Uploading photo…",photoErr:"The photo could not upload; posted without a photo.",
  photoBig:"The photo must be under 10 MB.",liveOn:n=>`Live: everything you post is seen by every visitor · ${n} registered sellers`,
@@ -830,7 +831,7 @@ function cleanAd(x,u){return{rid:sid(x.id),sid:u,n:sstr(x.n,60),c:sstr(x.c,40),m
 const byNew=(a,b)=>(b.t||"").localeCompare(a.t||"");
 
 function renderLive(){
- const b=$("#acctBtn");if(b)b.textContent=LIVE.me?t("myAcct"):t("signUp");
+ const b=$("#acctBtn");if(b)b.textContent=LIVE.me||(LIVE.sb&&LIVE.uid)?t("myAcct"):t("signUp");
  const lb=$("#liveBar");if(!lb)return;
  lb.textContent=!LIVE.on?t("liveOff"):LIVE.status==="loading"?t("liveWait"):LIVE.status==="slow"?t("liveSlow"):LIVE.status==="error"?t("liveFail"):t("liveOn")(LIVE.sellers);
 }
@@ -868,8 +869,11 @@ function saveMe(){
  LIVE.q=LIVE.q.then(()=>LIVE.ref.set(body)).then(()=>true,e=>{toast(e&&e.code==="permission_denied"||e&&e.code==="not_granted"?t("noWrite"):t("saveErr"));return false});
  return LIVE.q;
 }
+function ensureMe(){if(LIVE.me||!LIVE.uid)return;const P=LIVE.priv||{},u=LIVE.pub||{};
+ LIVE.me={name:u.name||P.full_name||"",phone:u.phone||P.phone||"",city:u.city||P.city||"",plan:{id:"free"},boats:[],products:[],ads:[]}}
 async function liveAdd(kind,item,fileIn){
- if(!LIVE.me){openAcct();return false}
+ if(LIVE.sb&&profileOK())ensureMe();
+ if(!LIVE.me||!profileOK()){openAcct();return false}
  item={...item};delete item.sample;delete item.hull;delete item.stripe;
  item.agreeV=AGREE_V;LIVE.me.agreeV=AGREE_V;LIVE.me.agreedAt=new Date().toISOString();
  item.id=kind[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,6);item.at=new Date().toISOString();
@@ -910,23 +914,53 @@ function openAcctMain(){setTimeout(addLogout,0);
  const m=LIVE.me||{name:"",phone:"",city:"",boats:[],products:[],ads:[]};
  const row=(x,k,label)=>`<li><span>${esc(label)}</span><span style="display:flex;gap:6px">${k!=="ads"?`<button class="btn sm sea" type="button" data-edit="${esc(sid(x.id))}" data-k="${k}">${t("edit")}</button>`:""}<button class="btn sm danger" type="button" data-del="${esc(sid(x.id))}" data-k="${k}" data-u="${esc(LIVE.uid)}">${t("del")}</button></span></li>`;
  const items=[...m.boats.map(x=>row(x,"boats","⛵ "+sstr(x.title,80))),...m.products.map(x=>row(x,"products","🛒 "+sstr(x.title,80))),...m.ads.map(x=>row(x,"ads","📣 "+sstr(x.n,60)))];
+ const P=LIVE.priv||{};
  M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in">
   <h3>${t("acctTitle")}</h3><p style="margin:0;color:var(--muted)">${t("acctLead")}</p>
   <form class="grid2" id="acctForm">
-   <label class="full"><span>${t("acctName")}</span><input id="aName" required maxlength="60"></label>
-   <label><span>${t("acctPhone")}</span><input id="aPhone" required maxlength="30" placeholder="+1 305 555 0100"></label>
-   <label><span>${t("acctCity")}</span><input id="aCity" maxlength="60"></label>
+   ${LIVE.email?`<label class="full"><span>${t("authEmail")}</span><input value="${esc(LIVE.email)}" disabled></label>`:""}
+   <label class="full"><span>${t("regFull")} *</span><input id="aFull" required minlength="3" maxlength="120" autocomplete="name"></label>
+   <label><span>${t("regDob")} *</span><input id="aDob" type="date" required min="1900-01-01" max="${adultMax()}" autocomplete="bday"></label>
+   <label><span>${t("regPhone")} *</span><input id="aPhone" type="tel" required minlength="7" maxlength="30" placeholder="+1 305 555 0100" autocomplete="tel"></label>
+   <label class="full"><span>${t("regAddr")} *</span><input id="aAddr" required minlength="5" maxlength="200" autocomplete="street-address"></label>
+   <label><span>${t("regCity")} *</span><input id="aCity" required minlength="2" maxlength="80" autocomplete="address-level2"></label>
+   <label><span>${t("regState")}</span><input id="aState" maxlength="80" autocomplete="address-level1"></label>
+   <label><span>${t("regZip")}</span><input id="aZip" maxlength="20" autocomplete="postal-code"></label>
+   <label><span>${t("regCountry")} *</span><input id="aCountry" required minlength="2" maxlength="60" list="countryList" autocomplete="country-name"><datalist id="countryList"><option value="United States"><option value="Venezuela"><option value="Colombia"><option value="Panamá"><option value="República Dominicana"><option value="Puerto Rico"><option value="México"></datalist></label>
+   <label class="full"><span>${t("acctName")}</span><input id="aName" maxlength="60" placeholder="${t("regNamePh")}"></label>
+   <p class="full" style="margin:0;color:var(--muted);font-size:13px">🔒 ${t("regPrivate")}</p>
    <div class="full"><button class="btn" type="submit">${t("acctSave")}</button></div>
   </form>
   ${LIVE.me?`<h3 style="font-size:18px">${t("myListings")}</h3>${items.length?`<ul class="mylist">${items.join("")}</ul>`:`<p style="margin:0;color:var(--muted)">${t("none")}</p>`}`:""}
  </div>`;
- $("#aName").value=m.name;$("#aPhone").value=m.phone;$("#aCity").value=m.city;
+ const sv=(q,v)=>{$(q).value=v||""};
+ sv("#aFull",P.full_name);sv("#aDob",P.birth_date);sv("#aPhone",P.phone||m.phone);sv("#aAddr",P.address);sv("#aCity",P.city||m.city);
+ sv("#aState",P.state);sv("#aZip",P.postal_code);sv("#aCountry",P.country);sv("#aName",m.name);
  $("#acctForm").addEventListener("submit",async e=>{e.preventDefault();
-  const was=LIVE.me;LIVE.me={...m,name:$("#aName").value.trim(),phone:$("#aPhone").value.trim(),city:$("#aCity").value.trim()};
-  if(await saveMe()){toast(t("saved"));$("#scrim").hidden=true;render();go("vender")}else LIVE.me=was;
+  const v=q=>$(q).value.trim(),dob=v("#aDob");
+  if(!dob||dob>adultMax()){toast(t("regAdult"));$("#aDob").focus();return}
+  const priv={id:LIVE.uid,full_name:v("#aFull"),birth_date:dob,phone:v("#aPhone"),address:v("#aAddr"),city:v("#aCity"),state:v("#aState"),postal_code:v("#aZip"),country:v("#aCountry"),updated_at:new Date().toISOString()};
+  if(LIVE.sb){const r=await LIVE.sb.from("profiles_private").upsert(priv);if(r.error){toast(/check|violat/i.test(r.error.message||"")?t("regAdult"):t("saveErr"));return}LIVE.priv=priv}
+  LIVE.pub={name:v("#aName")||priv.full_name,phone:priv.phone,city:priv.city};
+  // Buyers stay private: the public seller row is only written once the person has posted something.
+  if(LIVE.me){const was=LIVE.me;LIVE.me={...m,...LIVE.pub};if(!await saveMe()){LIVE.me=was;return}}
+  toast(t("saved"));$("#scrim").hidden=true;render();
  });
- $("#scrim").hidden=false;$("#aName").focus();
+ $("#scrim").hidden=false;$("#aFull").focus();
 }
+// Registration is complete when the private profile has every required field (Supabase only).
+function profileOK(){if(!LIVE.sb)return true;const P=LIVE.priv;return !!(LIVE.uid&&P&&P.full_name&&P.birth_date&&P.phone&&P.address&&P.city&&P.country)}
+function adultMax(){const d=new Date();d.setFullYear(d.getFullYear()-18);return d.toISOString().slice(0,10)}
+async function loadPriv(){const sb=LIVE.sb,uid=LIVE.uid;if(!sb||!uid){LIVE.priv=null;return}
+ try{const r=await sb.from("profiles_private").select("*").eq("id",uid).maybeSingle();if(LIVE.uid===uid)LIVE.priv=r.error?null:r.data}catch(e){LIVE.priv=null}}
+Object.assign(T.es,{regFull:"Nombre completo",regDob:"Fecha de nacimiento",regPhone:"Teléfono / WhatsApp",regAddr:"Dirección (calle y número)",regCity:"Ciudad",regState:"Estado / Provincia",
+ regZip:"Código postal",regCountry:"País",regNamePh:"Nombre que verán los compradores (opcional)",regPrivate:"Tu dirección y fecha de nacimiento son privadas: solo tú y el administrador las ven. Los compradores solo ven tu nombre, ciudad y teléfono de contacto.",
+ regAdult:"Debes tener 18 años o más para registrarte.",regToContact:"Regístrate gratis para ver el teléfono del vendedor y hacer ofertas.",regFinish:"Completar registro",
+ needReg:"Completa tu registro (nombre, dirección, teléfono y fecha de nacimiento) para publicar."});
+Object.assign(T.en,{regFull:"Full name",regDob:"Date of birth",regPhone:"Phone / WhatsApp",regAddr:"Street address",regCity:"City",regState:"State / Province",
+ regZip:"ZIP / Postal code",regCountry:"Country",regNamePh:"Name buyers will see (optional)",regPrivate:"Your address and date of birth are private: only you and the site admin can see them. Buyers only see your name, city and contact phone.",
+ regAdult:"You must be 18 or older to register.",regToContact:"Sign up for free to see the seller's phone and make offers.",regFinish:"Finish registration",
+ needReg:"Finish your registration (name, address, phone and date of birth) to post."});
 
 // ---- Photos ----
 const MAXPH={boats:10,products:5};
@@ -1261,12 +1295,12 @@ Object.assign(T.es,{authTitle:"Entra o crea tu cuenta",authLead:"Crea tu cuenta 
  authSignUp:"Crear cuenta",authSignIn:"Entrar",authForgot:"Olvidé mi contraseña",authBusy:"Un momento…",authCheck:"Te enviamos un email. Ábrelo para confirmar tu cuenta y luego entra aquí.",
  authBad:"Email o contraseña incorrectos.",authExists:"Ese email ya tiene cuenta. Usa «Entrar».",authErr:"No se pudo completar. Inténtalo de nuevo.",authWeak:"La contraseña debe tener al menos 6 caracteres.",
  authReset:"Te enviamos un email para cambiar tu contraseña.",authNeedEmail:"Escribe tu email primero.",authNewPass:"Escribe tu nueva contraseña",authPassSaved:"Contraseña cambiada.",
- logout:"Cerrar sesión",loggedAs:"Conectado como",welcome:"¡Cuenta lista! Completa tus datos de vendedor."});
+ logout:"Cerrar sesión",loggedAs:"Conectado como",welcome:"¡Cuenta creada! Completa tu registro."});
 Object.assign(T.en,{authTitle:"Sign in or create your account",authLead:"Create your free account with your email to post boats and products.",authEmail:"Email",authPass:"Password (at least 6 characters)",
  authSignUp:"Create account",authSignIn:"Sign in",authForgot:"Forgot my password",authBusy:"One moment…",authCheck:"We sent you an email. Open it to confirm your account, then sign in here.",
  authBad:"Wrong email or password.",authExists:"That email already has an account. Use “Sign in”.",authErr:"Could not complete that. Please try again.",authWeak:"The password must be at least 6 characters.",
  authReset:"We sent you an email to change your password.",authNeedEmail:"Type your email first.",authNewPass:"Type your new password",authPassSaved:"Password changed.",
- logout:"Sign out",loggedAs:"Signed in as",welcome:"Account ready! Fill in your seller details."});
+ logout:"Sign out",loggedAs:"Signed in as",welcome:"Account created! Complete your registration."});
 function hex32(){return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("")}
 async function initSupa(){
  try{
@@ -1293,10 +1327,10 @@ async function initSupa(){
 function setSession(s){const u=s&&s.user;LIVE.uid=u?u.id:null;LIVE.email=u?(u.email||""):"";
  LIVE.owner=!!u&&(SUPA.adminIds.includes(u.id)||LIVE.adminUid===u.id);
  if(u&&LIVE.sb&&LIVE.adminUid!==u.id){const id=u.id;setTimeout(()=>{LIVE.sb.rpc("is_admin").then(r=>{if(LIVE.uid===id&&r&&r.data===true){LIVE.adminUid=id;LIVE.owner=true;render()}}).catch(()=>{})},50)}
- LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u)LIVE.me=null}
+ LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u){LIVE.me=null;LIVE.priv=null}}
 async function loadSellers(){
  const sb=LIVE.sb;if(!sb)return;
- const r=await sb.from("sellers").select("id,data").limit(5000);
+ const [r]=await Promise.all([sb.from("sellers").select("id,data").limit(5000),loadPriv()]);
  if(r.error){LIVE.status="error";renderLive();return}
  LIVE.status="ok";const uid=LIVE.uid,B=[],P=[],A=[];let me=null;LIVE.raw={};
  (r.data||[]).forEach(row=>{const x=row.data&&typeof row.data==="object"?row.data:{},u=String(row.id),mine=u===uid,name=sstr(x.name,40);
@@ -1337,11 +1371,11 @@ function openAuth(){
     if(r.error){msg(/registered|exists/i.test(r.error.message)?t("authExists"):/password/i.test(r.error.message)?t("authWeak"):t("authErr"));return}
     if(r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){msg(t("authExists"));return}
     if(!r.data.session){msg(t("authCheck"));return}
-    setSession(r.data.session);toast(t("welcome"));openAcctMain();
+    setSession(r.data.session);await loadPriv();toast(t("welcome"));openAcctMain();
    }else{
     const r=await sb.auth.signInWithPassword({email,password});
     if(r.error){msg(/confirm/i.test(r.error.message)?t("authCheck"):t("authBad"));return}
-    setSession(r.data.session);await loadSellers();$("#scrim").hidden=true;render();
+    setSession(r.data.session);await loadSellers();if(!profileOK()){openAcctMain();return}$("#scrim").hidden=true;render();
    }
   }catch(err){msg(t("authErr"))}
  });
