@@ -58,3 +58,6 @@ grant usage on schema public to anon, authenticated;
 grant select on public.sellers to anon, authenticated;
 grant insert, update, delete on public.sellers to authenticated;
 grant execute on function public.is_admin() to authenticated;
+
+-- Make an account admin (run after that account has signed up on the site):
+-- insert into public.admins (id) select id from auth.users where email = 'islandyacht@hotmail.com' on conflict do nothing;

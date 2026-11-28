@@ -639,7 +639,7 @@ function render(){
  $$("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
  $("#fMax").placeholder=$("#pMax").placeholder=t("noLimit");
  $("#lang-es").setAttribute("aria-pressed",S.lang==="es");$("#lang-en").setAttribute("aria-pressed",S.lang==="en");
- $("#planPill").textContent=planName();
+ $("#planPill").textContent=LIVE.owner?"⭐ Admin":planName();
  const shop=location.hash==="#tienda";
  $("#viewBoats").hidden=shop;$("#viewShop").hidden=!shop;
  $$("nav button").forEach(b=>b.setAttribute("aria-current",(b.dataset.go==="tienda"&&shop)||(b.dataset.go==="favoritos"&&S.view==="fav"&&!shop)||(b.dataset.go==="barcos"&&!shop&&S.view!=="fav")));
@@ -1291,7 +1291,9 @@ async function initSupa(){
  }catch(e){LIVE.status="error";renderLive()}
 }
 function setSession(s){const u=s&&s.user;LIVE.uid=u?u.id:null;LIVE.email=u?(u.email||""):"";
- LIVE.owner=!!u&&SUPA.adminIds.includes(u.id);LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u)LIVE.me=null}
+ LIVE.owner=!!u&&SUPA.adminIds.includes(u.id);
+ if(u&&LIVE.sb){const id=u.id;LIVE.sb.rpc("is_admin").then(r=>{if(LIVE.uid===id&&r&&r.data===true&&!LIVE.owner){LIVE.owner=true;render()}}).catch(()=>{})}
+ LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u)LIVE.me=null}
 async function loadSellers(){
  const sb=LIVE.sb;if(!sb)return;
  const r=await sb.from("sellers").select("id,data").limit(5000);
