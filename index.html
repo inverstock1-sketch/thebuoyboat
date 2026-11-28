@@ -574,7 +574,7 @@ const ownerTag=x=>x.sample?t("example"):x.mine?t("yours"):(x.seller?esc(x.seller
 const city=id=>CITIES.find(c=>c.id===id)||{id:"",r:"mia",n:"—"};
 const ptitle=p=>typeof p.title==="string"?p.title:p.title[S.lang];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-function limits(){const p=S.plan;if(p.id==="pop")return{b:5,p:20};if(p.id==="extra")return{b:p.b,p:p.p};return{b:1,p:5}}
+function limits(){if(LIVE&&LIVE.owner)return{b:200,p:500,admin:true};const p=S.plan;if(p.id==="pop")return{b:5,p:20};if(p.id==="extra")return{b:p.b,p:p.p};return{b:1,p:5}}
 function planName(){return S.plan.id==="pop"?t("planPop"):S.plan.id==="extra"?t("planExtra"):t("planFree")}
 const extraTotal=c=>c.b*PRICE.boat+c.p*PRICE.prod;
 
@@ -678,7 +678,7 @@ function renderSell(){
  const L=limits(),nb=myBoats().length,np=myProds().length,isB=S.sell==="boat";
  renderLive();
  $$("[data-sell]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sell===S.sell));
- $("#usage").innerHTML=`<span>${planName()}</span><span>${t("boatsW")}: <strong>${t("used")(nb,L.b)}</strong></span><span>${t("prodsW")}: <strong>${t("used")(np,L.p)}</strong></span>`;
+ $("#usage").innerHTML=`<span>${L.admin?"⭐ Admin":planName()}</span><span>${t("boatsW")}: <strong>${L.admin?nb+" · ∞":t("used")(nb,L.b)}</strong></span><span>${t("prodsW")}: <strong>${L.admin?np+" · ∞":t("used")(np,L.p)}</strong></span>`;
  const needAcct=LIVE.on&&!LIVE.me,full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
  $("#sellLock").hidden=!full;$("#lockTxt").textContent=needAcct?t("needAcct"):isB?t("lockBoat"):t("lockProd");
  const lb=$("#sellLock .btn");if(needAcct){lb.removeAttribute("data-go");lb.id="lockAcct";lb.textContent=t("signUp")}else{lb.dataset.go="planes";lb.id="";lb.textContent=t("seePlans")}
