@@ -324,15 +324,16 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button class="btn" type="submit" data-i="searchBtn">Buscar</button>
     </form>
     <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+    <button class="btn" type="button" id="sellProdBtn" data-i="sellProdBtn" style="margin-top:12px">+ Vende un producto</button>
   </div>
 </section>
 <section class="main">
   <div class="wrap">
     <aside class="filters" aria-label="Product filters">
       <label for="pCond"><span data-i="pCond">Condición</span><select id="pCond"></select></label>
-      <label for="pRegion"><span data-i="pRegion">Vendedor en</span><select id="pRegion"></select></label>
+      <label for="pLoc"><span data-i="sCity">Ubicación</span><select id="pLoc"></select></label>
       <label for="pMax"><span data-i="fMax">Precio máximo (USD)</span><input id="pMax" type="number" min="0" step="50"></label>
-      <label style="display:flex;align-items:center;gap:8px;text-transform:none;letter-spacing:0;font-size:14px;color:var(--ink)"><input id="pShip" type="checkbox"><span data-i="pShipF">Solo con envío a Venezuela</span></label>
+      <label for="pDeliv"><span data-i="pDelivL">Entrega</span><select id="pDeliv"></select></label>
       <label for="pSort"><span data-i="fSort">Ordenar</span><select id="pSort"></select></label>
       <button class="btn ghost" id="preset" type="button" data-i="reset">Limpiar filtros</button>
     </aside>
@@ -401,7 +402,11 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <label><span data-i="pCond">Condición</span><select id="pCondIn"></select></label>
       <label><span data-i="sPrice">Precio (USD)</span><input id="pPriceIn" type="number" min="1" required placeholder="120"></label>
       <label><span data-i="sCity">Ubicación</span><select id="pCityIn"></select></label>
-      <label class="full" style="display:flex;gap:8px;align-items:center"><input id="pShipIn" type="checkbox" style="width:auto"><span data-i="pShipL">Hago envíos a Venezuela</span></label>
+      <label><span data-i="pBrandL">Marca (opcional)</span><input id="pBrandIn" maxlength="40" data-ph="pBrandPh"></label>
+      <label><span data-i="pPartL">Modelo o N.º de parte (opcional)</span><input id="pPartIn" maxlength="40" data-ph="pPartPh"></label>
+      <label><span data-i="pQtyL">Cantidad disponible</span><input id="pQtyIn" type="number" min="1" max="9999" value="1" required></label>
+      <label><span data-i="pDelivL">Entrega</span><select id="pDelivIn"></select></label>
+      <label class="full" style="display:flex;gap:8px;align-items:center"><input id="pNegIn" type="checkbox" style="width:auto"><span data-i="pNegL">Precio negociable</span></label>
       <label class="full"><span data-i="sDesc">Descripción</span><textarea id="pDescIn" rows="3"></textarea></label>
       <label class="full"><span data-i="sPhone">WhatsApp de contacto</span><input id="pPhoneIn" required placeholder="+58 414 555 0100"></label>
       <label class="full photo-f"><span data-i="photoP">Fotos</span><input id="pPhotoIn" type="file" accept="image/*" multiple><small id="pPhotoN"></small></label>
@@ -546,6 +551,8 @@ const money=n=>"$"+n.toFixed(2);
 const ft2m=f=>(f*0.3048).toFixed(1);
 const LIVE={on:false,uid:null,owner:false,me:null,boats:[],prods:[],ads:[],sellers:0,db:null,assets:null,ref:null,q:Promise.resolve(),status:"local"};
 const boats=()=>[...(LIVE.on?LIVE.boats:S.mine.map(x=>({...x,mine:true}))),...SAMPLE];
+const DELIVS=["pickup","local","ship","intl"];
+const dv=x=>DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup");
 const prods=()=>[...(LIVE.on?LIVE.prods:S.mineP.map(x=>({...x,mine:true}))),...PSAMPLE];
 const myBoats=()=>LIVE.on?(LIVE.me?LIVE.me.boats:[]):S.mine;
 const myProds=()=>LIVE.on?(LIVE.me?LIVE.me.products:[]):S.mineP;
@@ -609,7 +616,7 @@ function prodCard(p){
  return `<article class="card"><div class="pic" data-popen="${p.id}" title="${esc(ptitle(p))}">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
   <button class="body" data-popen="${p.id}"><h3>${esc(ptitle(p))}</h3>
    <span class="buy-row"><span class="price">${fmt(p.price)}</span><small>${t("buyNow")} · ${t("orOffer")}</small></span>
-   <span class="loc">📍 ${c.n}</span>${p.ship?`<span class="ship">✓ ${t("ships")}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
+   <span class="loc">📍 ${c.n}</span>${dv(p)!=="pickup"?`<span class="ship">✓ ${t("delivs")[dv(p)]}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
 }
 function adCard(a,mine){return `<div class="ad"><span class="lbl">${t("adLbl")}${mine?"":" · "+t("example")}</span><h3>${esc(a.n)}</h3><p>${esc(typeof a.m==="string"?a.m:a.m[S.lang])}</p><span class="loc">📍 ${esc(a.c)}</span><span class="tel">${esc(a.p)}</span></div>`}
 
@@ -634,7 +641,7 @@ function render(){
  // shop filters
  $("#cats").innerHTML=Object.entries(t("cats")).map(([k,v])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${v}</button>`).join("");
  fillSelect($("#pCond"),Object.entries(t("conds")));
- fillSelect($("#pRegion"),[["all",t("anyRegion")],["mia","Miami / South Florida"],["vz","Venezuela"]]);
+ fillSelect($("#pLoc"),[["",t("anyCity")],...CITIES.map(c=>[c.id,c.n])]);fillSelect($("#pDeliv"),[["all",t("anyDeliv")],...Object.entries(t("delivs"))]);fillSelect($("#pDelivIn"),Object.entries(t("delivs")));
  fillSelect($("#pSort"),[["new",t("sortNew")],["low",t("sortLow")],["high",t("sortHigh")]]);
  // forms
  fillSelect($("#sTypeIn"),Object.entries(t("types")));fillSelect($("#sCityIn"),CITIES.map(c=>[c.id,c.n]));
@@ -689,10 +696,10 @@ function renderGrid(){
  $("#grid").innerHTML=list.length?list.map(boatCard).join(""):`<div class="empty">${S.view==="fav"?t("emptyFav"):t("empty")}</div>`;
 }
 function renderShop(){
- const q=$("#pq").value.trim().toLowerCase(),cond=$("#pCond").value||"all",reg=$("#pRegion").value||"all",max=+$("#pMax").value||Infinity,ship=$("#pShip").checked,sort=$("#pSort").value||"new";
+ const q=$("#pq").value.trim().toLowerCase(),cond=$("#pCond").value||"all",loc=$("#pLoc").value||"",max=+$("#pMax").value||Infinity,dlv=$("#pDeliv").value||"all",sort=$("#pSort").value||"new";
  let list=prods().filter(p=>{const c=city(p.city);
-  if(S.cat!=="all"&&p.cat!==S.cat)return false;if(cond!=="all"&&p.cond!==cond)return false;if(reg!=="all"&&c.r!==reg)return false;
-  if(p.price>max)return false;if(ship&&!p.ship)return false;if(q&&!(ptitle(p)+" "+c.n).toLowerCase().includes(q))return false;return true});
+  if(S.cat!=="all"&&p.cat!==S.cat)return false;if(cond!=="all"&&p.cond!==cond)return false;if(loc&&p.city!==loc)return false;
+  if(p.price>max)return false;if(dlv!=="all"&&dv(p)!==dlv)return false;if(q&&!(ptitle(p)+" "+c.n+" "+(p.brand||"")+" "+(p.part||"")).toLowerCase().includes(q))return false;return true});
  if(sort==="low")list.sort((a,b)=>a.price-b.price);else if(sort==="high")list.sort((a,b)=>b.price-a.price);
  list=[...list.filter(x=>!x.sample),...list.filter(x=>x.sample)];
  $("#pTitle").textContent=S.cat==="all"?t("pTitle"):t("cats")[S.cat];
@@ -719,7 +726,7 @@ function openProd(id){
  $("#modal").innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="pic">${galOf(p)||prodSVG(p)}</div><div class="in">
   <div class="row"><h3>${esc(ptitle(p))}</h3><span class="price" style="font-size:24px">${fmt(p.price)}</span></div>
   <div class="spec-table"><div><span>${t("cat")}</span><strong>${t("cats")[p.cat]}</strong></div><div><span>${t("cnd")}</span><strong>${t("conds")[p.cond]}</strong></div>
-   <div><span>${t("loc")}</span><strong>${c.n}</strong></div><div><span>${t("shp")}</span><strong>${p.ship?t("yes"):t("no")}</strong></div></div>
+   <div><span>${t("loc")}</span><strong>${c.n}</strong></div><div><span>${t("pDelivL")}</span><strong>${t("delivs")[dv(p)]}</strong></div>${p.brand?`<div><span>${t("pBrandS")}</span><strong>${esc(p.brand)}</strong></div>`:""}${p.part?`<div><span>${t("pPartS")}</span><strong>${esc(p.part)}</strong></div>`:""}<div><span>${t("pQtyS")}</span><strong>${p.qty||1}</strong></div>${p.neg?`<div><span>${t("sPrice")}</span><strong>${t("pNegS")}</strong></div>`:""}</div>
   ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true)}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
  $("#scrim").hidden=false;$("#modal .close").focus();
 }
@@ -761,21 +768,21 @@ document.addEventListener("click",e=>{
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
  if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="acct"?openAcct():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
- if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pRegion").value="all";$("#pShip").checked=false;$("#pSort").value="new";render();return}
+ if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";render();return}
 });
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")$("#scrim").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#scrim").hidden=true});
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.view="all";renderGrid();$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
 $("#shopSearch").addEventListener("submit",e=>{e.preventDefault();renderShop();$("#viewShop .main").scrollIntoView({behavior:smooth()})});
 ["#q","#fMake","#fCity","#fMax","#fLen","#fSort"].forEach(s=>$(s).addEventListener("input",renderGrid));
-["#pq","#pCond","#pRegion","#pMax","#pShip","#pSort"].forEach(s=>$(s).addEventListener("input",renderShop));
+["#pq","#pCond","#pLoc","#pMax","#pDeliv","#pSort"].forEach(s=>$(s).addEventListener("input",renderShop));
 $("#sellForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myBoats().length>=limits().b)return;
  const item=({id:"m"+Date.now(),title:$("#sTitleIn").value,type:$("#sTypeIn").value,city:$("#sCityIn").value,price:+$("#sPriceIn").value,year:+$("#sYearIn").value,len:+$("#sLenIn").value,
   eng:$("#sEngineIn").value,desc:$("#sDescIn").value,hrs:+$("#sHrsIn").value||0,specs:readSpecs(),phone:$("#sPhoneIn").value,hull:"#FFFFFF",stripe:"#E8590C",sample:false});
  if(S.edit&&S.edit.kind==="boats"){if(!await saveEdit("boats",item,$("#sPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("boats",item,$("#sPhotoIn")))return}else{item.photos=await localPhotos($("#sPhotoIn"),MAXPH.boats);S.mine.unshift(item);if(!store.trySet("mine",S.mine)){item.photos=[];store.set("mine",S.mine)}}$("#sPhotoN").textContent="";e.target.reset();S.view="all";if(location.hash==="#tienda")location.hash="barcos";render();toast(t("published"));$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
 $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myProds().length>=limits().p)return;
  const item=({id:"q"+Date.now(),title:$("#pTitleIn").value,cat:$("#pCatIn").value,cond:$("#pCondIn").value,price:+$("#pPriceIn").value,city:$("#pCityIn").value,
-  ship:$("#pShipIn").checked,desc:$("#pDescIn").value,phone:$("#pPhoneIn").value,sample:false});
+  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,desc:$("#pDescIn").value,phone:$("#pPhoneIn").value,sample:false});
  if(S.edit&&S.edit.kind==="products"){if(!await saveEdit("products",item,$("#pPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("products",item,$("#pPhotoIn")))return}else{item.photos=await localPhotos($("#pPhotoIn"),MAXPH.products);S.mineP.unshift(item);if(!store.trySet("mineP",S.mineP)){item.photos=[];store.set("mineP",S.mineP)}}$("#pPhotoN").textContent="";e.target.reset();S.cat="all";location.hash="tienda";render();toast(t("published"))});
 $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  const ad={n:$("#adNameIn").value,c:$("#adCityIn").value,m:$("#adMsgIn").value,p:$("#adPhoneIn").value};
@@ -807,7 +814,7 @@ function cleanBoat(x,u,name,mine){const types=Object.keys(T.en.types);return{id:
  eng:sstr(x.eng,60),desc:sstr(x.desc,800),hrs:snum(x.hrs),phone:sstr(x.phone,30),hull:"#FFFFFF",stripe:"#E8590C",photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),specs:cleanSpecs(x.specs),sample:false,t:sstr(x.at,30)}}
 function cleanProd(x,u,name,mine){const cats=Object.keys(T.en.cats).filter(k=>k!=="all"),conds=Object.keys(T.en.conds).filter(k=>k!=="all");
  return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(name,40),title:sstr(x.title,80)||"—",cat:cats.includes(x.cat)?x.cat:cats[0],
- cond:conds.includes(x.cond)?x.cond:conds[0],price:snum(x.price),city:sstr(x.city,40),ship:!!x.ship,desc:sstr(x.desc,800),phone:sstr(x.phone,30),photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
+ cond:conds.includes(x.cond)?x.cond:conds[0],price:snum(x.price),city:sstr(x.city,40),ship:!!x.ship,deliv:DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup"),brand:sstr(x.brand,40),part:sstr(x.part,40),qty:Math.min(9999,Math.max(1,Math.floor(snum(x.qty))||1)),neg:!!x.neg,desc:sstr(x.desc,800),phone:sstr(x.phone,30),photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
 function cleanAd(x,u){return{rid:sid(x.id),sid:u,n:sstr(x.n,60),c:sstr(x.c,40),m:sstr(x.m,120),p:sstr(x.p,30)}}
 const byNew=(a,b)=>(b.t||"").localeCompare(a.t||"");
 
@@ -951,6 +958,15 @@ hydratePics.pending={};
 new MutationObserver(()=>hydratePics()).observe(document.body,{childList:true,subtree:true});
 [["#sPhotoIn","#sPhotoN","boats"],["#pPhotoIn","#pPhotoN","products"]].forEach(([i,n,k])=>$(i).addEventListener("change",()=>{const c=$(i).files.length;$(n).textContent=c?t("nPhotos")(c,MAXPH[k]):""}));
 
+Object.assign(T.es,{sellProdBtn:"+ Vende un producto",pDelivL:"Entrega",anyDeliv:"Cualquiera",delivs:{pickup:"Solo recoger en persona",local:"Entrega local",ship:"Envío nacional",intl:"Envío internacional"},
+ pBrandL:"Marca (opcional)",pBrandPh:"Ej. Yamaha, Garmin",pPartL:"Modelo o N.º de parte (opcional)",pPartPh:"Ej. 6E5-45947-01",pQtyL:"Cantidad disponible",pNegL:"Precio negociable",
+ pBrandS:"Marca",pPartS:"Modelo / N.º de parte",pQtyS:"Cantidad",pNegS:"Negociable",
+ shopSub:"Compra y vende repuestos, motores, electrónica, accesorios y equipo de seguridad, nuevos, usados o surplus. Cualquier usuario registrado puede publicar según su plan."});
+Object.assign(T.en,{sellProdBtn:"+ Sell a product",pDelivL:"Delivery",anyDeliv:"Any",delivs:{pickup:"Local pickup only",local:"Local delivery",ship:"Ships nationwide",intl:"Ships internationally"},
+ pBrandL:"Brand (optional)",pBrandPh:"E.g. Yamaha, Garmin",pPartL:"Model or part # (optional)",pPartPh:"E.g. 6E5-45947-01",pQtyL:"Quantity available",pNegL:"Price negotiable",
+ pBrandS:"Brand",pPartS:"Model / part #",pQtyS:"Quantity",pNegS:"Negotiable",
+ shopSub:"Buy and sell parts, engines, electronics, accessories and safety gear, new, used or surplus. Any registered user can post based on their plan."});
+$("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(LIVE.sb&&!LIVE.uid){openAuth();return}renderSell();go("vender")});
 // ---- Detailed boat specs ----
 // [key, kind, es, en, placeholder]
 const SPEC_F=[
@@ -1077,7 +1093,7 @@ function startEdit(kind,rid){
  }else{
   $("#prodForm").reset();
   setVal("#pTitleIn",typeof x.title==="string"?x.title:"");setVal("#pCatIn",x.cat);setVal("#pCondIn",x.cond);setVal("#pPriceIn",x.price);setVal("#pCityIn",x.city);
-  $("#pShipIn").checked=!!x.ship;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);
+  setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);
  }
  renderEdit();go("vender");
 }
