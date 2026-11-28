@@ -400,9 +400,10 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <label class="full"><span data-i="pTitleL">Nombre del producto</span><input id="pTitleIn" required placeholder="Hélice de acero 14 x 19"></label>
       <label><span data-i="pCat">Categoría</span><select id="pCatIn"></select></label>
       <label><span data-i="pCond">Condición</span><select id="pCondIn"></select></label>
+      <div class="full" id="pSpecBox"></div>
       <label><span data-i="sPrice">Precio (USD)</span><input id="pPriceIn" type="number" min="1" required placeholder="120"></label>
       <label><span data-i="sCity">Ubicación</span><select id="pCityIn"></select></label>
-      <label><span data-i="pBrandL">Marca (opcional)</span><input id="pBrandIn" maxlength="40" data-ph="pBrandPh"></label>
+      <label><span data-i="pBrandL">Marca (opcional)</span><input id="pBrandIn" maxlength="40" data-ph="pBrandPh" list="pBrandList"><datalist id="pBrandList"></datalist></label>
       <label><span data-i="pPartL">Modelo o N.º de parte (opcional)</span><input id="pPartIn" maxlength="40" data-ph="pPartPh"></label>
       <label><span data-i="pQtyL">Cantidad disponible</span><input id="pQtyIn" type="number" min="1" max="9999" value="1" required></label>
       <label><span data-i="pDelivL">Entrega</span><select id="pDelivIn"></select></label>
@@ -439,7 +440,7 @@ const T={
   shopTitle:'La tienda náutica: <em>accesorios, repuestos y surplus</em>',
   shopSub:"Compra y vende repuestos, motores, electrónica, accesorios y equipo de seguridad, nuevos, usados o surplus. Muchos vendedores hacen envíos.",
   shopPh:"Busca hélices, GPS, filtros, chalecos…",pTitle:"Productos",
-  cats:{all:"Todo",accesorios:"Accesorios",repuestos:"Repuestos",motores:"Motores",electronica:"Electrónica",seguridad:"Seguridad",surplus:"Surplus"},
+  cats:{all:"Todo",accesorios:"Accesorios",repuestos:"Repuestos",motores:"Motores",electronica:"Electrónica",electrico:"Eléctrico",seguridad:"Seguridad",surplus:"Surplus"},
   conds:{all:"Cualquiera",nuevo:"Nuevo",usado:"Usado",surplus:"Surplus"},pCond:"Condición",pRegion:"Vendedor en",anyRegion:"Miami y Venezuela",
   pShipF:"Solo con envío a Venezuela",ships:"Envía a Venezuela",buyNow:"Cómpralo ya",orOffer:"o haz una oferta",
   adsTitle:"Negocios náuticos",adLbl:"Anuncio",adCtaT:"Anuncia tu negocio gratis",adCtaP:"Mecánicos, marinas, tapiceros, transporte, seguros. Durante el lanzamiento tu anuncio no cuesta nada.",adCtaB:"Crear anuncio",
@@ -475,7 +476,7 @@ const T={
   shopTitle:'The marine store: <em>accessories, parts and surplus</em>',
   shopSub:"Buy and sell parts, engines, electronics, accessories and safety gear, new, used or surplus. Many sellers ship.",
   shopPh:"Search props, GPS, filters, life jackets…",pTitle:"Products",
-  cats:{all:"All",accesorios:"Accessories",repuestos:"Parts",motores:"Engines",electronica:"Electronics",seguridad:"Safety",surplus:"Surplus"},
+  cats:{all:"All",accesorios:"Accessories",repuestos:"Parts",motores:"Engines",electronica:"Electronics",electrico:"Electrical",seguridad:"Safety",surplus:"Surplus"},
   conds:{all:"Any",nuevo:"New",usado:"Used",surplus:"Surplus"},pCond:"Condition",pRegion:"Seller in",anyRegion:"Miami and Venezuela",
   pShipF:"Only ships to Venezuela",ships:"Ships to Venezuela",buyNow:"Buy it now",orOffer:"or make an offer",
   adsTitle:"Marine businesses",adLbl:"Ad",adCtaT:"Advertise your business free",adCtaP:"Mechanics, marinas, upholstery, transport, insurance. During launch your ad costs nothing.",adCtaB:"Create ad",
@@ -532,6 +533,7 @@ const PSAMPLE=[
  ["Bomba de achique Rule 1100 GPH","Rule 1100 GPH bilge pump","repuestos","nuevo",45,"coconut-grove",true],
  ["Lote de 6 defensas inflables","Lot of 6 inflatable fenders","surplus","usado",80,"puerto-cabello",false],
  ["Radio VHF Standard Horizon GX1400","Standard Horizon GX1400 VHF radio","electronica","nuevo",160,"miami-beach",true],
+ ["Cargador de baterías ProMariner 3 bancos 12 V","ProMariner 3-bank 12 V battery charger","electrico","usado",180,"coconut-grove",true],
  ["Kit impulsor bomba de agua Mercury","Mercury water pump impeller kit","repuestos","nuevo",38,"la-guaira",false],
  ["Silla de pesca con pedestal (surplus de astillero)","Fishing chair with pedestal (yard surplus)","surplus","surplus",210,"higuerote",false]
 ].map((a,i)=>({id:"p"+i,title:{es:a[0],en:a[1]},cat:a[2],cond:a[3],price:a[4],city:a[5],ship:a[6],
@@ -585,11 +587,12 @@ function boatSVG(b){
   <path d="M60 170 Q120 166 170 172 T300 168" stroke="#fff" stroke-opacity=".5" stroke-width="2" fill="none"/></svg>`;
 }
 function prodSVG(p){
- const bg={accesorios:"#E3EEF5",repuestos:"#EDE7DD",motores:"#E2E8EE",electronica:"#E1ECEA",seguridad:"#FBE7DA",surplus:"#F3EFD9"}[p.cat]||"#E3EEF5";
+ const bg={accesorios:"#E3EEF5",repuestos:"#EDE7DD",motores:"#E2E8EE",electronica:"#E1ECEA",electrico:"#FFF4CC",seguridad:"#FBE7DA",surplus:"#F3EFD9"}[p.cat]||"#E3EEF5";
  let g="";const ink="#23384D";
  if(p.cat==="repuestos")g=`<circle cx="170" cy="106" r="14" fill="${ink}"/>${[0,120,240].map(a=>`<ellipse cx="170" cy="66" rx="16" ry="40" fill="#8FA3B5" transform="rotate(${a} 170 106)"/>`).join("")}<circle cx="170" cy="106" r="10" fill="#C9D3DC"/>`;
  else if(p.cat==="seguridad")g=`<path d="M130 60 h30 l10 14 l10 -14 h30 v96 h-80z" fill="#E8590C"/><rect x="138" y="96" width="64" height="8" fill="#F7F7F7"/><rect x="138" y="120" width="64" height="8" fill="#F7F7F7"/>`;
  else if(p.cat==="electronica")g=`<rect x="110" y="56" width="120" height="90" rx="10" fill="${ink}"/><rect x="120" y="66" width="100" height="62" rx="4" fill="#1B7FA3"/><path d="M124 116 Q150 90 170 110 T216 96" stroke="#FFD23F" stroke-width="3" fill="none"/><circle cx="200" cy="136" r="4" fill="#8FA3B5"/>`;
+ else if(p.cat==="electrico")g=`<rect x="118" y="70" width="104" height="80" rx="8" fill="${ink}"/><rect x="134" y="58" width="16" height="14" rx="2" fill="#5E7386"/><rect x="190" y="58" width="16" height="14" rx="2" fill="#5E7386"/><path d="M176 80 l-22 36 h16 l-8 26 l26 -38 h-16 l10 -24z" fill="#FFD23F"/>`;
  else if(p.cat==="motores")g=`<rect x="140" y="40" width="60" height="58" rx="12" fill="${ink}"/><rect x="156" y="98" width="28" height="56" fill="#5E7386"/><path d="M150 154 h56 l-8 12 h-48z" fill="#5E7386"/><rect x="150" y="54" width="40" height="8" rx="3" fill="#E8590C"/>`;
  else if(p.cat==="accesorios")g=`<path d="M170 46 v96 M140 70 h60" stroke="${ink}" stroke-width="8" stroke-linecap="round"/><path d="M118 118 Q170 170 222 118" stroke="${ink}" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="170" cy="44" r="10" fill="none" stroke="${ink}" stroke-width="6"/>`;
  else g=`<path d="M110 80 l60 -26 l60 26 v62 l-60 26 l-60 -26z" fill="#C9A86A"/><path d="M110 80 l60 26 l60 -26 M170 106 v62" stroke="#8A6D3B" stroke-width="3" fill="none"/><rect x="146" y="118" width="48" height="14" rx="2" fill="#F7F1E1" transform="skewY(-20) translate(0 60)"/>`;
@@ -612,11 +615,11 @@ function prodCard(p){
  const c=city(p.city);
  if(p.sample)return `<article class="card sold"><div class="pic">${prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><div class="soldrib"><span>${t("sold")}</span></div></div>
   <div class="body" aria-disabled="true"><h3>${esc(ptitle(p))}</h3><span class="buy-row"><span class="price">${fmt(p.price)}</span></span>
-   <span class="loc">📍 ${c.n}</span><span class="example">${t("soldNote")}</span></div></article>`;
+   ${psShort(p)?`<span class="specs">${esc(psShort(p))}</span>`:""}<span class="loc">📍 ${c.n}</span><span class="example">${t("soldNote")}</span></div></article>`;
  return `<article class="card"><div class="pic" data-popen="${p.id}" title="${esc(ptitle(p))}">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
   <button class="body" data-popen="${p.id}"><h3>${esc(ptitle(p))}</h3>
    <span class="buy-row"><span class="price">${fmt(p.price)}</span><small>${t("buyNow")} · ${t("orOffer")}</small></span>
-   <span class="loc">📍 ${c.n}</span>${dv(p)!=="pickup"?`<span class="ship">✓ ${t("delivs")[dv(p)]}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
+   ${psShort(p)?`<span class="specs">${esc(psShort(p))}</span>`:""}<span class="loc">📍 ${c.n}</span>${dv(p)!=="pickup"?`<span class="ship">✓ ${t("delivs")[dv(p)]}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
 }
 function adCard(a,mine){return `<div class="ad"><span class="lbl">${t("adLbl")}${mine?"":" · "+t("example")}</span><h3>${esc(a.n)}</h3><p>${esc(typeof a.m==="string"?a.m:a.m[S.lang])}</p><span class="loc">📍 ${esc(a.c)}</span><span class="tel">${esc(a.p)}</span></div>`}
 
@@ -699,7 +702,7 @@ function renderShop(){
  const q=$("#pq").value.trim().toLowerCase(),cond=$("#pCond").value||"all",loc=$("#pLoc").value||"",max=+$("#pMax").value||Infinity,dlv=$("#pDeliv").value||"all",sort=$("#pSort").value||"new";
  let list=prods().filter(p=>{const c=city(p.city);
   if(S.cat!=="all"&&p.cat!==S.cat)return false;if(cond!=="all"&&p.cond!==cond)return false;if(loc&&p.city!==loc)return false;
-  if(p.price>max)return false;if(dlv!=="all"&&dv(p)!==dlv)return false;if(q&&!(ptitle(p)+" "+c.n+" "+(p.brand||"")+" "+(p.part||"")).toLowerCase().includes(q))return false;return true});
+  if(p.price>max)return false;if(dlv!=="all"&&dv(p)!==dlv)return false;if(q&&!(ptitle(p)+" "+c.n+" "+(p.brand||"")+" "+(p.part||"")+" "+psPairs(p).map(a=>a[1]).join(" ")).toLowerCase().includes(q))return false;return true});
  if(sort==="low")list.sort((a,b)=>a.price-b.price);else if(sort==="high")list.sort((a,b)=>b.price-a.price);
  list=[...list.filter(x=>!x.sample),...list.filter(x=>x.sample)];
  $("#pTitle").textContent=S.cat==="all"?t("pTitle"):t("cats")[S.cat];
@@ -725,7 +728,7 @@ function openProd(id){
  const p=prods().find(x=>x.id===id),c=city(p.city);$("#modal").dataset.kind="p";$("#modal").dataset.id=id;
  $("#modal").innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="pic">${galOf(p)||prodSVG(p)}</div><div class="in">
   <div class="row"><h3>${esc(ptitle(p))}</h3><span class="price" style="font-size:24px">${fmt(p.price)}</span></div>
-  <div class="spec-table"><div><span>${t("cat")}</span><strong>${t("cats")[p.cat]}</strong></div><div><span>${t("cnd")}</span><strong>${t("conds")[p.cond]}</strong></div>
+  <div class="spec-table"><div><span>${t("cat")}</span><strong>${t("cats")[p.cat]}</strong></div><div><span>${t("cnd")}</span><strong>${t("conds")[p.cond]}</strong></div>${psRows(p)}
    <div><span>${t("loc")}</span><strong>${c.n}</strong></div><div><span>${t("pDelivL")}</span><strong>${t("delivs")[dv(p)]}</strong></div>${p.brand?`<div><span>${t("pBrandS")}</span><strong>${esc(p.brand)}</strong></div>`:""}${p.part?`<div><span>${t("pPartS")}</span><strong>${esc(p.part)}</strong></div>`:""}<div><span>${t("pQtyS")}</span><strong>${p.qty||1}</strong></div>${p.neg?`<div><span>${t("sPrice")}</span><strong>${t("pNegS")}</strong></div>`:""}</div>
   ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true)}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
  $("#scrim").hidden=false;$("#modal .close").focus();
@@ -782,7 +785,7 @@ $("#sellForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit
  if(S.edit&&S.edit.kind==="boats"){if(!await saveEdit("boats",item,$("#sPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("boats",item,$("#sPhotoIn")))return}else{item.photos=await localPhotos($("#sPhotoIn"),MAXPH.boats);S.mine.unshift(item);if(!store.trySet("mine",S.mine)){item.photos=[];store.set("mine",S.mine)}}$("#sPhotoN").textContent="";e.target.reset();S.view="all";if(location.hash==="#tienda")location.hash="barcos";render();toast(t("published"));$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
 $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myProds().length>=limits().p)return;
  const item=({id:"q"+Date.now(),title:$("#pTitleIn").value,cat:$("#pCatIn").value,cond:$("#pCondIn").value,price:+$("#pPriceIn").value,city:$("#pCityIn").value,
-  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,desc:$("#pDescIn").value,phone:$("#pPhoneIn").value,sample:false});
+  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,ps:readPSpecs(),desc:$("#pDescIn").value,phone:$("#pPhoneIn").value,sample:false});
  if(S.edit&&S.edit.kind==="products"){if(!await saveEdit("products",item,$("#pPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("products",item,$("#pPhotoIn")))return}else{item.photos=await localPhotos($("#pPhotoIn"),MAXPH.products);S.mineP.unshift(item);if(!store.trySet("mineP",S.mineP)){item.photos=[];store.set("mineP",S.mineP)}}$("#pPhotoN").textContent="";e.target.reset();S.cat="all";location.hash="tienda";render();toast(t("published"))});
 $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  const ad={n:$("#adNameIn").value,c:$("#adCityIn").value,m:$("#adMsgIn").value,p:$("#adPhoneIn").value};
@@ -814,7 +817,7 @@ function cleanBoat(x,u,name,mine){const types=Object.keys(T.en.types);return{id:
  eng:sstr(x.eng,60),desc:sstr(x.desc,800),hrs:snum(x.hrs),phone:sstr(x.phone,30),hull:"#FFFFFF",stripe:"#E8590C",photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),specs:cleanSpecs(x.specs),sample:false,t:sstr(x.at,30)}}
 function cleanProd(x,u,name,mine){const cats=Object.keys(T.en.cats).filter(k=>k!=="all"),conds=Object.keys(T.en.conds).filter(k=>k!=="all");
  return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(name,40),title:sstr(x.title,80)||"—",cat:cats.includes(x.cat)?x.cat:cats[0],
- cond:conds.includes(x.cond)?x.cond:conds[0],price:snum(x.price),city:sstr(x.city,40),ship:!!x.ship,deliv:DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup"),brand:sstr(x.brand,40),part:sstr(x.part,40),qty:Math.min(9999,Math.max(1,Math.floor(snum(x.qty))||1)),neg:!!x.neg,desc:sstr(x.desc,800),phone:sstr(x.phone,30),photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
+ cond:conds.includes(x.cond)?x.cond:conds[0],price:snum(x.price),city:sstr(x.city,40),ship:!!x.ship,deliv:DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup"),brand:sstr(x.brand,40),part:sstr(x.part,40),qty:Math.min(9999,Math.max(1,Math.floor(snum(x.qty))||1)),neg:!!x.neg,ps:cleanPSpecs(x.ps,x.cat),desc:sstr(x.desc,800),phone:sstr(x.phone,30),photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
 function cleanAd(x,u){return{rid:sid(x.id),sid:u,n:sstr(x.n,60),c:sstr(x.c,40),m:sstr(x.m,120),p:sstr(x.p,30)}}
 const byNew=(a,b)=>(b.t||"").localeCompare(a.t||"");
 
@@ -1037,6 +1040,89 @@ function specChips(b){
 (()=>{const az=SAMPLE.find(b=>b.title==="Azimut 55 Fly");if(az)az.specs={make:"Azimut",model:"55 Fly",fuel:"diesel",engHp:"2x 725 HP",gen:"Onan 13.5 kW",genHrs:950,beam:15.7,draft:4.3,hullM:"fg",cabins:3,heads:2,berths:6,fuelCap:660,waterCap:150,cruise:26,maxSpd:31,tender:"AB 10 ft + Yamaha 30 HP",elec:["gps","radar","auto","vhf","ais","sat"],equip:["ac","water","bow","stab","inv","hyd","uwl","ice","wind"],more:"Mantenimiento al día / service up to date."};
  const sm=SAMPLE.find(b=>b.title==="Sunseeker Manhattan 60");if(sm)sm.specs={make:"Sunseeker",model:"Manhattan 60",fuel:"diesel",gen:"Kohler 17 kW",beam:16,draft:4.6,hullM:"fg",cabins:4,heads:3,berths:8,cruise:24,maxSpd:30,tender:"Williams 325 Jet",elec:["gps","radar","auto","vhf"],equip:["ac","bow","hyd","davit","ice"]}})();
 
+// ---- Product specs by category (engines, electronics, electrical, parts) ----
+// field: [key, kind, es, en, placeholder|options, required]
+function pspecDef(){if(pspecDef.d)return pspecDef.d;
+ const VOLT={"12dc":["12 V DC","12 V DC"],"24dc":["24 V DC","24 V DC"],"dual":["12 / 24 V DC","12 / 24 V DC"],"32dc":["32 V DC","32 V DC"],"48dc":["48 V DC","48 V DC"],
+  "120ac":["110–120 V AC","110–120 V AC"],"240ac":["220–240 V AC","220–240 V AC"],multi:["Multivoltaje","Multi-voltage"],other:["Otro","Other"]};
+ return pspecDef.d={
+ motores:{brands:["Yamaha","Mercury","Suzuki","Honda","Evinrude","Tohatsu","Volvo Penta","MerCruiser","Yanmar","Cummins","Caterpillar","MAN","Detroit Diesel","John Deere","Kohler","Onan","Northern Lights"],f:[
+  ["hp","num","Potencia (HP)","Horsepower (HP)","150",1],
+  ["etype","sel","Tipo de motor","Engine type",{out:["Fuera de borda","Outboard"],inb:["Interno (inboard)","Inboard"],sd:["Dentro-fuera (sterndrive)","Sterndrive (I/O)"],jet:["Jet","Jet drive"],pod:["Pod (IPS / Zeus)","Pod drive (IPS / Zeus)"],gen:["Generador","Generator"],troll:["Motor de pesca (trolling)","Trolling motor"],other:["Otro","Other"]},1],
+  ["fuel","sel","Combustible","Fuel",{gas:["Gasolina","Gasoline"],diesel:["Diésel","Diesel"],elec:["Eléctrico","Electric"],other:["Otro","Other"]},1],
+  ["stroke","sel","Tiempos","Stroke",{s4:["4 tiempos","4-stroke"],s2:["2 tiempos","2-stroke"],na:["No aplica (eléctrico)","N/A (electric)"]},1],
+  ["cyl","num","Número de cilindros","Number of cylinders","4"],
+  ["year","num","Año del motor","Engine year","2020"],
+  ["hours","num","Horas de uso","Engine hours","350"],
+  ["shaft","sel","Largo de pata (fuera de borda)","Shaft length (outboard)",{s15:['15" corta','15" short'],s20:['20" larga','20" long'],s25:['25" extra larga (XL)','25" extra long (XL)'],s30:['30" XXL','30" XXL'],na:["No aplica","N/A"]}],
+  ["start","sel","Arranque","Starting",{el:["Eléctrico","Electric"],man:["Manual","Manual (pull)"],both:["Eléctrico y manual","Electric and manual"]}],
+  ["ctrl","sel","Controles","Controls",{mech:["Mecánicos","Mechanical"],dig:["Digitales (DTS / DEC)","Digital (DTS / DEC)"],tiller:["Caña (tiller)","Tiller"],none:["No incluye","Not included"]}],
+  ["cool","sel","Enfriamiento","Cooling",{raw:["Agua de mar","Raw water"],closed:["Circuito cerrado (agua dulce)","Closed / freshwater"],air:["Aire","Air"]}],
+  ["serial","text","N.º de serie (opcional)","Serial number (optional)","6ML-1023456"],
+  ["incl","text","Incluye","Includes",["Hélice, controles, cables, tanque","Prop, controls, cables, tank"]]]},
+ electronica:{brands:["Garmin","Raymarine","Simrad","Lowrance","Furuno","Humminbird","B&G","Standard Horizon","Icom","Cobra","Uniden","Vesper","em-trak","FLIR","KVH","Fusion","JL Audio","Starlink"],f:[
+  ["eqtype","sel","Tipo de equipo","Equipment type",{gps:["GPS / plotter","GPS / chartplotter"],combo:["GPS + sonda (combo)","GPS + fishfinder combo"],sonar:["Sonda / fishfinder","Fishfinder / sonar"],mfd:["Pantalla multifunción (MFD)","Multifunction display (MFD)"],radar:["Radar","Radar"],vhf:["Radio VHF fija","VHF radio (fixed)"],vhfh:["Radio VHF portátil","VHF radio (handheld)"],ssb:["Radio SSB / HF","SSB / HF radio"],ais:["AIS","AIS"],auto:["Piloto automático","Autopilot"],xdcr:["Transductor","Transducer"],inst:["Instrumentos / medidores","Instruments / gauges"],ant:["Antena","Antenna"],cam:["Cámara térmica / cámara","Thermal camera / camera"],sat:["TV satelital / Starlink / Wi-Fi","Satellite TV / Starlink / Wi-Fi"],audio:["Equipo de sonido","Stereo / audio"],other:["Otro","Other"]},1],
+  ["volt","sel","Voltaje","Voltage",VOLT,1],
+  ["screen","num","Pantalla (pulgadas)","Screen size (in)","9"],
+  ["power","text","Potencia / alcance","Power / range","25 W · 4 kW · 48 nm"],
+  ["net","sel","Conexión","Connectivity",{n2k:["NMEA 2000","NMEA 2000"],n0183:["NMEA 0183","NMEA 0183"],both:["NMEA 2000 y 0183","NMEA 2000 and 0183"],eth:["Red Ethernet de la marca","Brand Ethernet network"],wifi:["Wi-Fi / Bluetooth","Wi-Fi / Bluetooth"],none:["Ninguna","None"]}],
+  ["charts","text","Cartas / mapas incluidos","Charts / maps included","Navionics+ Caribe"],
+  ["incl","text","Incluye","Includes",["Transductor, soporte, cables, tapa","Transducer, mount, cables, cover"]]]},
+ electrico:{brands:["Victron","Mastervolt","Blue Sea Systems","ProMariner","Xantrex","Magnum","Optima","Battle Born","Lifeline","Trojan","Interstate","Marinco","Balmar","Lumitec","Rule","Johnson Pump","Lewmar","Ancor"],f:[
+  ["etype","sel","Tipo de producto","Product type",{batt:["Batería","Battery"],chg:["Cargador de baterías","Battery charger"],inv:["Inversor / inversor-cargador","Inverter / inverter-charger"],alt:["Alternador","Alternator"],starter:["Motor de arranque","Starter motor"],solar:["Panel / controlador solar","Solar panel / controller"],shore:["Toma de muelle (shore power)","Shore power"],panel:["Panel / breakers / switches","Panel / breakers / switches"],wire:["Cable / terminales","Wire / terminals"],light:["Luces / LED","Lights / LED"],pump:["Bomba","Pump"],winch:["Motor de molinete / winche","Windlass / winch motor"],iso:["Transformador / aislador","Transformer / isolator"],other:["Otro","Other"]},1],
+  ["volt","sel","Voltaje","Voltage",VOLT,1],
+  ["amps","text","Amperaje / capacidad","Amperage / capacity","100 Ah · 30 A"],
+  ["watts","num","Potencia (W)","Power (W)","2000"],
+  ["phase","sel","Corriente","Current",{dc:["Continua (DC)","DC"],ac:["Alterna (AC)","AC"],both:["AC y DC","AC and DC"]}],
+  ["chem","sel","Tipo de batería","Battery type",{agm:["AGM","AGM"],gel:["Gel","Gel"],flood:["Ácido (plomo)","Flooded lead-acid"],li:["Litio (LiFePO4)","Lithium (LiFePO4)"],na:["No aplica","N/A"]}],
+  ["incl","text","Incluye","Includes",["Cables, fusible, manual","Cables, fuse, manual"]]]},
+ repuestos:{brands:["Yamaha","Mercury","Suzuki","Volvo Penta","MerCruiser","Yanmar","Cummins","Caterpillar","Racor","Sierra","Quicksilver","Jabsco"],f:[
+  ["fits","text","Compatible con (marca / modelo)","Fits (make / model)","Yamaha F250, Mercury Verado 300"],
+  ["oem","sel","Original o alternativo","OEM or aftermarket",{oem:["Original (OEM)","OEM"],alt:["Alternativo","Aftermarket"]}]]}
+ }}
+function psFields(cat){return (pspecDef()[cat]||{f:[]}).f}
+function psL(o){return o[S.lang==="es"?0:1]}
+function cleanPSpecs(x,cat){
+ if(!x||typeof x!=="object")return {};const o={};
+ psFields(cat).forEach(([k,kind,,,opt])=>{const v=x[k];if(v==null||v==="")return;
+  if(kind==="num"){if(Number.isFinite(+v)&&+v>=0)o[k]=Math.min(+v,1e6)}else if(kind==="sel"){if(opt[v])o[k]=v}else o[k]=sstr(String(v),60)});
+ return o;
+}
+function readPSpecs(){
+ const o={};psFields($("#pCatIn").value).forEach(([k,kind])=>{const el=$("#ps_"+k);if(!el)return;const v=el.value.trim();if(v!=="")o[k]=kind==="num"?+v:v});return o;
+}
+function renderPSpec(vals){
+ const box=$("#pSpecBox");if(!box)return;const cat=$("#pCatIn").value,def=pspecDef()[cat];
+ if(vals===undefined){vals={};$$("#pSpecBox [id^=ps_]").forEach(el=>{if(el.value!=="")vals[el.id.slice(3)]=el.value})}
+ const dl=$("#pBrandList");if(dl)dl.innerHTML=(def?def.brands:[]).map(b=>`<option value="${esc(b)}">`).join("");
+ if(!def){box.innerHTML="";return}
+ const title={motores:["Datos del motor","Engine details"],electronica:["Datos del equipo electrónico","Electronics details"],electrico:["Datos del equipo eléctrico","Electrical details"],repuestos:["Datos del repuesto","Part details"]}[cat];
+ const f=def.f.map(([k,kind,es,en,opt,req])=>{const lab=`<span>${esc(psL([es,en]))}${req?' <b style="color:#E8590C">*</b>':""}</span>`,r=req?" required":"";
+  if(kind==="sel")return `<label>${lab}<select id="ps_${k}"${r}><option value="">—</option>${Object.entries(opt).map(([v,l])=>`<option value="${v}">${esc(psL(l))}</option>`).join("")}</select></label>`;
+  return `<label>${lab}<input id="ps_${k}"${r} ${kind==="num"?'type="number" min="0" step="any"':'maxlength="60"'} placeholder="${esc(Array.isArray(opt)?psL(opt):(opt||""))}"></label>`}).join("");
+ const note=def.f.some(a=>a[5])?`<small style="color:var(--muted)">${psL(["* Obligatorio. Lo demás es opcional, pero ayuda a vender.","* Required. Everything else is optional but helps it sell."])}</small>`:"";
+ box.innerHTML=`<div class="specbox"><strong>${psL(title)}</strong><div class="grid2">${f}</div>${note}</div>`;
+ Object.entries(vals||{}).forEach(([k,v])=>{const el=$("#ps_"+k);if(el)el.value=v==null?"":v});
+}
+function psPairs(p){
+ const s=p&&p.ps||{};return psFields(p&&p.cat).filter(([k])=>s[k]!==undefined&&s[k]!=="").map(([k,kind,es,en,opt])=>{
+  let v=s[k];if(kind==="sel")v=opt[v]?psL(opt[v]):"";else if(kind==="num")v=(+v).toLocaleString("en-US");return [psL([es,en]).replace(/ \(opcional\)| \(optional\)/,""),String(v)]}).filter(a=>a[1]);
+}
+function psRows(p){return psPairs(p).map(([l,v])=>`<div><span>${esc(l)}</span><strong>${esc(v)}</strong></div>`).join("")}
+function psShort(p){
+ const s=p&&p.ps||{},d=pspecDef()[p&&p.cat];if(!d)return "";const lab=k=>{const f=d.f.find(a=>a[0]===k);return f&&s[k]&&f[4][s[k]]?psL(f[4][s[k]]):""};
+ if(p.cat==="motores")return [s.hp?s.hp+" HP":"",lab("etype"),lab("fuel"),lab("stroke")].filter(Boolean).join(" · ");
+ if(p.cat==="electronica"||p.cat==="electrico")return [lab(p.cat==="electronica"?"eqtype":"etype"),lab("volt")].filter(Boolean).join(" · ");
+ if(p.cat==="repuestos")return s.fits?psL(["Para ","Fits "])+s.fits:"";return "";
+}
+$("#pCatIn").addEventListener("change",()=>renderPSpec({}));
+$("#prodForm").addEventListener("reset",()=>setTimeout(()=>renderPSpec({}),0));
+{const _baseRender=render;render=function(){const r=_baseRender.apply(this,arguments);renderPSpec();return r}}
+renderPSpec({});
+// Showcase specs on sample products
+(()=>{const set=(cat,ps)=>{const p=PSAMPLE.find(x=>x.cat===cat);if(p)p.ps=ps};
+ set("motores",{hp:40,etype:"out",fuel:"gas",stroke:"s4",cyl:3,year:2016});set("electronica",{eqtype:"combo",volt:"12dc",screen:9});set("electrico",{etype:"chg",volt:"12dc",amps:"3 x 10 A"});})();
+
 // ---- Brands ----
 const BRANDS=["Absolute", "Albemarle", "Aquila", "Axopar", "Azimut", "Bavaria", "Bayliner", "Beneteau", "Benetti", "Bertram", "Blackfin", "Boston Whaler", "Cabo", "Carver", "Catalina", "Caymas", "Chaparral", "Chris-Craft", "Cigarette", "Cobalt", "Cobia", "Contender", "Cranchi", "Crownline", "Cruisers Yachts", "Donzi", "Edgewater", "Everglades", "Fairline", "Ferretti", "Formula", "Fountain", "Fountaine Pajot", "Freeman", "Galeon", "Glasstream", "Grady-White", "Grand Banks", "Hatteras", "Hinckley", "Hunter", "Hydra-Sports", "Intrepid", "Invincible", "Jeanneau", "Key West", "Lagoon", "Larson", "Leopard", "Mainship", "Mako", "Mangusta", "Marquis", "MasterCraft", "Meridian", "Midnight Express", "Monterey", "Nautique", "Nor-Tech", "Nordhavn", "Ocean Alexander", "Ocean Yachts", "Parker", "Pathfinder", "Pershing", "Post", "Prestige", "Princess", "Pursuit", "Regal", "Regulator", "Riva", "Riviera", "Robalo", "Sailfish", "Sanlorenzo", "Scout", "Sea Fox", "Sea Hunt", "Sea Pro", "Sea Ray", "Sealine", "SeaVee", "Silverton", "Southport", "Sportsman", "Sunseeker", "Tiara", "Twin Vee", "Valhalla", "Viking", "Wellcraft", "Yamaha", "Yellowfin"];
 function brandOf(b){const m=b.specs&&b.specs.make;if(m){const f=BRANDS.find(x=>x.toLowerCase()===String(m).toLowerCase());return f||String(m)}
@@ -1093,7 +1179,7 @@ function startEdit(kind,rid){
  }else{
   $("#prodForm").reset();
   setVal("#pTitleIn",typeof x.title==="string"?x.title:"");setVal("#pCatIn",x.cat);setVal("#pCondIn",x.cond);setVal("#pPriceIn",x.price);setVal("#pCityIn",x.city);
-  setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);
+  renderPSpec(x.ps||{});setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);
  }
  renderEdit();go("vender");
 }
