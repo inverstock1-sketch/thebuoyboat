@@ -415,7 +415,9 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
 <div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPA={url:"https://lctyeidaggzlxbnbfmks.supabase.co",key:"sb_publishable_6PgfORe18wAJ1MgnexJRyQ_iQNrsyoV",adminIds:[]};
 const T={
  es:{navBoats:"Barcos",navShop:"Tienda",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
   launchTag:"Lanzamiento",launchTxt:"Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.",
@@ -547,7 +549,7 @@ const prods=()=>[...(LIVE.on?LIVE.prods:S.mineP.map(x=>({...x,mine:true}))),...P
 const myBoats=()=>LIVE.on?(LIVE.me?LIVE.me.boats:[]):S.mine;
 const myProds=()=>LIVE.on?(LIVE.me?LIVE.me.products:[]):S.mineP;
 const photosOf=x=>{const a=Array.isArray(x.photos)?x.photos:[];return x.photo&&/^[0-9a-f]{32}$/.test(x.photo)?[{a:x.photo},...a]:a};
-const imgTag=(f,x)=>f.a&&/^[0-9a-f]{32}$/.test(f.a)?`<img src="/_blob/${f.a}" alt="" loading="lazy">`:f.d&&/^[A-Za-z0-9_-]{1,60}$/.test(f.d)?`<img data-ph="${esc(x.sid||"")}|${f.d}" alt="">`:f.u&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.u)?`<img src="${f.u}" alt="">`:"";
+const imgTag=(f,x)=>f.a&&/^[0-9a-f]{32}$/.test(f.a)?`<img src="${blobUrl(f.a)}" alt="" loading="lazy">`:f.d&&/^[A-Za-z0-9_-]{1,60}$/.test(f.d)?`<img data-ph="${esc(x.sid||"")}|${f.d}" alt="">`:f.u&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(f.u)?`<img src="${f.u}" alt="">`:"";
 const picOf=x=>{const f=photosOf(x)[0];return f?imgTag(f,x):""};
 const galOf=x=>{const L=photosOf(x).map(f=>imgTag(f,x)).filter(Boolean);return L.length>1?`<div class="gal">${L.join("")}</div><button type="button" class="garr l" data-gal="-1" aria-label="Previous">‹</button><button type="button" class="garr r" data-gal="1" aria-label="Next">›</button><span class="gcount">📷 ${L.length}</span>`:L[0]||""};
 const ownerTag=x=>x.sample?t("example"):x.mine?t("yours"):(x.seller?esc(x.seller):"");
@@ -814,6 +816,7 @@ function renderLive(){
  lb.textContent=!LIVE.on?t("liveOff"):LIVE.status==="loading"?t("liveWait"):LIVE.status==="slow"?t("liveSlow"):LIVE.status==="error"?t("liveFail"):t("liveOn")(LIVE.sellers);
 }
 async function initLive(){
+ if(SUPA.url&&!SUPA.url.startsWith("__"))return initSupa();
  try{
   if(!window.claude||typeof claude.use!=="function")return;
   const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
@@ -880,7 +883,8 @@ async function delItem(rid,kind,u){
  toast(t("deleted"));
  if($("#modal").dataset.kind==="acct")openAcct();else $("#scrim").hidden=true;
 }
-function openAcct(){
+function openAcct(){if(LIVE.sb&&!LIVE.uid)return openAuth();openAcctMain()}
+function openAcctMain(){setTimeout(addLogout,0);
  const M=$("#modal");M.dataset.kind="acct";M.dataset.id="";
  if(!LIVE.on){M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in"><h3>${t("acctTitle")}</h3><p>${t("localAcct")}</p></div>`;
   $("#scrim").hidden=false;M.querySelector(".close").focus();return}
@@ -1137,6 +1141,117 @@ function sceneSVG(b){
 }
 Object.assign(T.es,{sold:"VENDIDO",soldNote:"Anuncio de muestra · vendido"});
 Object.assign(T.en,{sold:"SOLD",soldNote:"Sample listing · sold"});
+
+
+// ---- Supabase: public accounts, listings and photos ----
+function blobUrl(id){return SUPA.url&&!SUPA.url.startsWith("__")?SUPA.url+"/storage/v1/object/public/photos/"+id+".jpg":"/_blob/"+id}
+Object.assign(T.es,{authTitle:"Entra o crea tu cuenta",authLead:"Crea tu cuenta gratis con tu email para publicar barcos y productos.",authEmail:"Email",authPass:"Contraseña (mínimo 6 caracteres)",
+ authSignUp:"Crear cuenta",authSignIn:"Entrar",authForgot:"Olvidé mi contraseña",authBusy:"Un momento…",authCheck:"Te enviamos un email. Ábrelo para confirmar tu cuenta y luego entra aquí.",
+ authBad:"Email o contraseña incorrectos.",authExists:"Ese email ya tiene cuenta. Usa «Entrar».",authErr:"No se pudo completar. Inténtalo de nuevo.",authWeak:"La contraseña debe tener al menos 6 caracteres.",
+ authReset:"Te enviamos un email para cambiar tu contraseña.",authNeedEmail:"Escribe tu email primero.",authNewPass:"Escribe tu nueva contraseña",authPassSaved:"Contraseña cambiada.",
+ logout:"Cerrar sesión",loggedAs:"Conectado como",welcome:"¡Cuenta lista! Completa tus datos de vendedor."});
+Object.assign(T.en,{authTitle:"Sign in or create your account",authLead:"Create your free account with your email to post boats and products.",authEmail:"Email",authPass:"Password (at least 6 characters)",
+ authSignUp:"Create account",authSignIn:"Sign in",authForgot:"Forgot my password",authBusy:"One moment…",authCheck:"We sent you an email. Open it to confirm your account, then sign in here.",
+ authBad:"Wrong email or password.",authExists:"That email already has an account. Use “Sign in”.",authErr:"Could not complete that. Please try again.",authWeak:"The password must be at least 6 characters.",
+ authReset:"We sent you an email to change your password.",authNeedEmail:"Type your email first.",authNewPass:"Type your new password",authPassSaved:"Password changed.",
+ logout:"Sign out",loggedAs:"Signed in as",welcome:"Account ready! Fill in your seller details."});
+function hex32(){return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("")}
+async function initSupa(){
+ try{
+  if(!window.supabase||typeof supabase.createClient!=="function"){LIVE.status="error";renderLive();return}
+  const sb=supabase.createClient(SUPA.url,SUPA.key);
+  LIVE.sb=sb;LIVE.on=true;LIVE.status="loading";LIVE.raw={};
+  LIVE.db={doc(p){const m=/^sellers\/([0-9a-f-]{36})$/.exec(p);return{
+   async set(body){if(!m)throw new Error("path");
+    const row={id:m[1],data:body,updated_at:new Date().toISOString()};
+    const r=m[1]===LIVE.uid?await sb.from("sellers").upsert(row):await sb.from("sellers").update({data:body,updated_at:row.updated_at}).eq("id",m[1]);
+    if(r.error)throw r.error;setTimeout(loadSellers,200)},
+   async delete(){},async get(){return{exists:false}}}}};
+  LIVE.assets={async upload(blob){const id=hex32();const r=await sb.storage.from("photos").upload(id+".jpg",blob,{contentType:"image/jpeg",upsert:false});if(r.error)throw r.error;return{id}}};
+  const {data}=await sb.auth.getSession();setSession(data&&data.session);
+  sb.auth.onAuthStateChange((ev,s)=>{const before=LIVE.uid;setSession(s);
+   if(ev==="PASSWORD_RECOVERY")setTimeout(openNewPass,0);
+   if(before!==LIVE.uid)loadSellers();else render()});
+  render();
+  const timer=setTimeout(()=>{if(LIVE.status==="loading"){LIVE.status="slow";renderLive()}},10000);
+  await loadSellers();clearTimeout(timer);
+  sb.channel("sellers-live").on("postgres_changes",{event:"*",schema:"public",table:"sellers"},()=>{clearTimeout(initSupa.t);initSupa.t=setTimeout(loadSellers,500)}).subscribe();
+ }catch(e){LIVE.status="error";renderLive()}
+}
+function setSession(s){const u=s&&s.user;LIVE.uid=u?u.id:null;LIVE.email=u?(u.email||""):"";
+ LIVE.owner=!!u&&SUPA.adminIds.includes(u.id);LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u)LIVE.me=null}
+async function loadSellers(){
+ const sb=LIVE.sb;if(!sb)return;
+ const r=await sb.from("sellers").select("id,data").limit(5000);
+ if(r.error){LIVE.status="error";renderLive();return}
+ LIVE.status="ok";const uid=LIVE.uid,B=[],P=[],A=[];let me=null;LIVE.raw={};
+ (r.data||[]).forEach(row=>{const x=row.data&&typeof row.data==="object"?row.data:{},u=String(row.id),mine=u===uid,name=sstr(x.name,40);
+  LIVE.raw[u]=x;
+  (Array.isArray(x.boats)?x.boats:[]).slice(0,200).forEach(i=>i&&B.push(cleanBoat(i,u,name,mine)));
+  (Array.isArray(x.products)?x.products:[]).slice(0,500).forEach(i=>i&&P.push(cleanProd(i,u,name,mine)));
+  (Array.isArray(x.ads)?x.ads:[]).slice(0,20).forEach(i=>i&&A.push(cleanAd(i,u)));
+  if(mine)me={agreeV:sstr(x.agreeV,10),agreedAt:sstr(x.agreedAt,30),name:sstr(x.name,60),phone:sstr(x.phone,30),city:sstr(x.city,60),plan:x.plan&&typeof x.plan==="object"?x.plan:{id:"free"},
+   boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[]};
+ });
+ LIVE.boats=B.sort(byNew);LIVE.prods=P.sort(byNew);LIVE.ads=A;LIVE.sellers=(r.data||[]).length;LIVE.me=me;
+ if(me&&["free","pop","extra"].includes(me.plan.id)){S.plan=me.plan.id==="extra"?{id:"extra",b:snum(me.plan.b),p:snum(me.plan.p)}:{id:me.plan.id}}
+ render();
+}
+function openAuth(){
+ const M=$("#modal");M.dataset.kind="auth";M.dataset.id="";
+ M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in">
+  <h3>${t("authTitle")}</h3><p style="margin:0;color:var(--muted)">${t("authLead")}</p>
+  <form class="grid2" id="authForm">
+   <label class="full"><span>${t("authEmail")}</span><input id="auEmail" type="email" required maxlength="120" autocomplete="email"></label>
+   <label class="full"><span>${t("authPass")}</span><input id="auPass" type="password" required minlength="6" maxlength="72" autocomplete="current-password"></label>
+   <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" type="submit" data-mode="up">${t("authSignUp")}</button>
+    <button class="btn sea" type="submit" data-mode="in">${t("authSignIn")}</button>
+    <button class="btn ghost sm" type="button" id="auForgot">${t("authForgot")}</button>
+   </div>
+   <p class="full" id="auMsg" style="margin:0;color:var(--muted)"></p>
+  </form></div>`;
+ const msg=s=>{$("#auMsg").textContent=s};
+ let mode="up";M.querySelectorAll("#authForm [data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode}));
+ $("#authForm").addEventListener("submit",async e=>{e.preventDefault();
+  const email=$("#auEmail").value.trim(),password=$("#auPass").value;
+  if(password.length<6){msg(t("authWeak"));return}
+  msg(t("authBusy"));const sb=LIVE.sb;
+  try{
+   if(mode==="up"){
+    const r=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+    if(r.error){msg(/registered|exists/i.test(r.error.message)?t("authExists"):/password/i.test(r.error.message)?t("authWeak"):t("authErr"));return}
+    if(r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){msg(t("authExists"));return}
+    if(!r.data.session){msg(t("authCheck"));return}
+    setSession(r.data.session);toast(t("welcome"));openAcctMain();
+   }else{
+    const r=await sb.auth.signInWithPassword({email,password});
+    if(r.error){msg(/confirm/i.test(r.error.message)?t("authCheck"):t("authBad"));return}
+    setSession(r.data.session);await loadSellers();$("#scrim").hidden=true;render();
+   }
+  }catch(err){msg(t("authErr"))}
+ });
+ $("#auForgot").addEventListener("click",async()=>{const email=$("#auEmail").value.trim();if(!email){msg(t("authNeedEmail"));return}
+  msg(t("authBusy"));const r=await LIVE.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});msg(r.error?t("authErr"):t("authReset"))});
+ $("#scrim").hidden=false;$("#auEmail").focus();
+}
+function openNewPass(){
+ const M=$("#modal");M.dataset.kind="pass";M.dataset.id="";
+ M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in"><h3>${t("authNewPass")}</h3>
+  <form class="grid2" id="npForm"><label class="full"><span>${t("authPass")}</span><input id="npPass" type="password" required minlength="6" maxlength="72" autocomplete="new-password"></label>
+  <div class="full"><button class="btn" type="submit">${t("acctSave")}</button></div><p class="full" id="npMsg" style="margin:0;color:var(--muted)"></p></form></div>`;
+ $("#npForm").addEventListener("submit",async e=>{e.preventDefault();const r=await LIVE.sb.auth.updateUser({password:$("#npPass").value});
+  if(r.error){$("#npMsg").textContent=t("authErr");return}toast(t("authPassSaved"));$("#scrim").hidden=true});
+ $("#scrim").hidden=false;$("#npPass").focus();
+}
+function addLogout(){
+ if(!LIVE.sb||!LIVE.uid)return;const box=$("#modal .in");if(!box||box.querySelector("#logoutBtn"))return;
+ const d=document.createElement("div");d.style.cssText="display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-top:1px solid #e5e7eb;padding-top:12px";
+ const s=document.createElement("span");s.style.color="var(--muted)";s.textContent=t("loggedAs")+" "+LIVE.email;
+ const b=document.createElement("button");b.className="btn ghost sm";b.type="button";b.id="logoutBtn";b.textContent=t("logout");
+ b.addEventListener("click",async()=>{await LIVE.sb.auth.signOut();setSession(null);$("#scrim").hidden=true;loadSellers()});
+ d.append(s,b);box.append(d);
+}
 
 render();
 initLive();
