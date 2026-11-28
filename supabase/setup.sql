@@ -52,3 +52,9 @@ create policy "photos signed-in upload" on storage.objects for insert to authent
 drop policy if exists "photos owner delete" on storage.objects;
 create policy "photos owner delete" on storage.objects for delete to authenticated
   using (bucket_id = 'photos' and owner_id = auth.uid()::text);
+
+-- Table access for the browser (row security above still decides which rows).
+grant usage on schema public to anon, authenticated;
+grant select on public.sellers to anon, authenticated;
+grant insert, update, delete on public.sellers to authenticated;
+grant execute on function public.is_admin() to authenticated;
