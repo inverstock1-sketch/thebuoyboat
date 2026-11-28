@@ -135,6 +135,9 @@ nav button.shop{color:var(--accent)}
 .buy-row small{font-size:12px;color:var(--muted)}
 .specs{display:flex;gap:10px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
 .loc{font-size:13px;color:var(--muted)}
+.btn.wa{background:#25D366;color:#fff;text-decoration:none}.btn.wa:hover{background:#1DA851}
+.qr-btn{font-weight:700;letter-spacing:.03em}
+.qrbox{display:grid;gap:14px;justify-items:center;text-align:center}.qrbox img{width:min(280px,70vw);height:auto;background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line)}
 .ship{font-size:12px;font-weight:600;color:var(--good)}
 .example{font-size:11px;color:var(--muted);font-style:italic}
 .empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
@@ -268,6 +271,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button data-go="favoritos" data-i="navFav">Favoritos</button>
     </nav>
     <span class="plan-pill" id="planPill"></span>
+    <button class="btn sm ghost qr-btn" type="button" id="qrBtn" aria-label="QR">▦ QR</button>
     <button class="btn sm acct-btn" type="button" id="acctBtn">Sign up</button>
     <div class="lang" role="group" aria-label="Language">
       <button id="lang-en" aria-pressed="true">EN</button>
@@ -290,9 +294,11 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button class="btn" type="submit" data-i="searchBtn">Buscar</button>
     </form>
     <div class="regions" role="group" aria-label="Region">
-      <button class="chip" data-region="all" aria-pressed="true" data-i="regAll">Todas</button>
-      <button class="chip" data-region="mia" aria-pressed="false">🇺🇸 Miami / South Florida</button>
-      <button class="chip" data-region="vz" aria-pressed="false">🇻🇪 Venezuela</button>
+      <button class="chip" data-region="all" aria-pressed="true" data-i="regAll">🇻🇪 Toda Venezuela</button>
+      <button class="chip" data-region="oriente" aria-pressed="false" data-i="zOri">Oriente</button>
+      <button class="chip" data-region="insular" aria-pressed="false" data-i="zIns">Margarita y Los Roques</button>
+      <button class="chip" data-region="centro" aria-pressed="false" data-i="zCen">Centro</button>
+      <button class="chip" data-region="occidente" aria-pressed="false" data-i="zOcc">Occidente</button>
     </div>
     <button class="btn" type="button" id="sellBoatBtn" data-i="sellBoatBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Vende tu barco</button>
     <div class="stats">
@@ -360,7 +366,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
     <div class="ad-row" id="adRow"></div>
     <form class="grid2" id="adForm" hidden>
       <label><span data-i="adName">Nombre del negocio</span><input id="adNameIn" required></label>
-      <label><span data-i="adCity">Ciudad</span><input id="adCityIn" required placeholder="Miami, FL"></label>
+      <label><span data-i="adCity">Ciudad</span><input id="adCityIn" required placeholder="Lechería, Anzoátegui"></label>
       <label class="full"><span data-i="adMsg">¿Qué ofreces?</span><input id="adMsgIn" required maxlength="120"></label>
       <label class="full"><span data-i="adPhone">Teléfono o WhatsApp</span><input id="adPhoneIn" required></label>
       <label class="full agree"><input type="checkbox" required class="agreeIn" id="agree_a"><span><span data-i="agreeL"></span> <button type="button" class="linkbtn" data-agree data-i="agreeLink"></button></span></label>
@@ -399,7 +405,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <label><span data-i="sHrs">Horas de motor</span><input id="sHrsIn" type="number" min="0" placeholder="650"></label>
       <div class="full" id="specBox"></div>
       <label class="full"><span data-i="sDesc">Descripción</span><textarea id="sDescIn" rows="3"></textarea></label>
-      <label class="full"><span data-i="sPhone">WhatsApp de contacto</span><input id="sPhoneIn" required placeholder="+1 305 555 0100"></label>
+      <label class="full"><span data-i="sPhone">WhatsApp de contacto</span><input id="sPhoneIn" required placeholder="+58 414 555 0100"></label>
       <label class="full photo-f"><span data-i="photoB">Fotos</span><input id="sPhotoIn" type="file" accept="image/*" multiple><small id="sPhotoN"></small></label>
       <label class="full agree"><input type="checkbox" required class="agreeIn" id="agree_b"><span><span data-i="agreeL"></span> <button type="button" class="linkbtn" data-agree data-i="agreeLink"></button></span></label>
       <div class="full"><button class="btn" type="submit" data-i="sSubmit">Publicar barco</button></div>
@@ -436,9 +442,9 @@ const SUPA={url:"https://lctyeidaggzlxbnbfmks.supabase.co",key:"sb_publishable_6
 const T={
  es:{navBoats:"Barcos",navShop:"Tienda",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
   launchTag:"Lanzamiento",launchTxt:"Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.",
-  heroTitle:'Compra y vende <em>botes, lanchas y yates</em> en un solo lugar',
-  heroSub:"Publica tu embarcación gratis, encuentra repuestos y accesorios en nuestra tienda y anuncia tu negocio náutico. Ver anuncios y contactar vendedores siempre es gratis.",
-  searchPh:"Busca por marca, modelo o marina",searchBtn:"Buscar",regAll:"Todas",stListings:"barcos en venta",stProducts:"productos en la tienda",stLang:"bilingüe",
+  heroTitle:'Compra y vende <em>embarcaciones</em> en Venezuela',
+  heroSub:"El mercado náutico de Venezuela: botes, lanchas, yates, repuestos y servicios, de Oriente a Occidente. Publica gratis y habla directo con el vendedor por WhatsApp.",
+  searchPh:"Busca por marca, modelo o marina",searchBtn:"Buscar",regAll:"🇻🇪 Toda Venezuela",zOri:"Oriente",zIns:"Margarita y Los Roques",zCen:"Centro",zOcc:"Occidente",zones:{oriente:"Oriente",insular:"Insular",centro:"Centro",occidente:"Occidente"},stListings:"barcos en venta",stProducts:"productos en la tienda",stLang:"bilingüe",
   fType:"Tipo",fMake:"Marca",anyMake:"Todas las marcas",fCity:"Ubicación",fMax:"Precio máximo (USD)",fLen:"Eslora mínima (pies)",fSort:"Ordenar",reset:"Limpiar filtros",noLimit:"Sin límite",
   resTitle:"Embarcaciones en venta",favTitle:"Tus barcos favoritos",results:n=>`${n} resultado${n==1?"":"s"}`,
   empty:"No hay embarcaciones con esos filtros. Prueba ampliar el precio o cambiar la región.",emptyFav:"Aún no tienes favoritos. Toca el corazón en cualquier anuncio.",
@@ -449,8 +455,8 @@ const T={
   shopSub:"Compra y vende repuestos, motores, electrónica, accesorios y equipo de seguridad, nuevos, usados o surplus. Muchos vendedores hacen envíos.",
   shopPh:"Busca hélices, GPS, filtros, chalecos…",pTitle:"Productos",
   cats:{all:"Todo",accesorios:"Accesorios",repuestos:"Repuestos",motores:"Motores",electronica:"Electrónica",electrico:"Eléctrico",seguridad:"Seguridad",surplus:"Surplus"},
-  conds:{all:"Cualquiera",nuevo:"Nuevo",usado:"Usado",surplus:"Surplus"},pCond:"Condición",pRegion:"Vendedor en",anyRegion:"Miami y Venezuela",
-  pShipF:"Solo con envío a Venezuela",ships:"Envía a Venezuela",buyNow:"Cómpralo ya",orOffer:"o haz una oferta",
+  conds:{all:"Cualquiera",nuevo:"Nuevo",usado:"Usado",surplus:"Surplus"},pCond:"Condición",pRegion:"Vendedor en",anyRegion:"Toda Venezuela",
+  pShipF:"Solo con envío",ships:"Hace envíos",buyNow:"Cómpralo ya",orOffer:"o haz una oferta",
   adsTitle:"Negocios náuticos",adLbl:"Anuncio",adCtaT:"Anuncia tu negocio gratis",adCtaP:"Mecánicos, marinas, tapiceros, transporte, seguros. Durante el lanzamiento tu anuncio no cuesta nada.",adCtaB:"Crear anuncio",
   adName:"Nombre del negocio",adCity:"Ciudad",adMsg:"¿Qué ofreces?",adPhone:"Teléfono o WhatsApp",adSubmit:"Publicar anuncio gratis",cancel:"Cancelar",adDone:"Anuncio publicado",
   plansTitle:"Planes para vendedores",plansLead:"Comprar y contactar vendedores es gratis. Los planes son para quienes publican barcos y productos. Pago mensual, cancelas cuando quieras.",
@@ -465,16 +471,16 @@ const T={
   sellTitle:"Publica en BuoyBoat",tabBoat:"Un barco",tabProd:"Un producto",seePlans:"Ver planes",
   used:(a,b)=>`${a} de ${b}`,lockBoat:"Llegaste al límite de barcos de tu plan.",lockProd:"Llegaste al límite de productos de tu plan.",
   sTitle:"Título del anuncio",sType:"Tipo",sCity:"Ubicación",sPrice:"Precio (USD)",sYear:"Año",sLen:"Eslora (pies)",sEngine:"Motores",sDesc:"Descripción",sPhone:"WhatsApp de contacto",sSubmit:"Publicar barco",
-  pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a Venezuela",pSubmit:"Publicar producto",
+  pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a todo el país",pSubmit:"Publicar producto",
   foot:"Anuncios de ejemplo para mostrar el diseño. Precios en USD.",example:"Ejemplo",
-  yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Envío a Venezuela",yes:"Sí",no:"No",
+  yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
  en:{navBoats:"Boats",navShop:"Store",navSell:"Post",navPlans:"Plans",navFav:"Saved",
   launchTag:"Launch",launchTxt:"Listing boats and products, and advertising your business, is free for a limited time.",
-  heroTitle:'Buy and sell <em>boats, center consoles and yachts</em> in one place',
-  heroSub:"List your boat for free, find parts and accessories in our store and advertise your marine business. Browsing and contacting sellers is always free.",
-  searchPh:"Search by make, model or marina",searchBtn:"Search",regAll:"All",stListings:"boats for sale",stProducts:"products in the store",stLang:"bilingual",
+  heroTitle:'Buy and sell <em>boats and yachts</em> in Venezuela',
+  heroSub:"Venezuela's marine marketplace: boats, center consoles, yachts, parts and services, east to west. Post for free and talk straight to the seller on WhatsApp.",
+  searchPh:"Search by make, model or marina",searchBtn:"Search",regAll:"🇻🇪 All of Venezuela",zOri:"East",zIns:"Margarita & Los Roques",zCen:"Central",zOcc:"West",zones:{oriente:"East",insular:"Islands",centro:"Central",occidente:"West"},stListings:"boats for sale",stProducts:"products in the store",stLang:"bilingual",
   fType:"Type",fMake:"Brand",anyMake:"All brands",fCity:"Location",fMax:"Max price (USD)",fLen:"Min length (ft)",fSort:"Sort",reset:"Clear filters",noLimit:"No limit",
   resTitle:"Boats for sale",favTitle:"Your saved boats",results:n=>`${n} result${n==1?"":"s"}`,
   empty:"No boats match these filters. Try a higher price or another region.",emptyFav:"No saved boats yet. Tap the heart on any listing.",
@@ -485,8 +491,8 @@ const T={
   shopSub:"Buy and sell parts, engines, electronics, accessories and safety gear, new, used or surplus. Many sellers ship.",
   shopPh:"Search props, GPS, filters, life jackets…",pTitle:"Products",
   cats:{all:"All",accesorios:"Accessories",repuestos:"Parts",motores:"Engines",electronica:"Electronics",electrico:"Electrical",seguridad:"Safety",surplus:"Surplus"},
-  conds:{all:"Any",nuevo:"New",usado:"Used",surplus:"Surplus"},pCond:"Condition",pRegion:"Seller in",anyRegion:"Miami and Venezuela",
-  pShipF:"Only ships to Venezuela",ships:"Ships to Venezuela",buyNow:"Buy it now",orOffer:"or make an offer",
+  conds:{all:"Any",nuevo:"New",usado:"Used",surplus:"Surplus"},pCond:"Condition",pRegion:"Seller in",anyRegion:"All of Venezuela",
+  pShipF:"Only with shipping",ships:"Ships",buyNow:"Buy it now",orOffer:"or make an offer",
   adsTitle:"Marine businesses",adLbl:"Ad",adCtaT:"Advertise your business free",adCtaP:"Mechanics, marinas, upholstery, transport, insurance. During launch your ad costs nothing.",adCtaB:"Create ad",
   adName:"Business name",adCity:"City",adMsg:"What do you offer?",adPhone:"Phone or WhatsApp",adSubmit:"Publish free ad",cancel:"Cancel",adDone:"Ad published",
   plansTitle:"Plans for sellers",plansLead:"Buying and contacting sellers is free. Plans are for people who list boats and products. Billed monthly, cancel anytime.",
@@ -501,17 +507,24 @@ const T={
   sellTitle:"Post on BuoyBoat",tabBoat:"A boat",tabProd:"A product",seePlans:"See plans",
   used:(a,b)=>`${a} of ${b}`,lockBoat:"You reached your plan's boat limit.",lockProd:"You reached your plan's product limit.",
   sTitle:"Listing title",sType:"Type",sCity:"Location",sPrice:"Price (USD)",sYear:"Year",sLen:"Length (ft)",sEngine:"Engines",sDesc:"Description",sPhone:"Contact WhatsApp",sSubmit:"Publish boat",
-  pTitleL:"Product name",pCat:"Category",pShipL:"I ship to Venezuela",pSubmit:"Publish product",
+  pTitleL:"Product name",pCat:"Category",pShipL:"I ship nationwide",pSubmit:"Publish product",
   foot:"Sample listings to show the design. Prices in USD.",example:"Sample",
-  yr:"Year",len:"Length",eng:"Engines",hrs:"Engine hours",loc:"Location",typ:"Type",cat:"Category",cnd:"Condition",shp:"Ships to Venezuela",yes:"Yes",no:"No",
+  yr:"Year",len:"Length",eng:"Engines",hrs:"Engine hours",loc:"Location",typ:"Type",cat:"Category",cnd:"Condition",shp:"Ships",yes:"Yes",no:"No",
   contactTitle:"Contact the seller",copy:"Copy number",copied:"Number copied",offerPh:"Your offer in USD",offerBtn:"Send offer",
   offerSent:v=>`$${v} offer ready. Send it to the seller on WhatsApp.`,activated:p=>`${p} activated`,published:"Listing published",close:"Close",yours:"Your listing"}
 };
+// Active market. Miami cities stay in the code, hidden, for the future US launch: set MARKET="mia" or "all".
+const MARKET="vz";
 const CITIES=[
- {id:"miami-beach",r:"mia",n:"Miami Beach, FL"},{id:"coconut-grove",r:"mia",n:"Coconut Grove, FL"},{id:"key-biscayne",r:"mia",n:"Key Biscayne, FL"},
- {id:"fort-lauderdale",r:"mia",n:"Fort Lauderdale, FL"},{id:"north-miami",r:"mia",n:"North Miami Beach, FL"},{id:"hialeah",r:"mia",n:"Hialeah, FL"},
- {id:"margarita",r:"vz",n:"Isla de Margarita, VE"},{id:"lecheria",r:"vz",n:"Lechería / Puerto La Cruz, VE"},{id:"higuerote",r:"vz",n:"Higuerote, VE"},
- {id:"puerto-cabello",r:"vz",n:"Puerto Cabello, VE"},{id:"la-guaira",r:"vz",n:"La Guaira, VE"},{id:"los-roques",r:"vz",n:"Los Roques, VE"}];
+ {id:"miami-beach",r:"mia",z:"mia",n:"Miami Beach, FL"},{id:"coconut-grove",r:"mia",z:"mia",n:"Coconut Grove, FL"},{id:"key-biscayne",r:"mia",z:"mia",n:"Key Biscayne, FL"},
+ {id:"fort-lauderdale",r:"mia",z:"mia",n:"Fort Lauderdale, FL"},{id:"north-miami",r:"mia",z:"mia",n:"North Miami Beach, FL"},{id:"hialeah",r:"mia",z:"mia",n:"Hialeah, FL"},
+ {id:"lecheria",r:"vz",z:"oriente",n:"Lechería / Puerto La Cruz"},{id:"mochima",r:"vz",z:"oriente",n:"Mochima / Santa Fe"},{id:"cumana",r:"vz",z:"oriente",n:"Cumaná"},{id:"carupano",r:"vz",z:"oriente",n:"Carúpano"},
+ {id:"margarita",r:"vz",z:"insular",n:"Isla de Margarita"},{id:"los-roques",r:"vz",z:"insular",n:"Los Roques"},
+ {id:"la-guaira",r:"vz",z:"centro",n:"La Guaira"},{id:"naiguata",r:"vz",z:"centro",n:"Naiguatá / Puerto Azul"},{id:"higuerote",r:"vz",z:"centro",n:"Higuerote"},{id:"rio-chico",r:"vz",z:"centro",n:"Río Chico"},
+ {id:"puerto-cabello",r:"vz",z:"occidente",n:"Puerto Cabello"},{id:"morrocoy",r:"vz",z:"occidente",n:"Tucacas / Morrocoy"},{id:"chichiriviche",r:"vz",z:"occidente",n:"Chichiriviche"},{id:"maracaibo",r:"vz",z:"occidente",n:"Maracaibo"}];
+const ACITY=CITIES.filter(c=>MARKET==="all"||c.r===MARKET);
+const inMarket=x=>MARKET==="all"||city(x.city).r===MARKET;
+const badgeTxt=c=>c.r==="mia"?"Miami":(t("zones")[c.z]||"Venezuela");
 const PRICE={pop:5.99,boat:2.5,prod:1.5};
 const SAMPLE=[
  ["Sea Ray SLX 280","lancha","miami-beach",149000,2021,28,"1x Mercury 350 HP",180,"#FFFFFF","#0F7C8C"],
@@ -528,7 +541,7 @@ const SAMPLE=[
  ["Bote Pescador 22' Panga","bote","los-roques",12000,2018,22,"1x Suzuki 115 HP",1100,"#F1E9D8","#0F7C8C"],
  ["Intrepid 375 Nomad","lancha","lecheria",275000,2016,37,"3x Yamaha 425 HP",650,"#FFFFFF","#2B2B2B"],
  ["Carver 41 Command Bridge","yate","margarita",185000,2006,41,"2x Cummins 480 HP",1700,"#FFFFFF","#3D5A80"]
-].map((a,i)=>({id:"s"+i,title:a[0],type:a[1],city:a[2],price:a[3],year:a[4],len:a[5],eng:a[6],hrs:a[7],hull:a[8],stripe:a[9],
+].map((a,i)=>[a,i]).filter(([a])=>MARKET==="all"||(CITIES.find(c=>c.id===a[2])||{}).r===MARKET).map(([a,i])=>({id:"s"+i,title:a[0],type:a[1],city:a[2],price:a[3],year:a[4],len:a[5],eng:a[6],hrs:a[7],hull:a[8],stripe:a[9],
  phone:(CITIES.find(c=>c.id===a[2]).r==="mia"?"+1 305 555 01":"+58 414 555 01")+String(10+i),sample:true}));
 const PSAMPLE=[
  ["Hélice acero inoxidable 14 x 19 (Yamaha)","Stainless prop 14 x 19 (Yamaha)","repuestos","usado",420,"miami-beach",true],
@@ -544,15 +557,15 @@ const PSAMPLE=[
  ["Cargador de baterías ProMariner 3 bancos 12 V","ProMariner 3-bank 12 V battery charger","electrico","usado",180,"coconut-grove",true],
  ["Kit impulsor bomba de agua Mercury","Mercury water pump impeller kit","repuestos","nuevo",38,"la-guaira",false],
  ["Silla de pesca con pedestal (surplus de astillero)","Fishing chair with pedestal (yard surplus)","surplus","surplus",210,"higuerote",false]
-].map((a,i)=>({id:"p"+i,title:{es:a[0],en:a[1]},cat:a[2],cond:a[3],price:a[4],city:a[5],ship:a[6],
+].map((a,i)=>[a,i]).filter(([a])=>MARKET==="all"||(CITIES.find(c=>c.id===a[5])||{}).r===MARKET).map(([a,i])=>({id:"p"+i,title:{es:a[0],en:a[1]},cat:a[2],cond:a[3],price:a[4],city:a[5],ship:a[6],
  phone:(CITIES.find(c=>c.id===a[5]).r==="mia"?"+1 786 555 02":"+58 424 555 02")+String(10+i),sample:true}));
 const ADSAMPLE=[
- {n:"Marina Azul Service",c:"Miami, FL",m:{es:"Mantenimiento de motores fuera de borda y a domicilio.",en:"Outboard engine service, mobile or at the dock."},p:"+1 305 555 0190"},
+ {n:"Servicio Marino Margarita",c:"Porlamar, Margarita",m:{es:"Mantenimiento de motores fuera de borda en marina o a domicilio.",en:"Outboard engine service, at the marina or at your dock."},p:"+58 414 555 0190"},
  {n:"Tapicería Náutica Oriente",c:"Lechería, VE",m:{es:"Cojines, biminis y lonas a la medida.",en:"Custom cushions, biminis and canvas."},p:"+58 414 555 0191"},
  {n:"Carga Miami–La Guaira",c:"Doral, FL",m:{es:"Envío de repuestos y lanchas pequeñas a Venezuela.",en:"Shipping parts and small boats to Venezuela."},p:"+1 786 555 0192"}];
 
 const store={trySet(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v));return true}catch(e){return false}},get(k,d){try{const v=localStorage.getItem("bb_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v))}catch(e){}}};
-let S={lang:store.get("lang","en"),plan:store.get("plan",{id:"free"}),favs:store.get("favs",[]),mine:store.get("mine",[]),mineP:store.get("mineP",[]),ads:store.get("ads",[]),
+let S={lang:store.get("lang","es"),plan:store.get("plan",{id:"free"}),favs:store.get("favs",[]),mine:store.get("mine",[]),mineP:store.get("mineP",[]),ads:store.get("ads",[]),
  region:"all",type:"all",cat:"all",view:"all",sell:"boat",calc:store.get("calc",{b:2,p:10})};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const t=k=>T[S.lang][k];
@@ -560,10 +573,10 @@ const fmt=n=>"$"+n.toLocaleString("en-US");
 const money=n=>"$"+n.toFixed(2);
 const ft2m=f=>(f*0.3048).toFixed(1);
 const LIVE={on:false,uid:null,owner:false,me:null,boats:[],prods:[],ads:[],sellers:0,db:null,assets:null,ref:null,q:Promise.resolve(),status:"local"};
-const boats=()=>[...(LIVE.on?LIVE.boats:S.mine.map(x=>({...x,mine:true}))),...SAMPLE];
+const boats=()=>[...(LIVE.on?LIVE.boats:S.mine.map(x=>({...x,mine:true}))),...SAMPLE].filter(inMarket);
 const DELIVS=["pickup","local","ship","intl"];
 const dv=x=>DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup");
-const prods=()=>[...(LIVE.on?LIVE.prods:S.mineP.map(x=>({...x,mine:true}))),...PSAMPLE];
+const prods=()=>[...(LIVE.on?LIVE.prods:S.mineP.map(x=>({...x,mine:true}))),...PSAMPLE].filter(inMarket);
 const myBoats=()=>LIVE.on?(LIVE.me?LIVE.me.boats:[]):S.mine;
 const myProds=()=>LIVE.on?(LIVE.me?LIVE.me.products:[]):S.mineP;
 const photosOf=x=>{const a=Array.isArray(x.photos)?x.photos:[];return x.photo&&/^[0-9a-f]{32}$/.test(x.photo)?[{a:x.photo},...a]:a};
@@ -571,7 +584,7 @@ const imgTag=(f,x)=>f.a&&/^[0-9a-f]{32}$/.test(f.a)?`<img src="${blobUrl(f.a)}" 
 const picOf=x=>{const f=photosOf(x)[0];return f?imgTag(f,x):""};
 const galOf=x=>{const L=photosOf(x).map(f=>imgTag(f,x)).filter(Boolean);return L.length>1?`<div class="gal">${L.join("")}</div><button type="button" class="garr l" data-gal="-1" aria-label="Previous">‹</button><button type="button" class="garr r" data-gal="1" aria-label="Next">›</button><span class="gcount">📷 ${L.length}</span>`:L[0]||""};
 const ownerTag=x=>x.sample?t("example"):x.mine?t("yours"):(x.seller?esc(x.seller):"");
-const city=id=>CITIES.find(c=>c.id===id)||{id:"",r:"mia",n:"—"};
+const city=id=>CITIES.find(c=>c.id===id)||{id:"",r:MARKET==="all"?"vz":MARKET,z:"",n:"—"};
 const ptitle=p=>typeof p.title==="string"?p.title:p.title[S.lang];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
 function limits(){if(LIVE&&LIVE.owner)return{b:200,p:500,admin:true};const p=S.plan;if(p.id==="pop")return{b:5,p:20};if(p.id==="extra")return{b:p.b,p:p.p};return{b:1,p:5}}
@@ -609,11 +622,11 @@ function prodSVG(p){
 
 function boatCard(b){
  const c=city(b.city),fav=S.favs.includes(b.id);
- if(b.sample)return `<article class="card sold"><div class="pic">${SAMPLE_PHOTOS[b.id]?`<img src="${SAMPLE_PHOTOS[b.id]}" alt="${esc(b.title)}">`:sceneSVG(b)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><div class="soldrib"><span>${t("sold")}</span></div></div>
+ if(b.sample)return `<article class="card sold"><div class="pic">${SAMPLE_PHOTOS[b.id]?`<img src="${SAMPLE_PHOTOS[b.id]}" alt="${esc(b.title)}">`:sceneSVG(b)}<span class="badge ${c.r}">${badgeTxt(c)}</span><div class="soldrib"><span>${t("sold")}</span></div></div>
   <div class="body" aria-disabled="true"><h3>${esc(b.title)}</h3><span class="price">${fmt(b.price)}</span>
    <span class="specs"><span>${b.year}</span><span>${b.len} ft · ${ft2m(b.len)} m</span><span>${t("types")[b.type]}</span></span>
    <span class="loc">📍 ${c.n}</span><span class="example">${t("soldNote")}</span></div></article>`;
- return `<article class="card"><div class="pic" data-open="${b.id}" title="${esc(b.title)}">${picOf(b)||boatSVG(b)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span>
+ return `<article class="card"><div class="pic" data-open="${b.id}" title="${esc(b.title)}">${picOf(b)||boatSVG(b)}<span class="badge ${c.r}">${badgeTxt(c)}</span>
   <button class="fav" data-fav="${b.id}" aria-pressed="${fav}" aria-label="Favorite">${fav?"♥":"♡"}</button></div>
   <button class="body" data-open="${b.id}"><h3>${esc(b.title)}</h3><span class="price">${fmt(b.price)}</span>
    <span class="specs"><span>${b.year}</span><span>${b.len} ft · ${ft2m(b.len)} m</span><span>${t("types")[b.type]}</span></span>
@@ -621,10 +634,10 @@ function boatCard(b){
 }
 function prodCard(p){
  const c=city(p.city);
- if(p.sample)return `<article class="card sold"><div class="pic">${prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><div class="soldrib"><span>${t("sold")}</span></div></div>
+ if(p.sample)return `<article class="card sold"><div class="pic">${prodSVG(p)}<span class="badge ${c.r}">${badgeTxt(c)}</span><div class="soldrib"><span>${t("sold")}</span></div></div>
   <div class="body" aria-disabled="true"><h3>${esc(ptitle(p))}</h3><span class="buy-row"><span class="price">${fmt(p.price)}</span></span>
    ${psShort(p)?`<span class="specs">${esc(psShort(p))}</span>`:""}<span class="loc">📍 ${c.n}</span><span class="example">${t("soldNote")}</span></div></article>`;
- return `<article class="card"><div class="pic" data-popen="${p.id}" title="${esc(ptitle(p))}">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${c.r==="mia"?"Miami":"Venezuela"}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
+ return `<article class="card"><div class="pic" data-popen="${p.id}" title="${esc(ptitle(p))}">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${badgeTxt(c)}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
   <button class="body" data-popen="${p.id}"><h3>${esc(ptitle(p))}</h3>
    <span class="buy-row"><span class="price">${fmt(p.price)}</span><small>${t("buyNow")} · ${t("orOffer")}</small></span>
    ${psShort(p)?`<span class="specs">${esc(psShort(p))}</span>`:""}<span class="loc">📍 ${c.n}</span>${dv(p)!=="pickup"?`<span class="ship">✓ ${t("delivs")[dv(p)]}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
@@ -646,17 +659,17 @@ function render(){
  // boats filters
  $("#types").innerHTML=[["all",t("allTypes")],...Object.entries(t("types"))].map(([k,v])=>`<button type="button" class="chip" data-type="${k}" aria-pressed="${S.type===k}">${v}</button>`).join("");
  fillSelect($("#fMake"),[["",t("anyMake")],...BRANDS.map(x=>[x,x])]);
- fillSelect($("#fCity"),[["",t("anyCity")],...CITIES.filter(c=>S.region==="all"||c.r===S.region).map(c=>[c.id,c.n])]);
+ fillSelect($("#fCity"),[["",t("anyCity")],...ACITY.filter(c=>S.region==="all"||c.z===S.region).map(c=>[c.id,c.n])]);
  fillSelect($("#fSort"),[["new",t("sortNew")],["low",t("sortLow")],["high",t("sortHigh")],["len",t("sortLen")]]);
  $$("[data-region]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.region===S.region));
  // shop filters
  $("#cats").innerHTML=Object.entries(t("cats")).map(([k,v])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${v}</button>`).join("");
  fillSelect($("#pCond"),Object.entries(t("conds")));
- fillSelect($("#pLoc"),[["",t("anyCity")],...CITIES.map(c=>[c.id,c.n])]);fillSelect($("#pDeliv"),[["all",t("anyDeliv")],...Object.entries(t("delivs"))]);fillSelect($("#pDelivIn"),Object.entries(t("delivs")));
+ fillSelect($("#pLoc"),[["",t("anyCity")],...ACITY.map(c=>[c.id,c.n])]);fillSelect($("#pDeliv"),[["all",t("anyDeliv")],...Object.entries(t("delivs"))]);fillSelect($("#pDelivIn"),Object.entries(t("delivs")));
  fillSelect($("#pSort"),[["new",t("sortNew")],["low",t("sortLow")],["high",t("sortHigh")]]);
  // forms
- fillSelect($("#sTypeIn"),Object.entries(t("types")));fillSelect($("#sCityIn"),CITIES.map(c=>[c.id,c.n]));
- fillSelect($("#pCatIn"),Object.entries(t("cats")).filter(([k])=>k!=="all"));fillSelect($("#pCondIn"),Object.entries(t("conds")).filter(([k])=>k!=="all"));fillSelect($("#pCityIn"),CITIES.map(c=>[c.id,c.n]));
+ fillSelect($("#sTypeIn"),Object.entries(t("types")));fillSelect($("#sCityIn"),ACITY.map(c=>[c.id,c.n]));
+ fillSelect($("#pCatIn"),Object.entries(t("cats")).filter(([k])=>k!=="all"));fillSelect($("#pCondIn"),Object.entries(t("conds")).filter(([k])=>k!=="all"));fillSelect($("#pCityIn"),ACITY.map(c=>[c.id,c.n]));
  fillSpecSelects();renderPlans();renderSell();renderAds();renderGrid();renderShop();
 }
 function renderPlans(){
@@ -679,7 +692,7 @@ function renderSell(){
  renderLive();
  $$("[data-sell]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sell===S.sell));
  $("#usage").innerHTML=`<span>${L.admin?"⭐ Admin":planName()}</span><span>${t("boatsW")}: <strong>${L.admin?nb+" · ∞":t("used")(nb,L.b)}</strong></span><span>${t("prodsW")}: <strong>${L.admin?np+" · ∞":t("used")(np,L.p)}</strong></span>`;
- const needAcct=LIVE.on&&(LIVE.sb?!profileOK():!LIVE.me),full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
+ const needAcct=LIVE.on&&(LIVE.sb?!sellerOK():!LIVE.me),full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
  $("#sellLock").hidden=!full;$("#lockTxt").textContent=needAcct?(LIVE.uid?t("needReg"):t("needAcct")):isB?t("lockBoat"):t("lockProd");
  const lb=$("#sellLock .btn");if(needAcct){lb.removeAttribute("data-go");lb.id="lockAcct";lb.textContent=LIVE.uid?t("regFinish"):t("signUp")}else{lb.dataset.go="planes";lb.id="";lb.textContent=t("seePlans")}
  $$(".photo-f").forEach(el=>el.hidden=false);
@@ -695,7 +708,7 @@ function renderAds(){
 function renderGrid(){
  const q=$("#q").value.trim().toLowerCase(),cityV=$("#fCity").value,makeV=$("#fMake").value,max=+$("#fMax").value||Infinity,minL=+$("#fLen").value||0,sort=$("#fSort").value||"new";
  let list=boats().filter(b=>{const c=city(b.city);
-  if(S.view==="fav"&&!S.favs.includes(b.id))return false;if(S.region!=="all"&&c.r!==S.region)return false;if(S.type!=="all"&&b.type!==S.type)return false;
+  if(S.view==="fav"&&!S.favs.includes(b.id))return false;if(S.region!=="all"&&c.z!==S.region)return false;if(S.type!=="all"&&b.type!==S.type)return false;
   if(cityV&&b.city!==cityV)return false;if(b.price>max||b.len<minL)return false;
   if(makeV&&brandOf(b)!==makeV)return false;
   if(q&&!(b.title+" "+c.n+" "+b.eng+" "+brandOf(b)+" "+((b.specs&&b.specs.model)||"")).toLowerCase().includes(q))return false;return true});
@@ -717,10 +730,12 @@ function renderShop(){
  $("#pCount").textContent=t("results")(list.length);
  $("#pgrid").innerHTML=list.length?list.map(prodCard).join(""):`<div class="empty">${t("emptyProd")}</div>`;
 }
-function contactBlock(phone,offer){
+function waLink(phone,title){let d=String(phone||"").replace(/\D/g,"");if(/^0\d{10}$/.test(d))d="58"+d.slice(1);else if(/^4\d{9}$/.test(d))d="58"+d;
+ return d.length>=8?`https://wa.me/${d}?text=${encodeURIComponent(t("waMsg")(title||""))}`:""}
+function contactBlock(phone,offer,title){
  if(LIVE.sb&&!profileOK())return `<div class="contact"><strong>${t("contactTitle")}</strong><p style="margin:0">${t("regToContact")}</p><div><button class="btn sm" type="button" data-acct>${LIVE.uid?t("regFinish"):t("signUp")}</button></div></div>`;
  return `<div class="contact"><strong>${t("contactTitle")}</strong>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="price" style="user-select:all">${esc(phone)}</span><button class="btn sea sm" data-copy="${esc(phone)}">${t("copy")}</button></div>
+  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="price" style="user-select:all">${esc(phone)}</span>${waLink(phone,title)?`<a class="btn sm wa" href="${esc(waLink(phone,title))}" target="_blank" rel="noopener">💬 WhatsApp</a>`:""}<button class="btn sea sm" data-copy="${esc(phone)}">${t("copy")}</button></div>
   ${offer?`<div class="offer"><input id="offerIn" type="number" min="1" placeholder="${t("offerPh")}" aria-label="${t("offerPh")}"><button class="btn sm" data-offer>${t("offerBtn")}</button></div>`:""}</div>`;
 }
 function openBoat(id){
@@ -730,7 +745,7 @@ function openBoat(id){
   <div class="spec-table"><div><span>${t("typ")}</span><strong>${t("types")[b.type]}</strong></div><div><span>${t("yr")}</span><strong>${b.year}</strong></div>
    <div><span>${t("len")}</span><strong>${b.len} ft / ${ft2m(b.len)} m</strong></div><div><span>${t("eng")}</span><strong>${esc(b.eng||"—")}</strong></div>
    <div><span>${t("hrs")}</span><strong>${b.hrs?b.hrs.toLocaleString("en-US"):"—"}</strong></div><div><span>${t("loc")}</span><strong>${c.n}</strong></div>${specRows(b)}</div>${specChips(b)}
-  ${b.desc?`<p style="margin:0">${esc(b.desc)}</p>`:""}${contactBlock(b.phone,false)}${b.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(b,"boats")}${delBtn(b,"boats")}</div></div>`;
+  ${b.desc?`<p style="margin:0">${esc(b.desc)}</p>`:""}${contactBlock(b.phone,false,b.title)}${b.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(b,"boats")}${delBtn(b,"boats")}</div></div>`;
  $("#scrim").hidden=false;$("#modal .close").focus();
 }
 function openProd(id){
@@ -739,7 +754,7 @@ function openProd(id){
   <div class="row"><h3>${esc(ptitle(p))}</h3><span class="price" style="font-size:24px">${fmt(p.price)}</span></div>
   <div class="spec-table"><div><span>${t("cat")}</span><strong>${t("cats")[p.cat]}</strong></div><div><span>${t("cnd")}</span><strong>${t("conds")[p.cond]}</strong></div>${psRows(p)}
    <div><span>${t("loc")}</span><strong>${c.n}</strong></div><div><span>${t("pDelivL")}</span><strong>${t("delivs")[dv(p)]}</strong></div>${p.brand?`<div><span>${t("pBrandS")}</span><strong>${esc(p.brand)}</strong></div>`:""}${p.part?`<div><span>${t("pPartS")}</span><strong>${esc(p.part)}</strong></div>`:""}<div><span>${t("pQtyS")}</span><strong>${p.qty||1}</strong></div>${p.neg?`<div><span>${t("sPrice")}</span><strong>${t("pNegS")}</strong></div>`:""}</div>
-  ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true)}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
+  ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true,ptitle(p))}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
  $("#scrim").hidden=false;$("#modal .close").focus();
 }
 function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
@@ -772,13 +787,16 @@ document.addEventListener("click",e=>{
  if(d.agree!==undefined){openAgree();return}
  if(el.id==="agreeOk"){$$(".agreeIn").forEach(i=>i.checked=true);$("#scrim").hidden=true;return}
  if(d.gal){const g=$("#modal .gal");if(g)g.scrollBy({left:+d.gal*g.clientWidth,behavior:smooth()});return}
- if(el.id==="acctBtn"||el.id==="lockAcct"||d.acct!==undefined){openAcct();return}
+ if(el.id==="qrBtn"){openQR();return}
+ if(el.id==="qrShare"){const u="https://thebuoyboat.com/";if(navigator.share)navigator.share({title:"The BuoyBoat",text:t("qrShareTxt"),url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u).then(()=>toast(t("qrCopied")),()=>{})}catch(e){}}return}
+ if(el.id==="lockAcct"){openAcct(true);return}
+ if(el.id==="acctBtn"||d.acct!==undefined){openAcct();return}
  if(d.del){delItem(d.del,d.k,d.u);return}
  if(el.id==="acctSave"){return}
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
  if(el.id==="adOpen"){$("#adForm").hidden=false;$("#adNameIn").focus();return}
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
- if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="acct"?openAcct():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
+ if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="acct"?openAcct():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
  if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";render();return}
 });
@@ -798,7 +816,7 @@ $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit
  if(S.edit&&S.edit.kind==="products"){if(!await saveEdit("products",item,$("#pPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("products",item,$("#pPhotoIn")))return}else{item.photos=await localPhotos($("#pPhotoIn"),MAXPH.products);S.mineP.unshift(item);if(!store.trySet("mineP",S.mineP)){item.photos=[];store.set("mineP",S.mineP)}}$("#pPhotoN").textContent="";e.target.reset();S.cat="all";location.hash="tienda";render();toast(t("published"))});
 $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  const ad={n:$("#adNameIn").value,c:$("#adCityIn").value,m:$("#adMsgIn").value,p:$("#adPhoneIn").value};
- if(LIVE.on){if(LIVE.sb&&profileOK())ensureMe();if(!LIVE.me||!profileOK()){openAcct();return}if(!await liveAdd("ads",ad,null))return}else{S.ads.unshift(ad);store.set("ads",S.ads)}e.target.reset();$("#adForm").hidden=true;renderAds();toast(t("adDone"))});
+ if(LIVE.on){if(LIVE.sb&&sellerOK())ensureMe();if(!LIVE.me||!sellerOK()){openAcct(true);return}if(!await liveAdd("ads",ad,null))return}else{S.ads.unshift(ad);store.set("ads",S.ads)}e.target.reset();$("#adForm").hidden=true;renderAds();toast(t("adDone"))});
 // ---- Live accounts & shared listings ----
 Object.assign(T.es,{signUp:"Regístrate",myAcct:"Mi cuenta",needAcct:"Regístrate gratis para publicar tus anuncios.",photoL:"Foto (opcional)",
  acctTitle:"Tu cuenta",acctLead:"Para comprar o vender en The BuoyBoat completa tu registro. Los campos con * son obligatorios.",acctName:"Nombre público o de tu negocio",
@@ -872,8 +890,8 @@ function saveMe(){
 function ensureMe(){if(LIVE.me||!LIVE.uid)return;const P=LIVE.priv||{},u=LIVE.pub||{};
  LIVE.me={name:u.name||P.full_name||"",phone:u.phone||P.phone||"",city:u.city||P.city||"",plan:{id:"free"},boats:[],products:[],ads:[]}}
 async function liveAdd(kind,item,fileIn){
- if(LIVE.sb&&profileOK())ensureMe();
- if(!LIVE.me||!profileOK()){openAcct();return false}
+ if(LIVE.sb&&sellerOK())ensureMe();
+ if(!LIVE.me||!sellerOK()){openAcct(true);return false}
  item={...item};delete item.sample;delete item.hull;delete item.stripe;
  item.agreeV=AGREE_V;LIVE.me.agreeV=AGREE_V;LIVE.me.agreedAt=new Date().toISOString();
  item.id=kind[0]+Date.now().toString(36)+Math.random().toString(36).slice(2,6);item.at=new Date().toISOString();
@@ -906,8 +924,8 @@ async function delItem(rid,kind,u){
  toast(t("deleted"));
  if($("#modal").dataset.kind==="acct")openAcct();else $("#scrim").hidden=true;
 }
-function openAcct(){if(LIVE.sb&&!LIVE.uid)return openAuth();openAcctMain()}
-function openAcctMain(){setTimeout(addLogout,0);
+function openAcct(seller){LIVE.wantSeller=!!seller;if(LIVE.sb&&!LIVE.uid)return openAuth();openAcctMain()}
+function openAcctMain(){setTimeout(addLogout,0);const SEL=!!LIVE.wantSeller,rq=SEL?"required":"",st=SEL?" *":"";
  const M=$("#modal");M.dataset.kind="acct";M.dataset.id="";
  if(!LIVE.on){M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in"><h3>${t("acctTitle")}</h3><p>${t("localAcct")}</p></div>`;
   $("#scrim").hidden=false;M.querySelector(".close").focus();return}
@@ -920,13 +938,14 @@ function openAcctMain(){setTimeout(addLogout,0);
   <form class="grid2" id="acctForm">
    ${LIVE.email?`<label class="full"><span>${t("authEmail")}</span><input value="${esc(LIVE.email)}" disabled></label>`:""}
    <label class="full"><span>${t("regFull")} *</span><input id="aFull" required minlength="3" maxlength="120" autocomplete="name"></label>
-   <label><span>${t("regDob")} *</span><input id="aDob" type="date" required min="1900-01-01" max="${adultMax()}" autocomplete="bday"></label>
-   <label><span>${t("regPhone")} *</span><input id="aPhone" type="tel" required minlength="7" maxlength="30" placeholder="+1 305 555 0100" autocomplete="tel"></label>
-   <label class="full"><span>${t("regAddr")} *</span><input id="aAddr" required minlength="5" maxlength="200" autocomplete="street-address"></label>
-   <label><span>${t("regCity")} *</span><input id="aCity" required minlength="2" maxlength="80" autocomplete="address-level2"></label>
+   <label><span>${t("regDob")}${st}</span><input id="aDob" type="date" ${rq} min="1900-01-01" max="${adultMax()}" autocomplete="bday"></label>
+   <label><span>${t("regPhone")} *</span><input id="aPhone" type="tel" required minlength="7" maxlength="30" placeholder="+58 414 555 0100" autocomplete="tel"></label>
+   ${SEL?"":`<p class="full" style="margin:0;font-weight:700">${t("regSellerHdr")}</p>`}
+   <label class="full"><span>${t("regAddr")}${st}</span><input id="aAddr" ${rq} minlength="5" maxlength="200" autocomplete="street-address"></label>
+   <label><span>${t("regCity")}${st}</span><input id="aCity" ${rq} minlength="2" maxlength="80" autocomplete="address-level2"></label>
    <label><span>${t("regState")}</span><input id="aState" maxlength="80" autocomplete="address-level1"></label>
    <label><span>${t("regZip")}</span><input id="aZip" maxlength="20" autocomplete="postal-code"></label>
-   <label><span>${t("regCountry")} *</span><input id="aCountry" required minlength="2" maxlength="60" list="countryList" autocomplete="country-name"><datalist id="countryList"><option value="United States"><option value="Venezuela"><option value="Colombia"><option value="Panamá"><option value="República Dominicana"><option value="Puerto Rico"><option value="México"></datalist></label>
+   <label><span>${t("regCountry")}${st}</span><input id="aCountry" ${rq} minlength="2" maxlength="60" list="countryList" autocomplete="country-name"><datalist id="countryList"><option value="Venezuela"><option value="United States"><option value="Colombia"><option value="Panamá"><option value="República Dominicana"><option value="Puerto Rico"><option value="México"></datalist></label>
    <label class="full"><span>${t("acctName")}</span><input id="aName" maxlength="60" placeholder="${t("regNamePh")}"></label>
    <p class="full" style="margin:0;color:var(--muted);font-size:13px">🔒 ${t("regPrivate")}</p>
    <div class="full"><button class="btn" type="submit">${t("acctSave")}</button></div>
@@ -935,11 +954,14 @@ function openAcctMain(){setTimeout(addLogout,0);
  </div>`;
  const sv=(q,v)=>{$(q).value=v||""};
  sv("#aFull",P.full_name);sv("#aDob",P.birth_date);sv("#aPhone",P.phone||m.phone);sv("#aAddr",P.address);sv("#aCity",P.city||m.city);
- sv("#aState",P.state);sv("#aZip",P.postal_code);sv("#aCountry",P.country);sv("#aName",m.name);
+ sv("#aState",P.state);sv("#aZip",P.postal_code);sv("#aCountry",P.country||"Venezuela");sv("#aName",m.name);
  $("#acctForm").addEventListener("submit",async e=>{e.preventDefault();
-  const v=q=>$(q).value.trim(),dob=v("#aDob");
-  if(!dob||dob>adultMax()){toast(t("regAdult"));$("#aDob").focus();return}
-  const priv={id:LIVE.uid,full_name:v("#aFull"),birth_date:dob,phone:v("#aPhone"),address:v("#aAddr"),city:v("#aCity"),state:v("#aState"),postal_code:v("#aZip"),country:v("#aCountry"),updated_at:new Date().toISOString()};
+  const v=q=>$(q).value.trim(),dob=v("#aDob"),sellerAny=dob||v("#aAddr")||v("#aCity");
+  if(SEL||sellerAny){
+   if(!dob||dob>adultMax()){toast(t("regAdult"));$("#aDob").focus();return}
+   for(const q of ["#aAddr","#aCity","#aCountry"])if(v(q).length<2){toast(t("regSellerNeed"));$(q).focus();return}}
+  const nz=x=>x||null;
+  const priv={id:LIVE.uid,full_name:v("#aFull"),birth_date:nz(dob),phone:v("#aPhone"),address:nz(v("#aAddr")),city:nz(v("#aCity")),state:v("#aState"),postal_code:v("#aZip"),country:nz(sellerAny?v("#aCountry"):""),updated_at:new Date().toISOString()};
   if(LIVE.sb){const r=await LIVE.sb.from("profiles_private").upsert(priv);if(r.error){toast(/check|violat/i.test(r.error.message||"")?t("regAdult"):t("saveErr"));return}LIVE.priv=priv}
   LIVE.pub={name:v("#aName")||priv.full_name,phone:priv.phone,city:priv.city};
   // Buyers stay private: the public seller row is only written once the person has posted something.
@@ -948,19 +970,30 @@ function openAcctMain(){setTimeout(addLogout,0);
  });
  $("#scrim").hidden=false;$("#aFull").focus();
 }
-// Registration is complete when the private profile has every required field (Supabase only).
-function profileOK(){if(!LIVE.sb)return true;const P=LIVE.priv;return !!(LIVE.uid&&P&&P.full_name&&P.birth_date&&P.phone&&P.address&&P.city&&P.country)}
+// Buyers need name + phone to see contacts; sellers also need address and date of birth (Supabase only).
+function profileOK(){if(!LIVE.sb)return true;const P=LIVE.priv;return !!(LIVE.uid&&P&&P.full_name&&P.phone)}
+function sellerOK(){if(!LIVE.sb)return true;const P=LIVE.priv;return !!(profileOK()&&P.birth_date&&P.address&&P.city&&P.country)}
 function adultMax(){const d=new Date();d.setFullYear(d.getFullYear()-18);return d.toISOString().slice(0,10)}
 async function loadPriv(){const sb=LIVE.sb,uid=LIVE.uid;if(!sb||!uid){LIVE.priv=null;return}
  try{const r=await sb.from("profiles_private").select("*").eq("id",uid).maybeSingle();if(LIVE.uid===uid)LIVE.priv=r.error?null:r.data}catch(e){LIVE.priv=null}}
 Object.assign(T.es,{regFull:"Nombre completo",regDob:"Fecha de nacimiento",regPhone:"Teléfono / WhatsApp",regAddr:"Dirección (calle y número)",regCity:"Ciudad",regState:"Estado / Provincia",
  regZip:"Código postal",regCountry:"País",regNamePh:"Nombre que verán los compradores (opcional)",regPrivate:"Tu dirección y fecha de nacimiento son privadas: solo tú y el administrador las ven. Los compradores solo ven tu nombre, ciudad y teléfono de contacto.",
- regAdult:"Debes tener 18 años o más para registrarte.",regToContact:"Regístrate gratis para ver el teléfono del vendedor y hacer ofertas.",regFinish:"Completar registro",
- needReg:"Completa tu registro (nombre, dirección, teléfono y fecha de nacimiento) para publicar."});
+ regAdult:"Debes tener 18 años o más para publicar.",regToContact:"Regístrate gratis (solo nombre y teléfono) para ver el contacto del vendedor y escribirle por WhatsApp.",regFinish:"Completar registro",
+ needReg:"Para publicar, completa en tu cuenta tu dirección y fecha de nacimiento.",regSellerHdr:"Para publicar barcos o productos (opcional si solo vas a comprar):",regSellerNeed:"Para publicar completa dirección, ciudad y país.",
+ waMsg:x=>`Hola, vi tu anuncio en The BuoyBoat${x?": "+x:""}. ¿Sigue disponible?`,qrTitle:"Código QR de The BuoyBoat",qrLead:"Escanéalo con la cámara del teléfono para entrar directo. Imprímelo en tarjetas, volantes o pégalo en tu barco.",
+ qrDl:"Descargar QR",qrShare:"Compartir enlace",qrShareTxt:"El mercado náutico de Venezuela",qrCopied:"Enlace copiado"});
 Object.assign(T.en,{regFull:"Full name",regDob:"Date of birth",regPhone:"Phone / WhatsApp",regAddr:"Street address",regCity:"City",regState:"State / Province",
  regZip:"ZIP / Postal code",regCountry:"Country",regNamePh:"Name buyers will see (optional)",regPrivate:"Your address and date of birth are private: only you and the site admin can see them. Buyers only see your name, city and contact phone.",
- regAdult:"You must be 18 or older to register.",regToContact:"Sign up for free to see the seller's phone and make offers.",regFinish:"Finish registration",
- needReg:"Finish your registration (name, address, phone and date of birth) to post."});
+ regAdult:"You must be 18 or older to post.",regToContact:"Sign up for free (just name and phone) to see the seller's contact and message them on WhatsApp.",regFinish:"Finish registration",
+ needReg:"To post, add your address and date of birth in your account.",regSellerHdr:"To post boats or products (optional if you are only buying):",regSellerNeed:"To post, fill in address, city and country.",
+ waMsg:x=>`Hi, I saw your listing on The BuoyBoat${x?": "+x:""}. Is it still available?`,qrTitle:"The BuoyBoat QR code",qrLead:"Scan it with your phone camera to go straight to the site. Print it on cards or flyers, or stick it on your boat.",
+ qrDl:"Download QR",qrShare:"Share link",qrShareTxt:"Venezuela's marine marketplace",qrCopied:"Link copied"});
+function openQR(){const M=$("#modal");M.dataset.kind="qr";M.dataset.id="";
+ M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in qrbox">
+  <h3>${t("qrTitle")}</h3><img src="qr.png" alt="QR thebuoyboat.com" width="792" height="982">
+  <p style="margin:0;color:var(--muted)">${t("qrLead")}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><a class="btn" style="text-decoration:none" href="qr.png" download="thebuoyboat-qr.png">${t("qrDl")}</a><button class="btn sea" type="button" id="qrShare">${t("qrShare")}</button></div></div>`;
+ $("#scrim").hidden=false;M.querySelector(".close").focus()}
 
 // ---- Photos ----
 const MAXPH={boats:10,products:5};
