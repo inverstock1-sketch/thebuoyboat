@@ -287,6 +287,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button class="chip" data-region="mia" aria-pressed="false">🇺🇸 Miami / South Florida</button>
       <button class="chip" data-region="vz" aria-pressed="false">🇻🇪 Venezuela</button>
     </div>
+    <button class="btn" type="button" id="sellBoatBtn" data-i="sellBoatBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Vende tu barco</button>
     <div class="stats">
       <div><strong id="stCount">0</strong><span data-i="stListings">barcos en venta</span></div>
       <div><strong id="stProd">0</strong><span data-i="stProducts">productos en la tienda</span></div>
@@ -961,14 +962,15 @@ hydratePics.pending={};
 new MutationObserver(()=>hydratePics()).observe(document.body,{childList:true,subtree:true});
 [["#sPhotoIn","#sPhotoN","boats"],["#pPhotoIn","#pPhotoN","products"]].forEach(([i,n,k])=>$(i).addEventListener("change",()=>{const c=$(i).files.length;$(n).textContent=c?t("nPhotos")(c,MAXPH[k]):""}));
 
-Object.assign(T.es,{sellProdBtn:"+ Vende un producto",pDelivL:"Entrega",anyDeliv:"Cualquiera",delivs:{pickup:"Solo recoger en persona",local:"Entrega local",ship:"Envío nacional",intl:"Envío internacional"},
+Object.assign(T.es,{sellBoatBtn:"+ Vende tu barco",sellProdBtn:"+ Vende un producto",pDelivL:"Entrega",anyDeliv:"Cualquiera",delivs:{pickup:"Solo recoger en persona",local:"Entrega local",ship:"Envío nacional",intl:"Envío internacional"},
  pBrandL:"Marca (opcional)",pBrandPh:"Ej. Yamaha, Garmin",pPartL:"Modelo o N.º de parte (opcional)",pPartPh:"Ej. 6E5-45947-01",pQtyL:"Cantidad disponible",pNegL:"Precio negociable",
  pBrandS:"Marca",pPartS:"Modelo / N.º de parte",pQtyS:"Cantidad",pNegS:"Negociable",
  shopSub:"Compra y vende repuestos, motores, electrónica, accesorios y equipo de seguridad, nuevos, usados o surplus. Cualquier usuario registrado puede publicar según su plan."});
-Object.assign(T.en,{sellProdBtn:"+ Sell a product",pDelivL:"Delivery",anyDeliv:"Any",delivs:{pickup:"Local pickup only",local:"Local delivery",ship:"Ships nationwide",intl:"Ships internationally"},
+Object.assign(T.en,{sellBoatBtn:"+ Sell your boat",sellProdBtn:"+ Sell a product",pDelivL:"Delivery",anyDeliv:"Any",delivs:{pickup:"Local pickup only",local:"Local delivery",ship:"Ships nationwide",intl:"Ships internationally"},
  pBrandL:"Brand (optional)",pBrandPh:"E.g. Yamaha, Garmin",pPartL:"Model or part # (optional)",pPartPh:"E.g. 6E5-45947-01",pQtyL:"Quantity available",pNegL:"Price negotiable",
  pBrandS:"Brand",pPartS:"Model / part #",pQtyS:"Quantity",pNegS:"Negotiable",
  shopSub:"Buy and sell parts, engines, electronics, accessories and safety gear, new, used or surplus. Any registered user can post based on their plan."});
+$("#sellBoatBtn").addEventListener("click",()=>{S.sell="boat";if(LIVE.sb&&!LIVE.uid){openAuth();return}renderSell();go("vender")});
 $("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(LIVE.sb&&!LIVE.uid){openAuth();return}renderSell();go("vender")});
 // ---- Detailed boat specs ----
 // [key, kind, es, en, placeholder]
