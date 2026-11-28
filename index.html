@@ -44,6 +44,13 @@ button:disabled{cursor:not-allowed;opacity:.55}
 .logo .lw>span{border-bottom:2px solid #3CC2D1;padding-bottom:1px}
 .logo .sub{font-family:var(--f-mono,monospace);font-style:normal;font-weight:600;font-size:14.5px;letter-spacing:3px;text-transform:uppercase;color:var(--sea);margin-top:3px}
 .logo svg{width:49px;height:49px}
+/* Bigger logo: desktop and phone */
+.logo{font-size:38px;gap:12px}
+.logo svg{width:76px;height:76px;flex:none}
+.logo .lw>span{border-bottom-width:3px;padding-bottom:2px}
+.logo .sub{font-size:19px;letter-spacing:4.5px;margin-top:5px}
+@media (max-width:560px){.top .wrap>.logo{flex-basis:100%}.logo{font-size:34px;gap:10px}.logo svg{width:68px;height:68px}.logo .sub{font-size:16.5px;letter-spacing:3.6px}}
+@media (max-width:360px){.logo{font-size:29px}.logo svg{width:58px;height:58px}.logo .sub{font-size:14px;letter-spacing:3px}}
 nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
 nav button{background:none;border:0;padding:8px 11px;border-radius:8px;font-weight:600;color:var(--muted)}
 nav button:hover,nav button[aria-current="true"]{color:var(--ink);background:var(--chip)}
