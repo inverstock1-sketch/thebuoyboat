@@ -280,7 +280,7 @@ form.grid2 .full{grid-column:1/-1}
 .bub small{font-size:11px;opacity:.7}.bub.me{align-self:flex-end;background:var(--sea);color:#fff;border-bottom-right-radius:4px}.bub.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
 .bub.special{white-space:normal}.bub.special.them{border-color:var(--accent)}.bub-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
 .chat-form{display:flex;gap:8px;align-items:flex-end}.chat-form textarea{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;resize:vertical}
-#chatSharePh.arm{background:var(--accent);color:var(--accent-ink)}
+.share-confirm{border:2px solid var(--accent);border-radius:12px;padding:12px;display:grid;gap:10px;background:var(--surface)}.share-confirm p{margin:0}.share-confirm div{display:flex;gap:8px;flex-wrap:wrap}
 .offer{display:flex;gap:8px;flex-wrap:wrap}
 .offer input{flex:1 1 140px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px}
 .close{position:sticky;top:8px;float:right;margin:8px;border:0;background:var(--surface);border-radius:50%;width:36px;height:36px;font-size:20px;box-shadow:var(--shadow)}
@@ -1691,7 +1691,7 @@ Object.assign(T.es,{mMsgs:"Mensajes",msgSeller:"Enviar mensaje al vendedor",msgO
  msgNoPhone:"El vendedor prefirió no mostrar su teléfono. Escríbele por mensaje privado.",privNote:"Tu información está protegida: los teléfonos solo se muestran si su dueño decide compartirlos.",
  trustTxt:"🔒 <b>Tu información está protegida.</b> Los compradores te escriben por mensaje privado. Tu teléfono solo se muestra si tú quieres.",
  inboxTitle:"Mensajes",inboxLead:"Tus conversaciones son privadas: solo tú y la otra persona las ven.",inboxEmpty:"Todavía no tienes mensajes. Abre un anuncio y toca «Enviar mensaje al vendedor».",
- chatPh:"Escribe tu mensaje…",chatSend:"Enviar",chatBack:"← Mensajes",chatShare:"📞 Compartir mi teléfono",chatShareSure:"Toca otra vez para compartir tu teléfono",
+ chatPh:"Escribe tu mensaje…",chatSend:"Enviar",chatBack:"← Mensajes",chatShare:"📞 Compartir mi teléfono",chatShareQ:p=>`¿Confirmas que quieres compartir tu teléfono <b>${p}</b> con esta persona?`,chatShareYes:"Sí, compartir",chatShareNo:"Cancelar",
  chatSharedMe:"Compartiste tu teléfono",chatSharedThem:"Te compartió su teléfono",chatOffer:"Oferta",chatStart:"Escríbele al vendedor. Tu teléfono y tu email no se comparten.",
  chatHint:"🔒 Tu teléfono no se comparte a menos que toques «Compartir mi teléfono».",chatErr:"No se pudo enviar. Inténtalo de nuevo.",chatSlow:"Vas muy rápido. Espera un momento.",
  chatNeedPh:"Agrega tu teléfono en «Mi información personal» primero.",buyerLbl:"Comprador",sellerLbl:"Vendedor",youLbl:"Tú",
@@ -1704,7 +1704,7 @@ Object.assign(T.en,{mMsgs:"Messages",msgSeller:"Message the seller",msgOwn:"This
  msgNoPhone:"The seller chose not to show a phone number. Send them a private message.",privNote:"Your information is protected: phone numbers are only shown if their owner chooses to share them.",
  trustTxt:"🔒 <b>Your information is protected.</b> Buyers reach you by private message. Your phone is only shown if you want it to be.",
  inboxTitle:"Messages",inboxLead:"Your conversations are private: only you and the other person can see them.",inboxEmpty:"No messages yet. Open a listing and tap “Message the seller”.",
- chatPh:"Type your message…",chatSend:"Send",chatBack:"← Messages",chatShare:"📞 Share my phone",chatShareSure:"Tap again to share your phone",
+ chatPh:"Type your message…",chatSend:"Send",chatBack:"← Messages",chatShare:"📞 Share my phone",chatShareQ:p=>`Do you confirm you want to share your phone <b>${p}</b> with this person?`,chatShareYes:"Yes, share",chatShareNo:"Cancel",
  chatSharedMe:"You shared your phone",chatSharedThem:"Shared their phone with you",chatOffer:"Offer",chatStart:"Write to the seller. Your phone and email are not shared.",
  chatHint:"🔒 Your phone is not shared unless you tap “Share my phone”.",chatErr:"Could not send. Please try again.",chatSlow:"You're going too fast. Wait a moment.",
  chatNeedPh:"Add your phone in “My personal information” first.",buyerLbl:"Buyer",sellerLbl:"Seller",youLbl:"You",
@@ -1769,7 +1769,7 @@ function openInbox(){
   ${rows?`<ul class="convs">${rows}</ul>`:`<p style="margin:0">${t("inboxEmpty")}</p>`}`)}
 
 function bubbleHTML(m){const me=m.sender_id===MSG.uid,k=m.kind;let body=esc(m.body);
- if(k==="phone"){const w=waLink(m.body,"");body=`<b>📞 ${t(me?"chatSharedMe":"chatSharedThem")}</b><br><span style="user-select:all">${esc(m.body)}</span>${!me?`<span class="bub-act">${w?`<a class="btn sm wa" href="${esc(w)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:""}<button class="btn sea sm" type="button" data-copy="${esc(m.body)}">${t("copy")}</button></span>`:""}`}
+ if(k==="phone"){const w=waLink(m.body,"");body=`<b>📞 ${t(me?"chatSharedMe":"chatSharedThem")}</b><span style="user-select:all">${esc(m.body)}</span>${!me?`<span class="bub-act">${w?`<a class="btn sm wa" href="${esc(w)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:""}<button class="btn sea sm" type="button" data-copy="${esc(m.body)}">${t("copy")}</button></span>`:""}`}
  else if(k==="offer")body=`<b>💰 ${t("chatOffer")}:</b> ${esc(m.body)}`;
  return `<div class="bub ${me?"me":"them"}${k!=="text"?" special":""}" data-mid="${esc(m.id)}">${body}<small>${esc(whenTxt(m.created_at))}</small></div>`}
 function addBubble(m){const L=$("#chatList");if(!L||L.querySelector(`[data-mid="${String(m.id).replace(/\D/g,"")}"]`))return;
@@ -1779,7 +1779,8 @@ function chatShell(title,who,cid){
   <div><h3 style="margin:0">${esc(who)}</h3><p style="margin:2px 0 0;color:var(--muted);font-size:14px">${esc(title)}</p></div>
   <div class="chat-list" id="chatList" aria-live="polite"><p class="chat-empty">${t("chatStart")}</p></div>
   <form id="chatForm" class="chat-form"><textarea id="chatIn" rows="2" maxlength="2000" required placeholder="${t("chatPh")}" aria-label="${t("chatPh")}"></textarea><button class="btn" type="submit">${t("chatSend")}</button></form>
-  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sea sm" id="chatSharePh">${t("chatShare")}</button><small style="color:var(--muted)">${t("chatHint")}</small></div>`);
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sea sm" id="chatSharePh">${t("chatShare")}</button><small style="color:var(--muted)">${t("chatHint")}</small></div>
+  <div class="share-confirm" id="shareConfirm" role="alertdialog" aria-labelledby="shareQ" hidden><p id="shareQ"></p><div><button type="button" class="btn sm" id="shareYes">${t("chatShareYes")}</button><button type="button" class="btn ghost sm" id="shareNo">${t("chatShareNo")}</button></div></div>`);
  $("#modal").dataset.id=cid||"";MSG.shareArm=false;setTimeout(()=>{const i=$("#chatIn");if(i)i.focus()},0)}
 async function openChat(cid){const c=MSG.convs.find(x=>x.id===cid);if(!c)return openInbox();MSG.pending=null;
  chatShell(c.item_title,otherName(c),cid);
@@ -1806,13 +1807,14 @@ async function sendMsg(body,kind){body=String(body||"").trim().slice(0,2000);if(
 async function sendOffer(v){const M=$("#modal");if(M.dataset.kind!=="p")return;
  if(!LIVE.uid||!profileOK())return openAcct();
  const id=M.dataset.id;await startChat("p",id);if(await sendMsg("$"+v.toLocaleString("en-US")+" USD","offer"))toast(t("offerSent")(v.toLocaleString("en-US")))}
-document.addEventListener("click",async e=>{const el=e.target.closest("[data-msg],[data-conv],#chatBack,#chatSharePh");if(!el)return;
+document.addEventListener("click",async e=>{const el=e.target.closest("[data-msg],[data-conv],#chatBack,#chatSharePh,#shareYes,#shareNo");if(!el)return;
  if(el.dataset.msg){const [k,...rest]=el.dataset.msg.split("|");startChat(k,rest.join("|"));return}
  if(el.dataset.conv){openChat(el.dataset.conv);return}
  if(el.id==="chatBack"){openInbox();return}
  if(el.id==="chatSharePh"){const ph=sstr(LIVE.priv&&LIVE.priv.phone,30);if(!ph){toast(t("chatNeedPh"));return}
-  if(!MSG.shareArm){MSG.shareArm=true;el.textContent=t("chatShareSure");el.classList.add("arm");return}
-  MSG.shareArm=false;el.textContent=t("chatShare");el.classList.remove("arm");await sendMsg(ph,"phone")}});
+  $("#shareQ").innerHTML=t("chatShareQ")(esc(ph));$("#shareConfirm").hidden=false;$("#shareYes").focus();return}
+ if(el.id==="shareNo"){$("#shareConfirm").hidden=true;return}
+ if(el.id==="shareYes"){const ph=sstr(LIVE.priv&&LIVE.priv.phone,30);$("#shareConfirm").hidden=true;if(ph)await sendMsg(ph,"phone")}});
 document.addEventListener("submit",async e=>{if(e.target.id!=="chatForm")return;e.preventDefault();
  const i=$("#chatIn"),b=e.target.querySelector("button");b.disabled=true;if(await sendMsg(i.value,"text"))i.value="";b.disabled=false;i.focus()});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
