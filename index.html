@@ -410,7 +410,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button class="chip" data-region="centro" aria-pressed="false" data-i="zCen">Centro</button>
       <button class="chip" data-region="occidente" aria-pressed="false" data-i="zOcc">Occidente</button>
     </div>
-    <button class="btn" type="button" id="sellBoatBtn" data-i="sellBoatBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Vende tu barco</button>
+    <button class="btn" type="button" id="sellBoatBtn" data-i="sellBoatBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Publica tu bote</button>
     <div class="stats">
       <div><strong id="stCount">0</strong><span data-i="stListings">barcos en venta</span></div>
       <div><strong id="stProd">0</strong><span data-i="stProducts">productos en la tienda</span></div>
@@ -448,7 +448,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button class="btn" type="submit" data-i="searchBtn">Buscar</button>
     </form>
     <div class="cats" id="cats" role="group" aria-label="Categories"></div>
-    <button class="btn" type="button" id="sellProdBtn" data-i="sellProdBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Vende un producto</button>
+    <button class="btn" type="button" id="sellProdBtn" data-i="sellProdBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Publica tu producto</button>
   </div>
 </section>
 <section class="main">
@@ -602,11 +602,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
 
 <section class="sell" id="vender">
   <div class="wrap">
-    <h2 data-i="sellTitle">Publica en BuoyBoat</h2>
-    <div class="tabs" role="group">
-      <button class="chip" data-sell="boat" aria-pressed="true" data-i="tabBoat">Un barco</button>
-      <button class="chip" data-sell="prod" aria-pressed="false" data-i="tabProd">Un producto</button>
-    </div>
+    <h2 id="sellH">Publica tu bote</h2>
     <div class="livebar" id="liveBar"></div>
     <div class="usage" id="usage"></div>
     <div class="lock" id="sellLock" hidden><span id="lockTxt"></span><button class="btn" type="button" data-go="planes" data-i="seePlans">Ver planes</button></div>
@@ -684,7 +680,7 @@ const T={
   fExtra:["Pagas solo lo que publicas","$2.50 por cada barco","$1.50 por cada producto"],
   boatsW:"Barcos",prodsW:"Productos",totalW:"Total mensual",perUnit:"por unidad",
   pill:p=>p,
-  sellTitle:"Publica en BuoyBoat",tabBoat:"Un barco",tabProd:"Un producto",seePlans:"Ver planes",
+  sellTitle:"Publica en BuoyBoat",sellTB:"Publica tu bote",sellTP:"Publica tu producto",seePlans:"Ver planes",
   used:(a,b)=>`${a} de ${b}`,lockBoat:"Llegaste al límite de barcos de tu plan.",lockProd:"Llegaste al límite de productos de tu plan.",
   sTitle:"Título del anuncio",sType:"Tipo",sCity:"Ubicación",sPrice:"Precio (USD)",sYear:"Año",sLen:"Eslora (pies)",sEngine:"Motores",sDesc:"Descripción",sPhone:"WhatsApp de contacto",sSubmit:"Publicar barco",
   pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a todo el país",pSubmit:"Publicar producto",
@@ -720,7 +716,7 @@ const T={
   fExtra:["Pay only for what you list","$2.50 per boat","$1.50 per product"],
   boatsW:"Boats",prodsW:"Products",totalW:"Monthly total",perUnit:"each",
   pill:p=>p,
-  sellTitle:"Post on BuoyBoat",tabBoat:"A boat",tabProd:"A product",seePlans:"See plans",
+  sellTitle:"Post on BuoyBoat",sellTB:"List your boat",sellTP:"List your product",seePlans:"See plans",
   used:(a,b)=>`${a} of ${b}`,lockBoat:"You reached your plan's boat limit.",lockProd:"You reached your plan's product limit.",
   sTitle:"Listing title",sType:"Type",sCity:"Location",sPrice:"Price (USD)",sYear:"Year",sLen:"Length (ft)",sEngine:"Engines",sDesc:"Description",sPhone:"Contact WhatsApp",sSubmit:"Publish boat",
   pTitleL:"Product name",pCat:"Category",pShipL:"I ship nationwide",pSubmit:"Publish product",
@@ -910,9 +906,10 @@ function renderPlans(){
   <button class="btn sea" data-plan="extra">${id==="extra"?(S.plan.b===c.b&&S.plan.p===c.p?t("current"):t("update")):t("choose")}</button></div>`;
 }
 function renderSell(){
+ if(!S.edit)S.sell=location.hash==="#tienda"?"prod":"boat";
  const L=limits(),nb=myBoats().length,np=myProds().length,isB=S.sell==="boat";
+ $("#sellH").textContent=isB?t("sellTB"):t("sellTP");
  renderLive();
- $$("[data-sell]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.sell===S.sell));
  $("#usage").innerHTML=`<span>${L.admin?"⭐ Admin":planName()}</span><span>${t("boatsW")}: <strong>${L.admin?nb+" · ∞":t("used")(nb,L.b)}</strong></span><span>${t("prodsW")}: <strong>${L.admin?np+" · ∞":t("used")(np,L.p)}</strong></span>`;
  const needAcct=LIVE.on&&(LIVE.sb?!sellerOK():!LIVE.me),full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
  $("#sellLock").hidden=!full;$("#lockTxt").textContent=needAcct?(LIVE.uid?t("needReg"):t("needAcct")):isB?t("lockBoat"):t("lockProd");
@@ -1306,16 +1303,16 @@ hydratePics.pending={};
 new MutationObserver(()=>hydratePics()).observe(document.body,{childList:true,subtree:true});
 [["#sPhotoIn","#sPhotoN","boats"],["#pPhotoIn","#pPhotoN","products"]].forEach(([i,n,k])=>$(i).addEventListener("change",()=>{const c=$(i).files.length;$(n).textContent=c?t("nPhotos")(c,MAXPH[k]):""}));
 
-Object.assign(T.es,{sellBoatBtn:"+ Vende tu barco",sellProdBtn:"+ Vende un producto",pDelivL:"Entrega",anyDeliv:"Cualquiera",delivs:{pickup:"Solo recoger en persona",local:"Entrega local",ship:"Envío nacional",intl:"Envío internacional"},
+Object.assign(T.es,{sellBoatBtn:"+ Publica tu bote",sellProdBtn:"+ Publica tu producto",pDelivL:"Entrega",anyDeliv:"Cualquiera",delivs:{pickup:"Solo recoger en persona",local:"Entrega local",ship:"Envío nacional",intl:"Envío internacional"},
  pBrandL:"Marca (opcional)",pBrandPh:"Ej. Yamaha, Garmin",pPartL:"Modelo o N.º de parte (opcional)",pPartPh:"Ej. 6E5-45947-01",pQtyL:"Cantidad disponible",pNegL:"Precio negociable",
  pBrandS:"Marca",pPartS:"Modelo / N.º de parte",pQtyS:"Cantidad",pNegS:"Negociable",
  shopSub:"Compra y vende repuestos, motores, electrónica, accesorios, seguridad, filtros, pinturas y productos de limpieza, nuevos, usados o surplus. Cualquier usuario registrado puede publicar según su plan."});
-Object.assign(T.en,{sellBoatBtn:"+ Sell your boat",sellProdBtn:"+ Sell a product",pDelivL:"Delivery",anyDeliv:"Any",delivs:{pickup:"Local pickup only",local:"Local delivery",ship:"Ships nationwide",intl:"Ships internationally"},
+Object.assign(T.en,{sellBoatBtn:"+ List your boat",sellProdBtn:"+ List your product",pDelivL:"Delivery",anyDeliv:"Any",delivs:{pickup:"Local pickup only",local:"Local delivery",ship:"Ships nationwide",intl:"Ships internationally"},
  pBrandL:"Brand (optional)",pBrandPh:"E.g. Yamaha, Garmin",pPartL:"Model or part # (optional)",pPartPh:"E.g. 6E5-45947-01",pQtyL:"Quantity available",pNegL:"Price negotiable",
  pBrandS:"Brand",pPartS:"Model / part #",pQtyS:"Quantity",pNegS:"Negotiable",
  shopSub:"Buy and sell parts, engines, electronics, accessories, safety gear, filters, paint and cleaning products, new, used or surplus. Any registered user can post based on their plan."});
-$("#sellBoatBtn").addEventListener("click",()=>{S.sell="boat";if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"boat"});openAuth();return}renderSell();go("vender")});
-$("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"prod"});openAuth();return}renderSell();go("vender")});
+$("#sellBoatBtn").addEventListener("click",()=>{S.sell="boat";if(location.hash==="#tienda"||location.hash==="#rentas"||location.hash==="#negocios"){location.hash="barcos";render()}if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"boat"});openAuth();return}renderSell();go("vender")});
+$("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(location.hash!=="#tienda"){location.hash="tienda";render()}if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"prod"});openAuth();return}renderSell();go("vender")});
 // ---- Detailed boat specs ----
 // [key, kind, es, en, placeholder]
 const SPEC_F=[
@@ -1555,7 +1552,7 @@ function startEdit(kind,rid){
  const x=findOwn(kind,rid);if(!x)return;
  S.edit={kind,rid,photos:[...(x.photos||[])].filter(Boolean),gone:[]};
  S.sell=kind==="boats"?"boat":"prod";$("#scrim").hidden=true;
- if(location.hash==="#tienda")location.hash="barcos";
+ if(kind==="boats"){if(location.hash==="#tienda")location.hash="barcos"}else if(location.hash!=="#tienda")location.hash="tienda";
  render();
  if(kind==="boats"){
   $("#sellForm").reset();
@@ -1754,7 +1751,7 @@ function runAfter(){let x=LIVE.after;if(!x){try{x=JSON.parse(localStorage.getIte
  setTimeout(()=>{try{
   if(x.a==="chat"&&findItem(k,id))return startChat(k,id);
   if(x.a==="inbox")return openInbox();
-  if(x.a==="sell"&&(x.s==="boat"||x.s==="prod")){S.sell=x.s;renderSell();return go("vender")}
+  if(x.a==="sell"&&(x.s==="boat"||x.s==="prod")){S.sell=x.s;if(x.s==="prod"&&location.hash!=="#tienda"){location.hash="tienda";render()}else if(x.s==="boat"&&location.hash==="#tienda"){location.hash="barcos";render()}renderSell();return go("vender")}
   if(x.a==="item"){const f={b:openBoat,p:openProd,r:openRent,n:openBiz}[k];if(f&&findItem(k,id))f(id)}
  }catch(e){}},50)}
 function resumeOnLoad(){let x=null;try{x=JSON.parse(localStorage.getItem("bb-after")||"null")}catch(e){}
