@@ -218,6 +218,25 @@ fieldset.rincl{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .plan .amt small{font-size:13px;color:var(--muted);font-weight:400}
 .plan ul{margin:0;padding-left:18px;display:grid;gap:6px;color:var(--muted);font-size:14px;flex:1}
 .plan .btn{width:100%}
+/* Launch promo shown in the Plans area while FREE_LAUNCH is on */
+.fp{position:relative;overflow:hidden;border-radius:20px;padding:34px 26px;background:linear-gradient(135deg,#0B2540 0%,#0F4C63 55%,#0F7C8C 100%);color:#fff;box-shadow:var(--shadow)}
+.fp::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,63,.35),rgba(255,210,63,0) 70%);pointer-events:none}
+.fp .ribbon{display:inline-block;background:var(--sun);color:var(--sun-ink);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:5px 12px;border-radius:999px}
+.fp h3{font-family:var(--f-display);font-size:clamp(30px,6vw,52px);line-height:1.02;margin:14px 0 10px;color:#fff}
+.fp h3 em{font-style:normal;color:var(--sun)}
+.fp .sub{font-size:17px;max-width:640px;color:#DCEBF3;margin:0 0 22px}
+.fp .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:22px}
+.fp .tile{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px;border-radius:14px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.18);color:#fff;transition:background .15s,transform .15s}
+.fp .tile:hover,.fp .tile:focus-visible{background:rgba(255,255,255,.16);transform:translateY(-2px)}
+.fp .tile:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.fp .tile .ic{font-size:26px}.fp .tile b{font-size:16px}.fp .tile span{font-size:13px;color:#C9DCE7}
+.fp .tile .go{margin-top:auto;font-weight:700;color:var(--sun);font-size:14px}
+.fp .zero{font-family:var(--f-mono);font-size:13px;color:var(--sun);font-weight:600}
+.fp .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.fp .row .btn{font-size:16px;padding:13px 22px}
+.fp .checks{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:#DCEBF3;margin:0;padding:0;list-style:none}
+.fp .checks li::before{content:"✓ ";color:var(--sun);font-weight:800}
+.fp .fine{font-size:12px;color:#A9C2D2;margin:18px 0 0}
 .calc{display:grid;gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .step{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
 .step .ctl{display:flex;align-items:center;gap:6px}
@@ -703,6 +722,8 @@ const ACITY=CITIES.filter(c=>MARKET==="all"||c.r===MARKET);
 const inMarket=x=>MARKET==="all"||city(x.city).r===MARKET;
 const badgeTxt=c=>c.r==="mia"?"Miami":(t("zones")[c.z]||"Venezuela");
 const PRICE={pop:5.99,boat:2.5,prod:1.5};
+// LAUNCH SWITCH: true = everything is free (no plans, no paywall). To start charging again, change true to false.
+const FREE_LAUNCH=true;
 const SAMPLE=[
  ["Sea Ray SLX 280","lancha","miami-beach",149000,2021,28,"1x Mercury 350 HP",180,"#FFFFFF","#0F7C8C"],
  ["Boston Whaler 330 Outrage","pesca","coconut-grove",389000,2022,33,"3x Mercury 300 HP",240,"#F4F1E8","#1D3A5C"],
@@ -764,8 +785,8 @@ const ownerTag=x=>x.sample?t("example"):x.mine?t("yours"):(x.seller?esc(x.seller
 const city=id=>CITIES.find(c=>c.id===id)||{id:"",r:MARKET==="all"?"vz":MARKET,z:"",n:"—"};
 const ptitle=p=>typeof p.title==="string"?p.title:p.title[S.lang];
 const esc=s=>String(s).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]));
-function limits(){if(LIVE&&LIVE.owner)return{b:200,p:500,admin:true};const p=S.plan;if(p.id==="pop")return{b:5,p:20};if(p.id==="extra")return{b:p.b,p:p.p};return{b:1,p:5}}
-function planName(){return S.plan.id==="pop"?t("planPop"):S.plan.id==="extra"?t("planExtra"):t("planFree")}
+function limits(){if(LIVE&&LIVE.owner)return{b:200,p:500,admin:true};if(FREE_LAUNCH)return{b:50,p:200,free:true};const p=S.plan;if(p.id==="pop")return{b:5,p:20};if(p.id==="extra")return{b:p.b,p:p.p};return{b:1,p:5}}
+function planName(){if(FREE_LAUNCH)return t("freePlanName");return S.plan.id==="pop"?t("planPop"):S.plan.id==="extra"?t("planExtra"):t("planFree")}
 const extraTotal=c=>c.b*PRICE.boat+c.p*PRICE.prod;
 
 function boatSVG(b){
@@ -850,6 +871,7 @@ function render(){
  fillSpecSelects();renderPlans();renderSell();renderAds();renderGrid();renderShop();renderRent();
 }
 function renderPlans(){
+ if(FREE_LAUNCH)return renderFreePromo();
  const id=S.plan.id,c=S.calc;
  const li=a=>`<ul>${a.map(f=>`<li>${f}</li>`).join("")}</ul>`;
  $("#plans").innerHTML=`
@@ -2067,6 +2089,42 @@ if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("messag
 {const _ms=msgSync;msgSync=function(){_ms();nfSync()}}
 new MutationObserver(()=>{if($("#nfBar")&&!$("#nfBar").hidden)nfPaintBar()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
+// ---- Launch: everything free (FREE_LAUNCH). Overrides the plan texts; the paid plans stay in the code, ready to turn back on.
+if(FREE_LAUNCH){
+ Object.assign(T.es,{navPlans:"🎉 Gratis",mPlans:"Mi plan: Gratis 🎉",freePlanName:"Gratis · Lanzamiento",seePlans:"Ver la oferta",
+  launchTag:"🎉 Lanzamiento",launchTxt:"¡Todo es GRATIS! Publica barcos, productos, alquileres y tu negocio sin pagar nada, por tiempo limitado.",
+  plansTitle:"Oferta de lanzamiento",plansLead:"",plansNote:"",
+  lockBoat:"Llegaste al máximo de 50 barcos por cuenta. Escríbenos si necesitas publicar más.",lockProd:"Llegaste al máximo de 200 productos por cuenta. Escríbenos si necesitas publicar más.",
+  shopSub:"Compra y vende repuestos, motores, electrónica, accesorios y equipo de seguridad, nuevos, usados o surplus. Durante el lanzamiento publicar es gratis.",
+  fpRibbon:"Oferta de lanzamiento",fpH:"¡Todo <em>GRATIS</em> en The BuoyBoat!",
+  fpSub:"Estamos estrenando y queremos que seas de los primeros. Publica tus barcos, productos, alquileres y tu negocio sin pagar un centavo.",
+  fpT:[["⛵","Barcos en venta","Lanchas, yates, veleros y botes de pesca, con hasta 10 fotos.","boat"],["🛒","Tienda Marina","Repuestos, motores, electrónica y accesorios, nuevos o usados.","prod"],["🚤","Alquiler y paseos","Ofrece paseos, charters y alquiler de botes por hora o por día.","rentas"],["🏪","Tu negocio","Restaurantes, marinas, mecánicos, tiendas y servicios náuticos.","negocios"]],
+  fpZero:"$0 / mes",fpGo:"Publicar gratis →",fpCta:"Publica tu barco gratis",fpCta2:"Publica tu negocio",
+  fpChecks:["Sin tarjeta de crédito","Sin pagos ni comisiones","Mensajes privados con compradores","En español e inglés"],
+  fpFine:"Oferta de lanzamiento por tiempo limitado. Si algún día cambian las condiciones, te avisaremos con anticipación y lo que ya publicaste no se borrará."});
+ Object.assign(T.en,{navPlans:"🎉 Free",mPlans:"My plan: Free 🎉",freePlanName:"Free · Launch",seePlans:"See the offer",
+  launchTag:"🎉 Launch",launchTxt:"Everything is FREE! List boats, products, rentals and your business at no cost, for a limited time.",
+  plansTitle:"Launch offer",plansLead:"",plansNote:"",
+  lockBoat:"You reached the maximum of 50 boats per account. Contact us if you need to list more.",lockProd:"You reached the maximum of 200 products per account. Contact us if you need to list more.",
+  shopSub:"Buy and sell parts, engines, electronics, accessories and safety gear, new, used or surplus. Listing is free during our launch.",
+  fpRibbon:"Launch offer",fpH:"Everything <em>FREE</em> on The BuoyBoat!",
+  fpSub:"We just launched and we want you to be one of the first. List your boats, products, rentals and your business without paying a cent.",
+  fpT:[["⛵","Boats for sale","Powerboats, yachts, sailboats and fishing boats, with up to 10 photos.","boat"],["🛒","Marine Store","Parts, engines, electronics and accessories, new or used.","prod"],["🚤","Rentals & trips","Offer trips, charters and boat rentals by the hour or by the day.","rentas"],["🏪","Your business","Restaurants, marinas, mechanics, shops and marine services.","negocios"]],
+  fpZero:"$0 / mo",fpGo:"List for free →",fpCta:"List your boat free",fpCta2:"Post your business",
+  fpChecks:["No credit card","No fees or commissions","Private messages with buyers","In English and Spanish"],
+  fpFine:"Launch offer for a limited time. If terms ever change, we will tell you in advance and nothing you already posted will be deleted."});
+ $("#planes").classList.add("free-launch");
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-fp]");if(!b)return;const k=b.dataset.fp;
+  if(k==="boat"&&$("#sellBoatBtn"))$("#sellBoatBtn").click();else if(k==="prod"&&$("#sellProdBtn"))$("#sellProdBtn").click();else go(k==="boat"||k==="prod"?"vender":k)});
+}
+function renderFreePromo(){
+ $("#plans").style.display="block";
+ $("#plans").innerHTML=`<div class="fp"><span class="ribbon">${t("fpRibbon")}</span><h3>${t("fpH")}</h3><p class="sub">${t("fpSub")}</p>
+  <div class="tiles">${t("fpT").map(([ic,h,d,k])=>`<button type="button" class="tile" data-fp="${k}"><span class="ic" aria-hidden="true">${ic}</span><b>${h}</b><span>${d}</span><span class="zero">${t("fpZero")}</span><span class="go">${t("fpGo")}</span></button>`).join("")}</div>
+  <div class="row"><button type="button" class="btn" data-fp="boat">${t("fpCta")}</button><button type="button" class="btn ghost" data-fp="negocios">${t("fpCta2")}</button></div>
+  <ul class="checks" style="margin-top:18px">${t("fpChecks").map(c=>`<li>${c}</li>`).join("")}</ul>
+  <p class="fine">${t("fpFine")}</p></div>`;
+}
 render();
 initLive();
 </script>
