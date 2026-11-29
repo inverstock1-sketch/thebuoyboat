@@ -920,11 +920,11 @@ $("#shopSearch").addEventListener("submit",e=>{e.preventDefault();renderShop();$
 ["#pq","#pCond","#pLoc","#pMax","#pDeliv","#pSort"].forEach(s=>$(s).addEventListener("input",renderShop));
 $("#sellForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myBoats().length>=limits().b)return;
  const item=({id:"m"+Date.now(),title:$("#sTitleIn").value,type:$("#sTypeIn").value,city:$("#sCityIn").value,price:+$("#sPriceIn").value,year:+$("#sYearIn").value,len:+$("#sLenIn").value,
-  eng:$("#sEngineIn").value,desc:$("#sDescIn").value,hrs:+$("#sHrsIn").value||0,specs:readSpecs(),phone:phVal("sPhoneIn"),hull:"#FFFFFF",stripe:"#E8590C",sample:false});
+  eng:$("#sEngineIn").value,desc:$("#sDescIn").value,hrs:+$("#sHrsIn").value||0,specs:readSpecs(),phone:phVal("sPhoneIn"),ph:phVal("sPhoneIn")?1:0,hull:"#FFFFFF",stripe:"#E8590C",sample:false});
  if(S.edit&&S.edit.kind==="boats"){if(!await saveEdit("boats",item,$("#sPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("boats",item,$("#sPhotoIn")))return}else{item.photos=await localPhotos($("#sPhotoIn"),MAXPH.boats);S.mine.unshift(item);if(!store.trySet("mine",S.mine)){item.photos=[];store.set("mine",S.mine)}}$("#sPhotoN").textContent="";e.target.reset();S.view="all";if(location.hash==="#tienda"||location.hash==="#rentas")location.hash="barcos";render();toast(t("published"));$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
 $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myProds().length>=limits().p)return;
  const item=({id:"q"+Date.now(),title:$("#pTitleIn").value,cat:$("#pCatIn").value,cond:$("#pCondIn").value,price:+$("#pPriceIn").value,city:$("#pCityIn").value,
-  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,ps:readPSpecs(),desc:$("#pDescIn").value,phone:phVal("pPhoneIn"),sample:false});
+  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,ps:readPSpecs(),desc:$("#pDescIn").value,phone:phVal("pPhoneIn"),ph:phVal("pPhoneIn")?1:0,sample:false});
  if(S.edit&&S.edit.kind==="products"){if(!await saveEdit("products",item,$("#pPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("products",item,$("#pPhotoIn")))return}else{item.photos=await localPhotos($("#pPhotoIn"),MAXPH.products);S.mineP.unshift(item);if(!store.trySet("mineP",S.mineP)){item.photos=[];store.set("mineP",S.mineP)}}$("#pPhotoN").textContent="";e.target.reset();S.cat="all";location.hash="tienda";render();toast(t("published"))});
 $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  const ad={n:$("#adNameIn").value,c:$("#adCityIn").value,m:$("#adMsgIn").value,p:$("#adPhoneIn").value};
@@ -955,10 +955,10 @@ const sid=v=>String(v).replace(/[^A-Za-z0-9_-]/g,"").slice(0,40);
 const okPhoto=v=>typeof v==="string"&&/^[0-9a-f]{32}$/.test(v)?v:"";
 function cleanBoat(x,u,name,mine){const types=Object.keys(T.en.types);return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(name,40),
  title:sstr(x.title,80)||"—",type:types.includes(x.type)?x.type:types[0],city:sstr(x.city,40),price:snum(x.price),year:snum(x.year),len:snum(x.len),
- eng:sstr(x.eng,60),desc:sstr(x.desc,800),hrs:snum(x.hrs),phone:sstr(x.phone,30),hull:"#FFFFFF",stripe:"#E8590C",photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),specs:cleanSpecs(x.specs),sample:false,t:sstr(x.at,30)}}
+ eng:sstr(x.eng,60),desc:sstr(x.desc,800),hrs:snum(x.hrs),phone:x.ph?sstr(x.phone,30):"",hull:"#FFFFFF",stripe:"#E8590C",photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),specs:cleanSpecs(x.specs),sample:false,t:sstr(x.at,30)}}
 function cleanProd(x,u,name,mine){const cats=Object.keys(T.en.cats).filter(k=>k!=="all"),conds=Object.keys(T.en.conds).filter(k=>k!=="all");
  return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(name,40),title:sstr(x.title,80)||"—",cat:cats.includes(x.cat)?x.cat:cats[0],
- cond:conds.includes(x.cond)?x.cond:conds[0],price:snum(x.price),city:sstr(x.city,40),ship:!!x.ship,deliv:DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup"),brand:sstr(x.brand,40),part:sstr(x.part,40),qty:Math.min(9999,Math.max(1,Math.floor(snum(x.qty))||1)),neg:!!x.neg,ps:cleanPSpecs(x.ps,x.cat),desc:sstr(x.desc,800),phone:sstr(x.phone,30),photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
+ cond:conds.includes(x.cond)?x.cond:conds[0],price:snum(x.price),city:sstr(x.city,40),ship:!!x.ship,deliv:DELIVS.includes(x.deliv)?x.deliv:(x.ship?"ship":"pickup"),brand:sstr(x.brand,40),part:sstr(x.part,40),qty:Math.min(9999,Math.max(1,Math.floor(snum(x.qty))||1)),neg:!!x.neg,ps:cleanPSpecs(x.ps,x.cat),desc:sstr(x.desc,800),phone:x.ph?sstr(x.phone,30):"",photo:okPhoto(x.photo),photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
 function cleanAd(x,u){return{rid:sid(x.id),sid:u,n:sstr(x.n,60),c:sstr(x.c,40),m:sstr(x.m,120),p:sstr(x.p,30)}}
 const byNew=(a,b)=>(b.t||"").localeCompare(a.t||"");
 
@@ -997,7 +997,7 @@ async function initLive(){
  }catch(e){LIVE.status="error";renderLive()}
 }
 function saveMe(){
- const m=LIVE.me,body={name:m.name,city:m.city,plan:S.plan,agreeV:m.agreeV||"",agreedAt:m.agreedAt||"",boats:m.boats,products:m.products,ads:m.ads,rentals:m.rentals||[],updated:new Date().toISOString()};
+ const m=LIVE.me,noPh=a=>(a||[]).map(i=>i&&!i.ph&&i.phone?{...i,phone:""}:i),body={name:m.name,city:m.city,plan:S.plan,agreeV:m.agreeV||"",agreedAt:m.agreedAt||"",boats:noPh(m.boats),products:noPh(m.products),ads:m.ads,rentals:noPh(m.rentals),updated:new Date().toISOString()};
  LIVE.q=LIVE.q.then(()=>LIVE.ref.set(body)).then(()=>true,e=>{toast(e&&e.code==="permission_denied"||e&&e.code==="not_granted"?t("noWrite"):t("saveErr"));return false});
  return LIVE.q;
 }
@@ -1390,13 +1390,13 @@ function startEdit(kind,rid){
  if(kind==="boats"){
   $("#sellForm").reset();
   setVal("#sTitleIn",x.title);setVal("#sTypeIn",x.type);setVal("#sCityIn",x.city);setVal("#sPriceIn",x.price);setVal("#sYearIn",x.year);setVal("#sLenIn",x.len);
-  setVal("#sEngineIn",x.eng);setVal("#sHrsIn",x.hrs||"");setVal("#sDescIn",x.desc);setVal("#sPhoneIn",x.phone);phSet("sPhoneIn",!!x.phone);
+  setVal("#sEngineIn",x.eng);setVal("#sHrsIn",x.hrs||"");setVal("#sDescIn",x.desc);setVal("#sPhoneIn",x.phone);phSet("sPhoneIn",!!(x.ph&&x.phone));
   const sp=x.specs||{};SPEC_F.forEach(([k])=>setVal("#sp_"+k,sp[k]));setVal("#sp_more",sp.more);
   $$("#spElec input").forEach(i=>i.checked=(sp.elec||[]).includes(i.value));$$("#spEquip input").forEach(i=>i.checked=(sp.equip||[]).includes(i.value));
  }else{
   $("#prodForm").reset();
   setVal("#pTitleIn",typeof x.title==="string"?x.title:"");setVal("#pCatIn",x.cat);setVal("#pCondIn",x.cond);setVal("#pPriceIn",x.price);setVal("#pCityIn",x.city);
-  renderPSpec(x.ps||{});setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);phSet("pPhoneIn",!!x.phone);
+  renderPSpec(x.ps||{});setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);phSet("pPhoneIn",!!(x.ph&&x.phone));
  }
  renderEdit();go("vender");
 }
@@ -1614,7 +1614,7 @@ const RSAMPLE=[
 function cleanRent(x,u,name,mine){const types=Object.keys(T.en.types);return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(name,40),
  title:sstr(x.title,80)||"—",type:types.includes(x.type)?x.type:"lancha",cap:Math.min(300,Math.max(1,Math.floor(snum(x.cap))||1)),from:sstr(x.from,40),city:sstr(x.from,40),
  dest:sstr(x.dest,80),dur:RDURS.includes(x.dur)?x.dur:"full",hours:sstr(x.hours,40),price:snum(x.price),mode:RMODES.includes(x.mode)?x.mode:"pp",
- incl:(Array.isArray(x.incl)?x.incl:[]).filter(k=>INCLS.includes(k)),desc:sstr(x.desc,800),phone:sstr(x.phone,30),photos:cleanPhotos(x.photos),hull:"#FFFFFF",stripe:"#0F7C8C",sample:false,t:sstr(x.at,30)}}
+ incl:(Array.isArray(x.incl)?x.incl:[]).filter(k=>INCLS.includes(k)),desc:sstr(x.desc,800),phone:x.ph?sstr(x.phone,30):"",photos:cleanPhotos(x.photos),hull:"#FFFFFF",stripe:"#0F7C8C",sample:false,t:sstr(x.at,30)}}
 const rents=()=>[...(LIVE.on?(LIVE.rents||[]):S.rents.map(x=>({...x,mine:true}))),...RSAMPLE].filter(inMarket);
 function rentCard(r){const c=city(r.from);
  return `<article class="card"><div class="pic" data-ropen="${esc(r.id)}" title="${esc(r.title)}">${picOf(r)||boatSVG(r)}<span class="badge ${c.r}">${badgeTxt(c)}</span><span class="cap-b">👥 ${r.cap}</span></div>
@@ -1669,7 +1669,7 @@ $("#rentSearch").addEventListener("submit",e=>{e.preventDefault();renderRent();$
 $("#rentForm").addEventListener("submit",async e=>{e.preventDefault();
  const v=q=>$(q).value.trim();
  const item={title:v("#rTitleIn"),type:$("#rTypeIn").value,cap:+$("#rCapIn").value||1,from:$("#rFromIn").value,city:$("#rFromIn").value,dest:v("#rDestIn"),dur:$("#rDurIn").value,
-  hours:v("#rHoursIn"),price:+$("#rPriceIn").value||0,mode:$("#rModeIn").value,incl:[...$$("#rIncl input:checked")].map(i=>i.value),desc:v("#rDescIn"),phone:phVal("rPhoneIn")};
+  hours:v("#rHoursIn"),price:+$("#rPriceIn").value||0,mode:$("#rModeIn").value,incl:[...$$("#rIncl input:checked")].map(i=>i.value),desc:v("#rDescIn"),phone:phVal("rPhoneIn"),ph:phVal("rPhoneIn")?1:0};
  if(LIVE.on){
   if(LIVE.sb&&sellerOK())ensureMe();
   if(LIVE.me&&!LIVE.owner&&(LIVE.me.rentals||[]).length>=10){toast(t("rMax"));return}
