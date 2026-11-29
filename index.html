@@ -270,6 +270,9 @@ form.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;b
 form.grid2 label{display:grid;gap:6px;font-size:13px;font-weight:600}
 form.grid2 input,form.grid2 select,form.grid2 textarea{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px;width:100%}
 form.grid2 .full{grid-column:1/-1}
+.dob-wrap{display:grid;gap:6px}.dob-lbl{font-size:13px;font-weight:600}
+.dob{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+form.grid2 .dob select{font-size:17px;min-height:48px;padding:10px 8px}
 .lock{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-radius:10px;background:var(--sea-soft);color:var(--ink);font-size:14px}
 
 .scrim{position:fixed;inset:0;background:rgba(5,15,28,.6);z-index:50;display:grid;place-items:center;padding:16px}
@@ -1185,7 +1188,7 @@ function openAcctMain(){setTimeout(addLogout,0);const SEL=!!LIVE.wantSeller,rq=S
   <form class="grid2" id="acctForm">
    ${LIVE.email?`<label class="full"><span>${t("authEmail")}</span><input value="${esc(LIVE.email)}" disabled></label>`:""}
    <label class="full"><span>${t("regFull")} *</span><input id="aFull" required minlength="3" maxlength="120" autocomplete="name"></label>
-   <label><span>${t("regDob")}${st}</span><input id="aDob" type="date" ${rq} min="1900-01-01" max="${adultMax()}" autocomplete="bday"></label>
+   <div class="full dob-wrap" role="group" aria-labelledby="dobLbl"><span id="dobLbl" class="dob-lbl">${t("regDob")}${st}</span>${dobPick(rq)}<input id="aDob" type="hidden"></div>
    <label><span>${t("regPhone")} *</span><input id="aPhone" type="tel" required minlength="7" maxlength="30" placeholder="+58 414 555 0100" autocomplete="tel"></label>
    ${SEL?"":`<p class="full" style="margin:0;font-weight:700">${t("regSellerHdr")}</p>`}
    <label class="full"><span>${t("regAddr")}${st}</span><input id="aAddr" ${rq} minlength="5" maxlength="200" autocomplete="street-address"></label>
@@ -1199,12 +1202,13 @@ function openAcctMain(){setTimeout(addLogout,0);const SEL=!!LIVE.wantSeller,rq=S
   </form>
  </div>`;
  const sv=(q,v)=>{$(q).value=v||""};
- sv("#aFull",P.full_name);sv("#aDob",P.birth_date);sv("#aPhone",P.phone||m.phone);sv("#aAddr",P.address);sv("#aCity",P.city||m.city);
+ sv("#aFull",P.full_name);sv("#aDob",P.birth_date);dobFill(P.birth_date);sv("#aPhone",P.phone||m.phone);sv("#aAddr",P.address);sv("#aCity",P.city||m.city);
  sv("#aState",P.state);sv("#aZip",P.postal_code);sv("#aCountry",P.country||"Venezuela");sv("#aName",m.name);
  $("#acctForm").addEventListener("submit",async e=>{e.preventDefault();
+  if(dobBad()){toast(t("regDobBad"));$("#dobD").focus();return}
   const v=q=>$(q).value.trim(),dob=v("#aDob"),sellerAny=dob||v("#aAddr")||v("#aCity");
   if(SEL||sellerAny){
-   if(!dob||dob>adultMax()){toast(t("regAdult"));$("#aDob").focus();return}
+   if(!dob||dob>adultMax()){toast(t("regAdult"));$("#dobD").focus();return}
    for(const q of ["#aAddr","#aCity","#aCountry"])if(v(q).length<2){toast(t("regSellerNeed"));$(q).focus();return}}
   const nz=x=>x||null;
   const priv={id:LIVE.uid,full_name:v("#aFull"),birth_date:nz(dob),phone:v("#aPhone"),address:nz(v("#aAddr")),city:nz(v("#aCity")),state:v("#aState"),postal_code:v("#aZip"),country:nz(sellerAny?v("#aCountry"):""),updated_at:new Date().toISOString()};
@@ -1219,16 +1223,30 @@ function openAcctMain(){setTimeout(addLogout,0);const SEL=!!LIVE.wantSeller,rq=S
 // Buyers need name + phone to see contacts; sellers also need address and date of birth (Supabase only).
 function profileOK(){if(!LIVE.sb)return true;const P=LIVE.priv;return !!(LIVE.uid&&P&&P.full_name&&P.phone)}
 function sellerOK(){if(!LIVE.sb)return true;const P=LIVE.priv;return !!(profileOK()&&P.birth_date&&P.address&&P.city&&P.country)}
+// Birth date as three big dropdowns (Day / Month / Year): much easier on phones than a calendar.
+function dobPick(rq){
+ const ms=t("dobMonths"),maxY=+adultMax().slice(0,4);
+ const o=(v,l)=>`<option value="${v}">${l}</option>`;
+ let d=o("",t("dobD")),m=o("",t("dobM")),y=o("",t("dobY"));
+ for(let i=1;i<=31;i++)d+=o(String(i).padStart(2,"0"),i);
+ ms.forEach((n,i)=>{m+=o(String(i+1).padStart(2,"0"),n)});
+ for(let i=maxY;i>=1920;i--)y+=o(i,i);
+ const a=`${rq} onchange="dobSync()"`;
+ return `<div class="dob"><select id="dobD" aria-label="${t("dobD")}" autocomplete="bday-day" ${a}>${d}</select><select id="dobM" aria-label="${t("dobM")}" autocomplete="bday-month" ${a}>${m}</select><select id="dobY" aria-label="${t("dobY")}" autocomplete="bday-year" ${a}>${y}</select></div>`}
+function dobVals(){return[$("#dobY").value,$("#dobM").value,$("#dobD").value]}
+function dobBad(){const[y,m,d]=dobVals();if(!y&&!m&&!d)return false;if(!y||!m||!d)return true;const x=new Date(Date.UTC(+y,+m-1,+d));return x.getUTCMonth()!==+m-1}
+function dobSync(){const[y,m,d]=dobVals();$("#aDob").value=y&&m&&d&&!dobBad()?`${y}-${m}-${d}`:""}
+function dobFill(v){const r=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");if(!r)return;$("#dobY").value=r[1];$("#dobM").value=r[2];$("#dobD").value=r[3];dobSync()}
 function adultMax(){const d=new Date();d.setFullYear(d.getFullYear()-18);return d.toISOString().slice(0,10)}
 async function loadPriv(){const sb=LIVE.sb,uid=LIVE.uid;if(!sb||!uid){LIVE.priv=null;return}
  try{const r=await sb.from("profiles_private").select("*").eq("id",uid).maybeSingle();if(LIVE.uid===uid)LIVE.priv=r.error?null:r.data}catch(e){LIVE.priv=null}}
-Object.assign(T.es,{regFull:"Nombre completo",regDob:"Fecha de nacimiento",regPhone:"Teléfono / WhatsApp",regAddr:"Dirección (calle y número)",regCity:"Ciudad",regState:"Estado / Provincia",
+Object.assign(T.es,{dobD:"Día",dobM:"Mes",dobY:"Año",dobMonths:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],regDobBad:"Revisa la fecha de nacimiento: ese día no existe en ese mes.",regFull:"Nombre completo",regDob:"Fecha de nacimiento",regPhone:"Teléfono / WhatsApp",regAddr:"Dirección (calle y número)",regCity:"Ciudad",regState:"Estado / Provincia",
  regZip:"Código postal",regCountry:"País",regNamePh:"Nombre que verán los compradores (opcional)",regPrivate:"Tu dirección y fecha de nacimiento son privadas: solo tú y el administrador las ven. Los compradores solo ven tu nombre, ciudad y teléfono de contacto.",
  regAdult:"Debes tener 18 años o más para publicar.",regToContact:"Regístrate gratis (solo nombre y teléfono) para ver el contacto del vendedor y escribirle por WhatsApp.",regFinish:"Completar registro",
  needReg:"Para publicar, completa en tu cuenta tu dirección y fecha de nacimiento.",regSellerHdr:"Para publicar barcos o productos (opcional si solo vas a comprar):",regSellerNeed:"Para publicar completa dirección, ciudad y país.",
  waMsg:x=>`Hola, vi tu anuncio en The BuoyBoat${x?": "+x:""}. ¿Sigue disponible?`,qrTitle:"Código QR de The BuoyBoat",qrLead:"Escanéalo con la cámara del teléfono para entrar directo. Imprímelo en tarjetas, volantes o pégalo en tu barco.",
  qrDl:"Descargar QR",qrShare:"Compartir enlace",qrShareTxt:"El mercado náutico de Venezuela",qrCopied:"Enlace copiado"});
-Object.assign(T.en,{regFull:"Full name",regDob:"Date of birth",regPhone:"Phone / WhatsApp",regAddr:"Street address",regCity:"City",regState:"State / Province",
+Object.assign(T.en,{dobD:"Day",dobM:"Month",dobY:"Year",dobMonths:["January","February","March","April","May","June","July","August","September","October","November","December"],regDobBad:"Check the date of birth: that day does not exist in that month.",regFull:"Full name",regDob:"Date of birth",regPhone:"Phone / WhatsApp",regAddr:"Street address",regCity:"City",regState:"State / Province",
  regZip:"ZIP / Postal code",regCountry:"Country",regNamePh:"Name buyers will see (optional)",regPrivate:"Your address and date of birth are private: only you and the site admin can see them. Buyers only see your name, city and contact phone.",
  regAdult:"You must be 18 or older to post.",regToContact:"Sign up for free (just name and phone) to see the seller's contact and message them on WhatsApp.",regFinish:"Finish registration",
  needReg:"To post, add your address and date of birth in your account.",regSellerHdr:"To post boats or products (optional if you are only buying):",regSellerNeed:"To post, fill in address, city and country.",
