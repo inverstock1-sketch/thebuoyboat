@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The BuoyBoat · Botes, repuestos y alquiler de lanchas en Venezuela</title>
-<meta name="description" content="The BuoyBoat: el mercado náutico de Venezuela. Compra y vende lanchas, botes, yates, accesorios y repuestos, y alquila paseos en lancha a las playas e islas de Venezuela. Contacto directo por WhatsApp.">
+<meta name="description" content="The BuoyBoat: el mercado náutico de Venezuela. Compra y vende lanchas, botes, yates, accesorios y repuestos, y alquila paseos en lancha a las playas e islas de Venezuela. Mensajes privados: tu información está protegida.">
 <link rel="canonical" href="https://thebuoyboat.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The BuoyBoat">
@@ -260,6 +260,21 @@ form.grid2 .full{grid-column:1/-1}
 .eqchips{display:flex;flex-wrap:wrap;gap:6px}
 .eqchips span{background:var(--sea-soft);color:var(--ink);border-radius:999px;padding:4px 10px;font-size:13px}
 .contact{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.privnote{margin:0;font-size:13px;color:var(--muted)}
+.chkrow{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;cursor:pointer}.chkrow input{width:auto!important;margin:0}.chkrow span{text-transform:none!important;letter-spacing:0!important;font-size:15px!important;color:var(--ink)!important;font-weight:600}
+.trustbar{background:var(--sea-soft);color:var(--ink);font-size:14px}.trustbar .wrap{padding-block:8px}
+.mbadge{display:inline-block;min-width:20px;padding:1px 6px;margin-left:6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;text-align:center;line-height:18px}
+.convs{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.conv{display:grid;gap:2px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font:inherit;cursor:pointer}
+.conv:hover,.conv:focus-visible{background:var(--chip)}.conv.unread{border-color:var(--accent);box-shadow:inset 4px 0 0 var(--accent)}.conv.unread b::after{content:" •";color:var(--accent)}
+.cv-top{display:flex;justify-content:space-between;gap:8px}.cv-top small{color:var(--muted)}.cv-item{font-size:13px;color:var(--sea);font-weight:600}.cv-last{font-size:14px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-list{display:flex;flex-direction:column;gap:8px;max-height:min(50vh,420px);overflow-y:auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.chat-empty{margin:auto;color:var(--muted);text-align:center;font-size:14px}
+.bub{max-width:80%;padding:8px 12px;border-radius:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere;display:grid;gap:4px}
+.bub small{font-size:11px;opacity:.7}.bub.me{align-self:flex-end;background:var(--sea);color:#fff;border-bottom-right-radius:4px}.bub.them{align-self:flex-start;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.bub.special{white-space:normal}.bub.special.them{border-color:var(--accent)}.bub-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.chat-form{display:flex;gap:8px;align-items:flex-end}.chat-form textarea{flex:1;min-width:0;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:9px 10px;font:inherit;resize:vertical}
+#chatSharePh.arm{background:var(--accent);color:var(--accent-ink)}
 .offer{display:flex;gap:8px;flex-wrap:wrap}
 .offer input{flex:1 1 140px;min-width:0;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:9px 10px}
 .close{position:sticky;top:8px;float:right;margin:8px;border:0;background:var(--surface);border-radius:50%;width:36px;height:36px;font-size:20px;box-shadow:var(--shadow)}
@@ -319,6 +334,8 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
 </header>
 
 <div class="launch"><div class="wrap"><b data-i="launchTag">Lanzamiento</b><span data-i="launchTxt">Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.</span></div></div>
+
+<div class="trustbar"><div class="wrap" data-i="trustTxt">🔒 <b>Tu información está protegida.</b> Los compradores te escriben por mensaje privado. Tu teléfono solo se muestra si tú quieres.</div></div>
 
 <!-- BOATS VIEW -->
 <div id="viewBoats">
@@ -443,7 +460,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <label><span data-i="rModeL">El precio es</span><select id="rModeIn"></select></label>
       <fieldset class="full rincl"><legend data-i="rInclL">¿Qué incluye?</legend><div id="rIncl"></div></fieldset>
       <label class="full"><span data-i="sDesc">Descripción</span><textarea id="rDescIn" rows="3" maxlength="800" data-ph="rDescPh"></textarea></label>
-      <label class="full"><span data-i="sPhone">WhatsApp de contacto</span><input id="rPhoneIn" required placeholder="+58 414 555 0100"></label>
+      <label class="full chkrow"><input type="checkbox" class="showPh" data-for="rPhoneIn"><span data-i="showPhL">Mostrar mi teléfono en este anuncio (opcional)</span></label><p class="full privnote" data-i="showPhNote"></p><label class="full phwrap" hidden><span data-i="sPhone">Teléfono / WhatsApp</span><input id="rPhoneIn" type="tel" maxlength="30" placeholder="+58 414 555 0100"></label>
       <label class="full photo-f"><span data-i="rPhotoL">Fotos (hasta 6)</span><input id="rPhotoIn" type="file" accept="image/*" multiple></label>
       <label class="full agree"><input type="checkbox" required class="agreeIn" id="agree_r"><span><span data-i="agreeL"></span> <button type="button" class="linkbtn" data-agree data-i="agreeLink"></button></span></label>
       <div class="full"><button class="btn" type="submit" data-i="rSubmit">Publicar paseo</button></div>
@@ -498,7 +515,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <label><span data-i="sHrs">Horas de motor</span><input id="sHrsIn" type="number" min="0" placeholder="650"></label>
       <div class="full" id="specBox"></div>
       <label class="full"><span data-i="sDesc">Descripción</span><textarea id="sDescIn" rows="3"></textarea></label>
-      <label class="full"><span data-i="sPhone">WhatsApp de contacto</span><input id="sPhoneIn" required placeholder="+58 414 555 0100"></label>
+      <label class="full chkrow"><input type="checkbox" class="showPh" data-for="sPhoneIn"><span data-i="showPhL">Mostrar mi teléfono en este anuncio (opcional)</span></label><p class="full privnote" data-i="showPhNote"></p><label class="full phwrap" hidden><span data-i="sPhone">Teléfono / WhatsApp</span><input id="sPhoneIn" type="tel" maxlength="30" placeholder="+58 414 555 0100"></label>
       <label class="full photo-f"><span data-i="photoB">Fotos</span><input id="sPhotoIn" type="file" accept="image/*" multiple><small id="sPhotoN"></small></label>
       <label class="full agree"><input type="checkbox" required class="agreeIn" id="agree_b"><span><span data-i="agreeL"></span> <button type="button" class="linkbtn" data-agree data-i="agreeLink"></button></span></label>
       <div class="full"><button class="btn" type="submit" data-i="sSubmit">Publicar barco</button></div>
@@ -516,7 +533,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <label><span data-i="pDelivL">Entrega</span><select id="pDelivIn"></select></label>
       <label class="full" style="display:flex;gap:8px;align-items:center"><input id="pNegIn" type="checkbox" style="width:auto"><span data-i="pNegL">Precio negociable</span></label>
       <label class="full"><span data-i="sDesc">Descripción</span><textarea id="pDescIn" rows="3"></textarea></label>
-      <label class="full"><span data-i="sPhone">WhatsApp de contacto</span><input id="pPhoneIn" required placeholder="+58 414 555 0100"></label>
+      <label class="full chkrow"><input type="checkbox" class="showPh" data-for="pPhoneIn"><span data-i="showPhL">Mostrar mi teléfono en este anuncio (opcional)</span></label><p class="full privnote" data-i="showPhNote"></p><label class="full phwrap" hidden><span data-i="sPhone">Teléfono / WhatsApp</span><input id="pPhoneIn" type="tel" maxlength="30" placeholder="+58 414 555 0100"></label>
       <label class="full photo-f"><span data-i="photoP">Fotos</span><input id="pPhotoIn" type="file" accept="image/*" multiple><small id="pPhotoN"></small></label>
       <label class="full agree"><input type="checkbox" required class="agreeIn" id="agree_p"><span><span data-i="agreeL"></span> <button type="button" class="linkbtn" data-agree data-i="agreeLink"></button></span></label>
       <div class="full"><button class="btn" type="submit" data-i="pSubmit">Publicar producto</button></div>
@@ -825,12 +842,6 @@ function renderShop(){
 }
 function waLink(phone,title){let d=String(phone||"").replace(/\D/g,"");if(/^0\d{10}$/.test(d))d="58"+d.slice(1);else if(/^4\d{9}$/.test(d))d="58"+d;
  return d.length>=8?`https://wa.me/${d}?text=${encodeURIComponent(t("waMsg")(title||""))}`:""}
-function contactBlock(phone,offer,title){
- if(LIVE.sb&&!profileOK())return `<div class="contact"><strong>${t("contactTitle")}</strong><p style="margin:0">${t("regToContact")}</p><div><button class="btn sm" type="button" data-acct>${LIVE.uid?t("regFinish"):t("signUp")}</button></div></div>`;
- return `<div class="contact"><strong>${t("contactTitle")}</strong>
-  <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="price" style="user-select:all">${esc(phone)}</span>${waLink(phone,title)?`<a class="btn sm wa" href="${esc(waLink(phone,title))}" target="_blank" rel="noopener">💬 WhatsApp</a>`:""}<button class="btn sea sm" data-copy="${esc(phone)}">${t("copy")}</button></div>
-  ${offer?`<div class="offer"><input id="offerIn" type="number" min="1" placeholder="${t("offerPh")}" aria-label="${t("offerPh")}"><button class="btn sm" data-offer>${t("offerBtn")}</button></div>`:""}</div>`;
-}
 function openBoat(id){
  const b=boats().find(x=>x.id===id),c=city(b.city);$("#modal").dataset.kind="b";$("#modal").dataset.id=id;
  $("#modal").innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="pic">${galOf(b)||boatSVG(b)}</div><div class="in">
@@ -838,7 +849,7 @@ function openBoat(id){
   <div class="spec-table"><div><span>${t("typ")}</span><strong>${t("types")[b.type]}</strong></div><div><span>${t("yr")}</span><strong>${b.year}</strong></div>
    <div><span>${t("len")}</span><strong>${b.len} ft / ${ft2m(b.len)} m</strong></div><div><span>${t("eng")}</span><strong>${esc(b.eng||"—")}</strong></div>
    <div><span>${t("hrs")}</span><strong>${b.hrs?b.hrs.toLocaleString("en-US"):"—"}</strong></div><div><span>${t("loc")}</span><strong>${c.n}</strong></div>${specRows(b)}</div>${specChips(b)}
-  ${b.desc?`<p style="margin:0">${esc(b.desc)}</p>`:""}${contactBlock(b.phone,false,b.title)}${b.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(b,"boats")}${delBtn(b,"boats")}</div></div>`;
+  ${b.desc?`<p style="margin:0">${esc(b.desc)}</p>`:""}${contactBlock(b.phone,false,b.title,b,"b")}${b.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(b,"boats")}${delBtn(b,"boats")}</div></div>`;
  $("#scrim").hidden=false;$("#modal .close").focus();
 }
 function openProd(id){
@@ -847,7 +858,7 @@ function openProd(id){
   <div class="row"><h3>${esc(ptitle(p))}</h3><span class="price" style="font-size:24px">${fmt(p.price)}</span></div>
   <div class="spec-table"><div><span>${t("cat")}</span><strong>${t("cats")[p.cat]}</strong></div><div><span>${t("cnd")}</span><strong>${t("conds")[p.cond]}</strong></div>${psRows(p)}
    <div><span>${t("loc")}</span><strong>${c.n}</strong></div><div><span>${t("pDelivL")}</span><strong>${t("delivs")[dv(p)]}</strong></div>${p.brand?`<div><span>${t("pBrandS")}</span><strong>${esc(p.brand)}</strong></div>`:""}${p.part?`<div><span>${t("pPartS")}</span><strong>${esc(p.part)}</strong></div>`:""}<div><span>${t("pQtyS")}</span><strong>${p.qty||1}</strong></div>${p.neg?`<div><span>${t("sPrice")}</span><strong>${t("pNegS")}</strong></div>`:""}</div>
-  ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true,ptitle(p))}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
+  ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true,ptitle(p),p,"p")}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
  $("#scrim").hidden=false;$("#modal .close").focus();
 }
 function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
@@ -879,7 +890,7 @@ document.addEventListener("click",e=>{
  if(d.plan){S.plan=d.plan==="extra"?{id:"extra",b:S.calc.b,p:S.calc.p}:{id:d.plan};store.set("plan",S.plan);if(LIVE.on&&LIVE.me){LIVE.me.plan=S.plan;saveMe()}render();toast(t("activated")(planName()));return}
  if(d.sell){S.sell=d.sell;renderSell();return}
  if(d.copy!==undefined){try{navigator.clipboard.writeText(d.copy).then(()=>toast(t("copied")),()=>{})}catch(err){}return}
- if(d.offer!==undefined){const v=+$("#offerIn").value;if(v>0)toast(t("offerSent")(v.toLocaleString("en-US")));else $("#offerIn").focus();return}
+ if(d.offer!==undefined){const v=+$("#offerIn").value;if(!(v>0)){$("#offerIn").focus();return}if(LIVE.sb){sendOffer(v);return}toast(t("offerLocal")(v.toLocaleString("en-US")));return}
  if(d.edit){startEdit(d.k,d.edit);return}
  if(d.rmph!==undefined&&S.edit){const f=S.edit.photos.splice(+d.rmph,1)[0];if(f)S.edit.gone.push(f);renderEdit();return}
  if(el.id==="cancelEdit"){cancelEdit();return}
@@ -897,7 +908,7 @@ document.addEventListener("click",e=>{
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
  if(el.id==="adOpen"){$("#adForm").hidden=false;$("#adNameIn").focus();return}
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
- if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
+ if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
  if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";render();return}
 });
@@ -909,11 +920,11 @@ $("#shopSearch").addEventListener("submit",e=>{e.preventDefault();renderShop();$
 ["#pq","#pCond","#pLoc","#pMax","#pDeliv","#pSort"].forEach(s=>$(s).addEventListener("input",renderShop));
 $("#sellForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myBoats().length>=limits().b)return;
  const item=({id:"m"+Date.now(),title:$("#sTitleIn").value,type:$("#sTypeIn").value,city:$("#sCityIn").value,price:+$("#sPriceIn").value,year:+$("#sYearIn").value,len:+$("#sLenIn").value,
-  eng:$("#sEngineIn").value,desc:$("#sDescIn").value,hrs:+$("#sHrsIn").value||0,specs:readSpecs(),phone:$("#sPhoneIn").value,hull:"#FFFFFF",stripe:"#E8590C",sample:false});
+  eng:$("#sEngineIn").value,desc:$("#sDescIn").value,hrs:+$("#sHrsIn").value||0,specs:readSpecs(),phone:phVal("sPhoneIn"),hull:"#FFFFFF",stripe:"#E8590C",sample:false});
  if(S.edit&&S.edit.kind==="boats"){if(!await saveEdit("boats",item,$("#sPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("boats",item,$("#sPhotoIn")))return}else{item.photos=await localPhotos($("#sPhotoIn"),MAXPH.boats);S.mine.unshift(item);if(!store.trySet("mine",S.mine)){item.photos=[];store.set("mine",S.mine)}}$("#sPhotoN").textContent="";e.target.reset();S.view="all";if(location.hash==="#tienda"||location.hash==="#rentas")location.hash="barcos";render();toast(t("published"));$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
 $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myProds().length>=limits().p)return;
  const item=({id:"q"+Date.now(),title:$("#pTitleIn").value,cat:$("#pCatIn").value,cond:$("#pCondIn").value,price:+$("#pPriceIn").value,city:$("#pCityIn").value,
-  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,ps:readPSpecs(),desc:$("#pDescIn").value,phone:$("#pPhoneIn").value,sample:false});
+  deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,ps:readPSpecs(),desc:$("#pDescIn").value,phone:phVal("pPhoneIn"),sample:false});
  if(S.edit&&S.edit.kind==="products"){if(!await saveEdit("products",item,$("#pPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("products",item,$("#pPhotoIn")))return}else{item.photos=await localPhotos($("#pPhotoIn"),MAXPH.products);S.mineP.unshift(item);if(!store.trySet("mineP",S.mineP)){item.photos=[];store.set("mineP",S.mineP)}}$("#pPhotoN").textContent="";e.target.reset();S.cat="all";location.hash="tienda";render();toast(t("published"))});
 $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  const ad={n:$("#adNameIn").value,c:$("#adCityIn").value,m:$("#adMsgIn").value,p:$("#adPhoneIn").value};
@@ -986,7 +997,7 @@ async function initLive(){
  }catch(e){LIVE.status="error";renderLive()}
 }
 function saveMe(){
- const m=LIVE.me,body={name:m.name,phone:m.phone,city:m.city,plan:S.plan,agreeV:m.agreeV||"",agreedAt:m.agreedAt||"",boats:m.boats,products:m.products,ads:m.ads,rentals:m.rentals||[],updated:new Date().toISOString()};
+ const m=LIVE.me,body={name:m.name,city:m.city,plan:S.plan,agreeV:m.agreeV||"",agreedAt:m.agreedAt||"",boats:m.boats,products:m.products,ads:m.ads,rentals:m.rentals||[],updated:new Date().toISOString()};
  LIVE.q=LIVE.q.then(()=>LIVE.ref.set(body)).then(()=>true,e=>{toast(e&&e.code==="permission_denied"||e&&e.code==="not_granted"?t("noWrite"):t("saveErr"));return false});
  return LIVE.q;
 }
@@ -1034,11 +1045,11 @@ function toggleMenu(){const m=$("#acctMenu"),b=$("#acctBtn");if(!m)return;if(!m.
  const nm=(LIVE.me&&LIVE.me.name)||(LIVE.priv&&LIVE.priv.full_name)||"";
  const it=(k,l)=>`<button type="button" role="menuitem" data-menu="${k}">${l}</button>`;
  m.innerHTML=`<div class="mh">${t("mHi")}${nm?`, <b>${esc(sstr(nm,40))}</b>`:""}</div>`+
-  it("sum",t("mSum"))+it("list",t("mList"))+it("sell",t("mSell"))+it("fav",t("mFav"))+it("plans",t("mPlans"))+
+  it("sum",t("mSum"))+it("msgs",t("mMsgs")+(unreadN()?` <span class="mbadge">${unreadN()}</span>`:""))+it("list",t("mList"))+it("sell",t("mSell"))+it("fav",t("mFav"))+it("plans",t("mPlans"))+
   "<hr>"+it("info",t("mInfo"))+(LIVE.sb?it("out",t("logout")):"");
  m.hidden=false;b.setAttribute("aria-expanded","true");const f=m.querySelector("button");if(f)f.focus()}
 async function doMenu(k){
- if(k==="sum")return openSummary();if(k==="list")return openMyListings();if(k==="info"){LIVE.wantSeller=false;return openAcctMain()}
+ if(k==="sum")return openSummary();if(k==="msgs")return openInbox();if(k==="list")return openMyListings();if(k==="info"){LIVE.wantSeller=false;return openAcctMain()}
  if(k==="sell")return go("vender");if(k==="fav")return go("favoritos");if(k==="plans")return go("planes");
  if(k==="out"&&LIVE.sb){await LIVE.sb.auth.signOut();setSession(null);$("#scrim").hidden=true;loadSellers()}}
 document.addEventListener("click",e=>{if(!e.target.closest(".acct-wrap"))closeMenu()});
@@ -1379,13 +1390,13 @@ function startEdit(kind,rid){
  if(kind==="boats"){
   $("#sellForm").reset();
   setVal("#sTitleIn",x.title);setVal("#sTypeIn",x.type);setVal("#sCityIn",x.city);setVal("#sPriceIn",x.price);setVal("#sYearIn",x.year);setVal("#sLenIn",x.len);
-  setVal("#sEngineIn",x.eng);setVal("#sHrsIn",x.hrs||"");setVal("#sDescIn",x.desc);setVal("#sPhoneIn",x.phone);
+  setVal("#sEngineIn",x.eng);setVal("#sHrsIn",x.hrs||"");setVal("#sDescIn",x.desc);setVal("#sPhoneIn",x.phone);phSet("sPhoneIn",!!x.phone);
   const sp=x.specs||{};SPEC_F.forEach(([k])=>setVal("#sp_"+k,sp[k]));setVal("#sp_more",sp.more);
   $$("#spElec input").forEach(i=>i.checked=(sp.elec||[]).includes(i.value));$$("#spEquip input").forEach(i=>i.checked=(sp.equip||[]).includes(i.value));
  }else{
   $("#prodForm").reset();
   setVal("#pTitleIn",typeof x.title==="string"?x.title:"");setVal("#pCatIn",x.cat);setVal("#pCondIn",x.cond);setVal("#pPriceIn",x.price);setVal("#pCityIn",x.city);
-  renderPSpec(x.ps||{});setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);
+  renderPSpec(x.ps||{});setVal("#pDelivIn",dv(x));setVal("#pBrandIn",x.brand);setVal("#pPartIn",x.part);setVal("#pQtyIn",x.qty||1);$("#pNegIn").checked=!!x.neg;setVal("#pDescIn",x.desc);setVal("#pPhoneIn",x.phone);phSet("pPhoneIn",!!x.phone);
  }
  renderEdit();go("vender");
 }
@@ -1647,7 +1658,7 @@ function openRent(id){
    <div><span>${t("rDur")}</span><strong>${t("rDurs")[r.dur]}</strong></div>${r.hours?`<div><span>${t("rHours")}</span><strong>${esc(r.hours)}</strong></div>`:""}
    <div><span>${t("rPriceRow")}</span><strong>${fmt(r.price)} ${t("rModes")[r.mode]}</strong></div></div>
   ${r.incl&&r.incl.length?`<div><strong style="font-size:13px">${t("rIncl")}</strong><div class="incl" style="margin-top:6px">${r.incl.map(k=>`<span>✓ ${t("rIncls")[k]}</span>`).join("")}</div></div>`:""}
-  ${r.desc?`<p style="margin:0">${esc(r.desc)}</p>`:""}${contactBlock(r.phone,false,r.title)}${r.sample?`<span class="example">${t("example")}</span>`:""}
+  ${r.desc?`<p style="margin:0">${esc(r.desc)}</p>`:""}${contactBlock(r.phone,false,r.title,r,"r")}${r.sample?`<span class="example">${t("example")}</span>`:""}
   <div style="display:flex;gap:8px;flex-wrap:wrap">${delBtn(r,"rentals")}</div></div>`;
  if(typeof hydratePics==="function")hydratePics(M);
  $("#scrim").hidden=false;M.querySelector(".close").focus();
@@ -1658,7 +1669,7 @@ $("#rentSearch").addEventListener("submit",e=>{e.preventDefault();renderRent();$
 $("#rentForm").addEventListener("submit",async e=>{e.preventDefault();
  const v=q=>$(q).value.trim();
  const item={title:v("#rTitleIn"),type:$("#rTypeIn").value,cap:+$("#rCapIn").value||1,from:$("#rFromIn").value,city:$("#rFromIn").value,dest:v("#rDestIn"),dur:$("#rDurIn").value,
-  hours:v("#rHoursIn"),price:+$("#rPriceIn").value||0,mode:$("#rModeIn").value,incl:[...$$("#rIncl input:checked")].map(i=>i.value),desc:v("#rDescIn"),phone:v("#rPhoneIn")};
+  hours:v("#rHoursIn"),price:+$("#rPriceIn").value||0,mode:$("#rModeIn").value,incl:[...$$("#rIncl input:checked")].map(i=>i.value),desc:v("#rDescIn"),phone:phVal("rPhoneIn")};
  if(LIVE.on){
   if(LIVE.sb&&sellerOK())ensureMe();
   if(LIVE.me&&!LIVE.owner&&(LIVE.me.rentals||[]).length>=10){toast(t("rMax"));return}
@@ -1667,6 +1678,137 @@ $("#rentForm").addEventListener("submit",async e=>{e.preventDefault();
  }else{item.id="r"+Date.now().toString(36);item.at=new Date().toISOString();item.photos=await localPhotos($("#rPhotoIn"),3);S.rents.unshift(item);store.set("rents",S.rents)}
  e.target.reset();$("#rIncl").dataset.lang="";render();toast(t("rDone"));$("#viewRent .main").scrollIntoView({behavior:smooth()});
 });
+
+// ---- Private messages between buyers and sellers + phone privacy ----
+Object.assign(T.es,{mMsgs:"Mensajes",msgSeller:"Enviar mensaje al vendedor",msgOwn:"Este es tu anuncio. Los mensajes de los compradores llegan a My BuoyBoat → Mensajes.",
+ msgNoPhone:"El vendedor prefirió no mostrar su teléfono. Escríbele por mensaje privado.",privNote:"Tu información está protegida: los teléfonos solo se muestran si su dueño decide compartirlos.",
+ trustTxt:"🔒 <b>Tu información está protegida.</b> Los compradores te escriben por mensaje privado. Tu teléfono solo se muestra si tú quieres.",
+ inboxTitle:"Mensajes",inboxLead:"Tus conversaciones son privadas: solo tú y la otra persona las ven.",inboxEmpty:"Todavía no tienes mensajes. Abre un anuncio y toca «Enviar mensaje al vendedor».",
+ chatPh:"Escribe tu mensaje…",chatSend:"Enviar",chatBack:"← Mensajes",chatShare:"📞 Compartir mi teléfono",chatShareSure:"Toca otra vez para compartir tu teléfono",
+ chatSharedMe:"Compartiste tu teléfono",chatSharedThem:"Te compartió su teléfono",chatOffer:"Oferta",chatStart:"Escríbele al vendedor. Tu teléfono y tu email no se comparten.",
+ chatHint:"🔒 Tu teléfono no se comparte a menos que toques «Compartir mi teléfono».",chatErr:"No se pudo enviar. Inténtalo de nuevo.",chatSlow:"Vas muy rápido. Espera un momento.",
+ chatNeedPh:"Agrega tu teléfono en «Mi información personal» primero.",buyerLbl:"Comprador",sellerLbl:"Vendedor",youLbl:"Tú",
+ showPhL:"Mostrar mi teléfono en este anuncio (opcional)",showPhNote:"🔒 Si no lo marcas, tu teléfono queda privado y los compradores te escriben por mensaje privado en The BuoyBoat.",
+ sPhone:"Teléfono / WhatsApp que verán los compradores",offerSent:v=>`Oferta de $${v} enviada al vendedor.`,offerLocal:v=>`Oferta de $${v} lista.`,
+ regPrivate:"Tus datos son privados: solo tú y el administrador los ven. Tu teléfono nunca se muestra, a menos que tú lo pongas en un anuncio o lo compartas en un mensaje.",
+ regToContact:"Regístrate gratis (solo nombre y teléfono) para escribirle al vendedor por mensaje privado.",
+ heroSub:"El mercado náutico de Venezuela: botes, lanchas, yates, repuestos y servicios, de Oriente a Occidente. Publica gratis y escríbele al vendedor por mensaje privado: tu información está protegida."});
+Object.assign(T.en,{mMsgs:"Messages",msgSeller:"Message the seller",msgOwn:"This is your listing. Messages from buyers arrive in My BuoyBoat → Messages.",
+ msgNoPhone:"The seller chose not to show a phone number. Send them a private message.",privNote:"Your information is protected: phone numbers are only shown if their owner chooses to share them.",
+ trustTxt:"🔒 <b>Your information is protected.</b> Buyers reach you by private message. Your phone is only shown if you want it to be.",
+ inboxTitle:"Messages",inboxLead:"Your conversations are private: only you and the other person can see them.",inboxEmpty:"No messages yet. Open a listing and tap “Message the seller”.",
+ chatPh:"Type your message…",chatSend:"Send",chatBack:"← Messages",chatShare:"📞 Share my phone",chatShareSure:"Tap again to share your phone",
+ chatSharedMe:"You shared your phone",chatSharedThem:"Shared their phone with you",chatOffer:"Offer",chatStart:"Write to the seller. Your phone and email are not shared.",
+ chatHint:"🔒 Your phone is not shared unless you tap “Share my phone”.",chatErr:"Could not send. Please try again.",chatSlow:"You're going too fast. Wait a moment.",
+ chatNeedPh:"Add your phone in “My personal information” first.",buyerLbl:"Buyer",sellerLbl:"Seller",youLbl:"You",
+ showPhL:"Show my phone on this listing (optional)",showPhNote:"🔒 If you leave this unchecked, your phone stays private and buyers write to you by private message on The BuoyBoat.",
+ sPhone:"Phone / WhatsApp buyers will see",offerSent:v=>`$${v} offer sent to the seller.`,offerLocal:v=>`$${v} offer ready.`,
+ regPrivate:"Your details are private: only you and the site admin can see them. Your phone is never shown unless you put it on a listing or share it in a message.",
+ regToContact:"Sign up for free (just name and phone) to send the seller a private message.",
+ heroSub:"Venezuela's marine marketplace: boats, center consoles, yachts, parts and services, east to west. Post for free and message sellers privately: your information is protected."});
+
+// Phone on a listing is opt-in: the checkbox decides whether the number is saved with the listing.
+function phBox(id){return document.querySelector(`.showPh[data-for="${id}"]`)}
+function phSet(id,on){const c=phBox(id),inp=$("#"+id);if(!c||!inp)return;c.checked=!!on;const w=inp.closest(".phwrap");if(w)w.hidden=!on;inp.required=!!on}
+function phVal(id){const c=phBox(id),inp=$("#"+id);return c&&c.checked&&inp?inp.value.trim():""}
+$$(".showPh").forEach(c=>{c.addEventListener("change",()=>{phSet(c.dataset.for,c.checked);if(c.checked)$("#"+c.dataset.for).focus()});
+ const f=c.closest("form");if(f)f.addEventListener("reset",()=>setTimeout(()=>phSet(c.dataset.for,false),0))});
+
+function contactBlock(phone,offer,title,item,kind){
+ const samp=!item||item.sample,mine=item&&item.mine,note=`<p class="privnote">🔒 ${t("privNote")}</p>`;
+ if(LIVE.sb&&!profileOK()&&!samp)return `<div class="contact"><strong>${t("contactTitle")}</strong><p style="margin:0">${t("regToContact")}</p><div><button class="btn sm" type="button" data-acct>${LIVE.uid?t("regFinish"):t("signUp")}</button></div>${note}</div>`;
+ const ph=phone?`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span class="price" style="user-select:all">${esc(phone)}</span>${waLink(phone,title)?`<a class="btn sm wa" href="${esc(waLink(phone,title))}" target="_blank" rel="noopener">💬 WhatsApp</a>`:""}<button class="btn sea sm" data-copy="${esc(phone)}">${t("copy")}</button></div>`:"";
+ const canMsg=!samp&&!mine&&item&&item.sid&&LIVE.sb;
+ return `<div class="contact"><strong>${t("contactTitle")}</strong>
+  ${mine?`<p style="margin:0;color:var(--muted)">${t("msgOwn")}</p>`:""}
+  ${canMsg?`<div><button class="btn" type="button" data-msg="${esc(kind+"|"+item.id)}">✉️ ${t("msgSeller")}</button></div>`:""}
+  ${ph||(canMsg?`<p style="margin:0;color:var(--muted);font-size:14px">${t("msgNoPhone")}</p>`:"")}
+  ${offer&&!mine?`<div class="offer"><input id="offerIn" type="number" min="1" placeholder="${t("offerPh")}" aria-label="${t("offerPh")}"><button class="btn sm" data-offer>${t("offerBtn")}</button></div>`:""}${note}</div>`;
+}
+
+const MSG={uid:null,convs:[],ch:null,pending:null,shareArm:false};
+const myName=()=>sstr((LIVE.me&&LIVE.me.name)||(LIVE.pub&&LIVE.pub.name)||String((LIVE.priv&&LIVE.priv.full_name)||"").split(/\s+/)[0]||"",60);
+function convUnread(c){const iamB=c.buyer_id===MSG.uid,rd=iamB?c.buyer_read_at:c.seller_read_at;return !!(c.last_sender&&c.last_sender!==MSG.uid&&new Date(c.last_at)>new Date(rd))}
+const unreadN=()=>MSG.convs.filter(convUnread).length;
+async function loadConvs(){const sb=LIVE.sb;if(!sb||!MSG.uid)return;
+ const r=await sb.from("conversations").select("*").order("last_at",{ascending:false}).limit(200);
+ if(!r.error)MSG.convs=r.data||[];msgBadge();
+ const M=$("#modal");if(!$("#scrim").hidden&&M.dataset.kind==="msgs")openInbox()}
+function msgBadge(){const b=$("#acctBtn");if(!b||!loggedIn())return;const n=unreadN();
+ b.textContent=t("mbb")+" ▾";if(n){const s=document.createElement("span");s.className="mbadge";s.textContent=n;s.setAttribute("aria-label",n+" "+t("mMsgs"));b.appendChild(s)}}
+function msgSync(){const uid=LIVE.sb?LIVE.uid:null;if(uid===MSG.uid)return;
+ if(MSG.ch){try{LIVE.sb.removeChannel(MSG.ch)}catch(e){}MSG.ch=null}
+ MSG.uid=uid;MSG.convs=[];if(!uid){msgBadge();return}
+ loadConvs();
+ MSG.ch=LIVE.sb.channel("msgs-"+uid)
+  .on("postgres_changes",{event:"INSERT",schema:"public",table:"messages"},p=>{const m=p.new||{},M=$("#modal");
+   if(!$("#scrim").hidden&&M.dataset.kind==="chat"&&M.dataset.id===m.conversation_id){addBubble(m);if(m.sender_id!==MSG.uid)LIVE.sb.rpc("mark_read",{cid:m.conversation_id}).then(loadConvs)}
+   else{clearTimeout(MSG.t);MSG.t=setTimeout(loadConvs,400);if(m.sender_id!==MSG.uid)toast("✉️ "+t("mMsgs"))}})
+  .on("postgres_changes",{event:"*",schema:"public",table:"conversations"},()=>{clearTimeout(MSG.t);MSG.t=setTimeout(loadConvs,400)})
+  .subscribe()}
+{const _rl=renderLive;renderLive=function(){_rl();msgBadge()}}
+{const _ls=loadSellers;loadSellers=async function(){await _ls();msgSync()}}
+
+const otherName=c=>(c.buyer_id===MSG.uid?(c.seller_name||t("sellerLbl")):(c.buyer_name||t("buyerLbl")));
+const whenTxt=s=>{try{const d=new Date(s),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString(S.lang,{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString(S.lang,{day:"numeric",month:"short"})}catch(e){return""}};
+function openInbox(){
+ if(!LIVE.sb){toast(t("liveOff"));return}
+ if(!LIVE.uid||!profileOK())return openAcct();
+ const rows=MSG.convs.map(c=>`<li><button type="button" class="conv${convUnread(c)?" unread":""}" data-conv="${esc(c.id)}">
+   <span class="cv-top"><b>${esc(otherName(c))}</b><small>${esc(whenTxt(c.last_at))}</small></span>
+   <span class="cv-item">${c.buyer_id===MSG.uid?"🛒":"🏷️"} ${esc(c.item_title||"—")}</span>
+   <span class="cv-last">${esc(c.last_sender===MSG.uid?t("youLbl")+": ":"")}${esc(c.last_body||"")}</span></button></li>`).join("");
+ showModal("msgs",`<h3>${t("inboxTitle")}</h3><p style="margin:0;color:var(--muted)">🔒 ${t("inboxLead")}</p>
+  ${rows?`<ul class="convs">${rows}</ul>`:`<p style="margin:0">${t("inboxEmpty")}</p>`}`)}
+
+function bubbleHTML(m){const me=m.sender_id===MSG.uid,k=m.kind;let body=esc(m.body);
+ if(k==="phone"){const w=waLink(m.body,"");body=`<b>📞 ${t(me?"chatSharedMe":"chatSharedThem")}</b><br><span style="user-select:all">${esc(m.body)}</span>${!me?`<span class="bub-act">${w?`<a class="btn sm wa" href="${esc(w)}" target="_blank" rel="noopener">💬 WhatsApp</a>`:""}<button class="btn sea sm" type="button" data-copy="${esc(m.body)}">${t("copy")}</button></span>`:""}`}
+ else if(k==="offer")body=`<b>💰 ${t("chatOffer")}:</b> ${esc(m.body)}`;
+ return `<div class="bub ${me?"me":"them"}${k!=="text"?" special":""}" data-mid="${esc(m.id)}">${body}<small>${esc(whenTxt(m.created_at))}</small></div>`}
+function addBubble(m){const L=$("#chatList");if(!L||L.querySelector(`[data-mid="${String(m.id).replace(/\D/g,"")}"]`))return;
+ const e=L.querySelector(".chat-empty");if(e)e.remove();L.insertAdjacentHTML("beforeend",bubbleHTML(m));L.scrollTop=L.scrollHeight}
+function chatShell(title,who,cid){
+ showModal("chat",`<button type="button" class="btn ghost sm" id="chatBack" style="justify-self:start">${t("chatBack")}</button>
+  <div><h3 style="margin:0">${esc(who)}</h3><p style="margin:2px 0 0;color:var(--muted);font-size:14px">${esc(title)}</p></div>
+  <div class="chat-list" id="chatList" aria-live="polite"><p class="chat-empty">${t("chatStart")}</p></div>
+  <form id="chatForm" class="chat-form"><textarea id="chatIn" rows="2" maxlength="2000" required placeholder="${t("chatPh")}" aria-label="${t("chatPh")}"></textarea><button class="btn" type="submit">${t("chatSend")}</button></form>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><button type="button" class="btn sea sm" id="chatSharePh">${t("chatShare")}</button><small style="color:var(--muted)">${t("chatHint")}</small></div>`);
+ $("#modal").dataset.id=cid||"";MSG.shareArm=false;setTimeout(()=>{const i=$("#chatIn");if(i)i.focus()},0)}
+async function openChat(cid){const c=MSG.convs.find(x=>x.id===cid);if(!c)return openInbox();MSG.pending=null;
+ chatShell(c.item_title,otherName(c),cid);
+ const r=await LIVE.sb.from("messages").select("*").eq("conversation_id",cid).order("id",{ascending:true}).limit(500);
+ if(!r.error&&$("#modal").dataset.id===cid){(r.data||[]).forEach(addBubble)}
+ if(convUnread(c))LIVE.sb.rpc("mark_read",{cid}).then(loadConvs)}
+function findItem(kind,id){const L=kind==="p"?prods():kind==="r"?rents():boats();return L.find(x=>x.id===id)}
+async function startChat(kind,id){
+ if(!LIVE.sb)return;if(!LIVE.uid||!profileOK())return openAcct();
+ const it=findItem(kind,id);if(!it||it.sample||it.mine||!it.sid)return;
+ const key=kind+":"+it.rid,c=MSG.convs.find(x=>x.buyer_id===MSG.uid&&x.seller_id===it.sid&&x.item_key===key);
+ if(c)return openChat(c.id);
+ MSG.pending={key,seller:it.sid,title:sstr(kind==="p"?ptitle(it):it.title,120),sname:sstr(it.seller,60)};
+ chatShell(MSG.pending.title,MSG.pending.sname||t("sellerLbl"),"")}
+async function ensureConv(){const M=$("#modal");if(M.dataset.id)return M.dataset.id;const p=MSG.pending;if(!p)return null;
+ let r=await LIVE.sb.from("conversations").insert({item_key:p.key,item_title:p.title,buyer_id:MSG.uid,seller_id:p.seller,buyer_name:myName(),seller_name:p.sname}).select().single();
+ if(r.error)r=await LIVE.sb.from("conversations").select("*").eq("buyer_id",MSG.uid).eq("seller_id",p.seller).eq("item_key",p.key).maybeSingle();
+ if(r.error||!r.data)return null;MSG.convs=[r.data,...MSG.convs.filter(x=>x.id!==r.data.id)];M.dataset.id=r.data.id;MSG.pending=null;return r.data.id}
+async function sendMsg(body,kind){body=String(body||"").trim().slice(0,2000);if(!body)return false;
+ const cid=await ensureConv();if(!cid){toast(t("chatErr"));return false}
+ const r=await LIVE.sb.from("messages").insert({conversation_id:cid,sender_id:MSG.uid,kind:kind||"text",body}).select().single();
+ if(r.error){toast(/rate_limited/.test(r.error.message||"")?t("chatSlow"):t("chatErr"));return false}
+ if($("#modal").dataset.id===cid)addBubble(r.data);loadConvs();return true}
+async function sendOffer(v){const M=$("#modal");if(M.dataset.kind!=="p")return;
+ if(!LIVE.uid||!profileOK())return openAcct();
+ const id=M.dataset.id;await startChat("p",id);if(await sendMsg("$"+v.toLocaleString("en-US")+" USD","offer"))toast(t("offerSent")(v.toLocaleString("en-US")))}
+document.addEventListener("click",async e=>{const el=e.target.closest("[data-msg],[data-conv],#chatBack,#chatSharePh");if(!el)return;
+ if(el.dataset.msg){const [k,...rest]=el.dataset.msg.split("|");startChat(k,rest.join("|"));return}
+ if(el.dataset.conv){openChat(el.dataset.conv);return}
+ if(el.id==="chatBack"){openInbox();return}
+ if(el.id==="chatSharePh"){const ph=sstr(LIVE.priv&&LIVE.priv.phone,30);if(!ph){toast(t("chatNeedPh"));return}
+  if(!MSG.shareArm){MSG.shareArm=true;el.textContent=t("chatShareSure");el.classList.add("arm");return}
+  MSG.shareArm=false;el.textContent=t("chatShare");el.classList.remove("arm");await sendMsg(ph,"phone")}});
+document.addEventListener("submit",async e=>{if(e.target.id!=="chatForm")return;e.preventDefault();
+ const i=$("#chatIn"),b=e.target.querySelector("button");b.disabled=true;if(await sendMsg(i.value,"text"))i.value="";b.disabled=false;i.focus()});
+document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
 
 render();
 initLive();
