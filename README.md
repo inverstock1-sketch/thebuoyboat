@@ -14,7 +14,23 @@ En Supabase → SQL Editor, ejecuta una vez cada archivo de la carpeta `supabase
 
 1. `setup.sql`: vendedores, registro privado, administradores y fotos.
 2. `messages.sql`: mensajes privados entre compradores y vendedores. Solo las dos personas de una conversación pueden leerla. También quita el teléfono de la cuenta de los datos públicos.
+3. `notifications.sql`: notificaciones de mensajes nuevos (teléfono y email).
 
 ## Instalar como app (iPhone y Android)
 
 La página se puede instalar en el teléfono como una app, sin App Store ni Google Play. El botón naranja **📲 Instalar app** del encabezado lo hace en Android (Chrome) y en iPhone muestra los pasos ("Compartir" → "Agregar a pantalla de inicio"). Archivos: `manifest.webmanifest`, `sw.js` y la carpeta `icons/`.
+
+## Notificaciones de mensajes nuevos
+
+Cuando alguien recibe un mensaje privado, le llega una notificación al teléfono (Android con Chrome; iPhone con iOS 16.4 o más nuevo, con la app instalada en la pantalla de inicio). Cada persona las activa en **My BuoyBoat → 🔔 Notificaciones**, o con el aviso que aparece al entrar.
+
+Si esa persona no tiene notificaciones activadas, se le puede mandar un email (máximo uno cada 30 minutos por conversación).
+
+Configuración en Supabase (una sola vez):
+
+1. SQL Editor: ejecuta `supabase/notifications.sql`.
+2. Edge Functions → **Deploy a new function** → **Via Editor**. Nombre: `notify`. Pega el contenido de `supabase/functions/notify/index.ts` y toca **Deploy**.
+3. En la función `notify` → **Details**: apaga **Verify JWT** (el código ya revisa quién está conectado) y guarda.
+4. Email (opcional): en [resend.com](https://resend.com) agrega el dominio `thebuoyboat.com` y crea una API key. En Supabase → Edge Functions → **Secrets** agrega `RESEND_API_KEY` con esa clave. Opcional: `EMAIL_FROM`, por ejemplo `The BuoyBoat <avisos@thebuoyboat.com>`.
+
+Las claves de las notificaciones (VAPID) se crean solas la primera vez y se guardan en la tabla privada `push_config`.
