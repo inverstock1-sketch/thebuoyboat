@@ -150,7 +150,22 @@ fieldset.rincl{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .garr.l{left:10px}.garr.r{right:10px}
 .card .pic img:not([src]){background:var(--sea-soft)}
 .photo-f small{display:block;color:var(--muted);font-size:12px;margin-top:4px;text-transform:none;letter-spacing:0}
-.acct-btn{white-space:nowrap}
+.acct-btn{white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+@media (min-width:561px){.acct-btn .acct-ic{display:none}}
+.acct-btn.acct-in{background:#E8590C;color:#fff;border-color:#E8590C;font-weight:800}
+.acct-btn.acct-in:hover{background:#C2410C;border-color:#C2410C}
+.acct-btn .acct-ic{font-size:15px;line-height:1}
+.acct-btn .acct-av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#3CC2D1;color:#0B2540;font-weight:800;font-size:13px}
+.acct-btn .acct-nm{max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.au-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--chip);border-radius:12px;padding:4px}
+.au-tabs button{border:0;background:none;padding:9px;border-radius:9px;font:inherit;font-weight:700;color:var(--muted);cursor:pointer}
+.au-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 4px rgba(11,37,64,.15)}
+.au-show{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
+.au-show input{width:auto!important}
+.au-go{width:100%}
+.au-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.linkbtn{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:#0F7C8C;text-decoration:underline;cursor:pointer}
+@media (max-width:560px){.top .wrap>.acct-wrap{order:1;margin-left:auto}.top .wrap>.lang{order:0}}
 .acct-wrap{position:relative}
 .acct-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(11,37,64,.18);padding:8px 0;z-index:40}
 .acct-menu .mh{padding:6px 18px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--muted)}
@@ -990,9 +1005,9 @@ document.addEventListener("click",e=>{
  if(el.id==="qrBtn"){openQR();return}
  if(el.id==="qrShare"){const u="https://thebuoyboat.com/";if(navigator.share)navigator.share({title:"The BuoyBoat",text:t("qrShareTxt"),url:u}).catch(()=>{});else{try{navigator.clipboard.writeText(u).then(()=>toast(t("qrCopied")),()=>{})}catch(e){}}return}
  if(el.id==="lockAcct"){openAcct(true);return}
- if(el.id==="acctBtn"){if(loggedIn())toggleMenu();else openAcct();return}
+ if(el.id==="acctBtn"){if(loggedIn())toggleMenu();else{clearAfter();openAcct()}return}
  if(d.menu){closeMenu();doMenu(d.menu);return}
- if(d.acct!==undefined){openAcct();return}
+ if(d.acct!==undefined){const M=$("#modal");if(M.dataset.id&&"bprn".includes(M.dataset.kind||"x"))setAfter({a:"item",k:M.dataset.kind,id:M.dataset.id});openAcct();return}
  if(d.del){delItem(d.del,d.k,d.u);return}
  if(el.id==="acctSave"){return}
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
@@ -1021,7 +1036,7 @@ $("#adForm").addEventListener("submit",async e=>{e.preventDefault();
  if(LIVE.on){if(LIVE.sb&&sellerOK())ensureMe();if(!LIVE.me||!sellerOK()){openAcct(true);return}if(!await liveAdd("ads",ad,null))return}else{S.ads.unshift(ad);store.set("ads",S.ads)}e.target.reset();$("#adForm").hidden=true;renderAds();toast(t("adDone"))});
 // ---- Live accounts & shared listings ----
 Object.assign(T.es,{mbb:"My BuoyBoat",mSum:"Resumen",mList:"Mis anuncios",mSell:"Publicar un anuncio",mFav:"Favoritos",mPlans:"Mi plan",mInfo:"Mi información personal",mHi:"Hola",sumLead:"Este es el resumen de tu actividad en The BuoyBoat.",sumBoats:"Barcos",sumProds:"Productos",sumRents:"Alquileres",sumAds:"Publicidad",infoLead:"Estos datos son privados. No se muestran en tus anuncios.",
- signUp:"Regístrate",myAcct:"Mi cuenta",needAcct:"Regístrate gratis para publicar tus anuncios.",photoL:"Foto (opcional)",
+ signUp:"Iniciar sesión o registrarse",myAcct:"Mi cuenta",needAcct:"Regístrate gratis para publicar tus anuncios.",photoL:"Foto (opcional)",
  acctTitle:"Tu cuenta",acctLead:"Para comprar o vender en The BuoyBoat completa tu registro. Los campos con * son obligatorios.",acctName:"Nombre público o de tu negocio",
  acctPhone:"WhatsApp de contacto",acctCity:"Ciudad",acctSave:"Guardar cuenta",myListings:"Mis anuncios",none:"Todavía no tienes anuncios.",del:"Eliminar",
  saved:"Cuenta guardada. Ya puedes publicar.",saveErr:"No se pudo guardar. Intenta de nuevo.",uploading:"Subiendo foto…",photoErr:"La foto no se pudo subir; se publicó sin foto.",
@@ -1030,7 +1045,7 @@ Object.assign(T.es,{mbb:"My BuoyBoat",mSum:"Resumen",mList:"Mis anuncios",mSell:
  liveFail:"No se pudo conectar con los anuncios publicados.",liveOff:"Modo de prueba: lo que publiques se guarda solo en este dispositivo.",
  localAcct:"Las cuentas funcionan cuando abres la app desde su enlace en línea. Aquí estás en modo de prueba.",deleted:"Anuncio eliminado.",adsW:"Anuncios",noWrite:"Tu acceso a esta app es solo de lectura, así que no puedes publicar."});
 Object.assign(T.en,{mbb:"My BuoyBoat",mSum:"Summary",mList:"My listings",mSell:"Post a listing",mFav:"Watchlist",mPlans:"My plan",mInfo:"My personal info",mHi:"Hi",sumLead:"Here is a summary of your activity on The BuoyBoat.",sumBoats:"Boats",sumProds:"Products",sumRents:"Rentals",sumAds:"Ads",infoLead:"This information is private. It is not shown on your listings.",
- signUp:"Sign up",myAcct:"My account",needAcct:"Sign up for free to post your listings.",photoL:"Photo (optional)",
+ signUp:"Log in or sign up",myAcct:"My account",needAcct:"Sign up for free to post your listings.",photoL:"Photo (optional)",
  acctTitle:"Your account",acctLead:"To buy or sell on The BuoyBoat, complete your registration. Fields marked * are required.",acctName:"Public or business name",
  acctPhone:"Contact WhatsApp",acctCity:"City",acctSave:"Save account",myListings:"My listings",none:"You have no listings yet.",del:"Delete",
  saved:"Account saved. You can post now.",saveErr:"Could not save. Please try again.",uploading:"Uploading photo…",photoErr:"The photo could not upload; posted without a photo.",
@@ -1053,7 +1068,7 @@ function cleanAd(x,u){return{rid:sid(x.id),sid:u,n:sstr(x.n,60),c:sstr(x.c,40),m
 const byNew=(a,b)=>(b.t||"").localeCompare(a.t||"");
 
 function renderLive(){
- const b=$("#acctBtn");if(b){const inn=loggedIn();b.textContent=inn?t("mbb")+" ▾":t("signUp");if(!inn)closeMenu()}
+ paintAcct();if(!loggedIn())closeMenu();
  const lb=$("#liveBar");if(!lb)return;
  lb.textContent=!LIVE.on?t("liveOff"):LIVE.status==="loading"?t("liveWait"):LIVE.status==="slow"?t("liveSlow"):LIVE.status==="error"?t("liveFail"):t("liveOn")(LIVE.sellers);
 }
@@ -1197,7 +1212,7 @@ function openAcctMain(){setTimeout(addLogout,0);const SEL=!!LIVE.wantSeller,rq=S
   LIVE.pub={name:v("#aName")||priv.full_name,phone:priv.phone,city:priv.city};
   // Buyers stay private: the public seller row is only written once the person has posted something.
   if(LIVE.me){const was=LIVE.me;LIVE.me={...m,...LIVE.pub};if(!await saveMe()){LIVE.me=was;return}}
-  toast(t("saved"));$("#scrim").hidden=true;render();
+  toast(t("saved"));$("#scrim").hidden=true;render();runAfter();
  });
  $("#scrim").hidden=false;$("#aFull").focus();
 }
@@ -1275,8 +1290,8 @@ Object.assign(T.en,{sellBoatBtn:"+ Sell your boat",sellProdBtn:"+ Sell a product
  pBrandL:"Brand (optional)",pBrandPh:"E.g. Yamaha, Garmin",pPartL:"Model or part # (optional)",pPartPh:"E.g. 6E5-45947-01",pQtyL:"Quantity available",pNegL:"Price negotiable",
  pBrandS:"Brand",pPartS:"Model / part #",pQtyS:"Quantity",pNegS:"Negotiable",
  shopSub:"Buy and sell parts, engines, electronics, accessories and safety gear, new, used or surplus. Any registered user can post based on their plan."});
-$("#sellBoatBtn").addEventListener("click",()=>{S.sell="boat";if(LIVE.sb&&!LIVE.uid){openAuth();return}renderSell();go("vender")});
-$("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(LIVE.sb&&!LIVE.uid){openAuth();return}renderSell();go("vender")});
+$("#sellBoatBtn").addEventListener("click",()=>{S.sell="boat";if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"boat"});openAuth();return}renderSell();go("vender")});
+$("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"prod"});openAuth();return}renderSell();go("vender")});
 // ---- Detailed boat specs ----
 // [key, kind, es, en, placeholder]
 const SPEC_F=[
@@ -1555,14 +1570,14 @@ Object.assign(T.en,{sold:"SOLD",soldNote:"Sample listing · sold"});
 
 // ---- Supabase: public accounts, listings and photos ----
 function blobUrl(id){return SUPA.url&&!SUPA.url.startsWith("__")?SUPA.url+"/storage/v1/object/public/photos/"+id+".jpg":"/_blob/"+id}
-Object.assign(T.es,{authTitle:"Entra o crea tu cuenta",authLead:"Crea tu cuenta gratis con tu email para publicar barcos y productos.",authEmail:"Email",authPass:"Contraseña (mínimo 6 caracteres)",
- authSignUp:"Crear cuenta",authSignIn:"Entrar",authForgot:"Olvidé mi contraseña",authBusy:"Un momento…",authCheck:"Te enviamos un email. Ábrelo para confirmar tu cuenta y luego entra aquí.",
- authBad:"Email o contraseña incorrectos.",authExists:"Ese email ya tiene cuenta. Usa «Entrar».",authErr:"No se pudo completar. Inténtalo de nuevo.",authWeak:"La contraseña debe tener al menos 6 caracteres.",
+Object.assign(T.es,{authTitle:"Entra o crea tu cuenta",authTitleIn:"Iniciar sesión",authTitleUp:"Crear cuenta gratis",authLeadIn:"Entra con el email y la contraseña de tu cuenta.",authLeadAfter:"Inicia sesión o crea tu cuenta gratis para continuar. Te llevamos de vuelta a donde estabas.",authShow:"Mostrar contraseña",authHaveAcct:"¿Ya tienes cuenta? Inicia sesión",authNoAcct:"¿No tienes cuenta? Créala gratis",authHello:"¡Hola de nuevo!",loginBtn:"Iniciar sesión",authLead:"Crea tu cuenta gratis con tu email para publicar barcos y productos.",authEmail:"Email",authPass:"Contraseña (mínimo 6 caracteres)",
+ authSignUp:"Crear cuenta",authSignIn:"Iniciar sesión",authForgot:"¿Olvidaste tu contraseña?",authBusy:"Un momento…",authCheck:"Te enviamos un email. Ábrelo para confirmar tu cuenta y luego entra aquí.",
+ authBad:"Email o contraseña incorrectos.",authExists:"Ese email ya tiene cuenta. Usa «Iniciar sesión».",authErr:"No se pudo completar. Inténtalo de nuevo.",authWeak:"La contraseña debe tener al menos 6 caracteres.",
  authReset:"Te enviamos un email para cambiar tu contraseña.",authNeedEmail:"Escribe tu email primero.",authNewPass:"Escribe tu nueva contraseña",authPassSaved:"Contraseña cambiada.",
  logout:"Cerrar sesión",loggedAs:"Conectado como",welcome:"¡Cuenta creada! Completa tu registro."});
-Object.assign(T.en,{authTitle:"Sign in or create your account",authLead:"Create your free account with your email to post boats and products.",authEmail:"Email",authPass:"Password (at least 6 characters)",
- authSignUp:"Create account",authSignIn:"Sign in",authForgot:"Forgot my password",authBusy:"One moment…",authCheck:"We sent you an email. Open it to confirm your account, then sign in here.",
- authBad:"Wrong email or password.",authExists:"That email already has an account. Use “Sign in”.",authErr:"Could not complete that. Please try again.",authWeak:"The password must be at least 6 characters.",
+Object.assign(T.en,{authTitle:"Sign in or create your account",authTitleIn:"Log in",authTitleUp:"Create a free account",authLeadIn:"Log in with your account email and password.",authLeadAfter:"Log in or create a free account to continue. We will take you right back to where you were.",authShow:"Show password",authHaveAcct:"Already have an account? Log in",authNoAcct:"No account? Create one for free",authHello:"Welcome back!",loginBtn:"Log in",authLead:"Create your free account with your email to post boats and products.",authEmail:"Email",authPass:"Password (at least 6 characters)",
+ authSignUp:"Create account",authSignIn:"Log in",authForgot:"Forgot your password?",authBusy:"One moment…",authCheck:"We sent you an email. Open it to confirm your account, then sign in here.",
+ authBad:"Wrong email or password.",authExists:"That email already has an account. Use “Log in”.",authErr:"Could not complete that. Please try again.",authWeak:"The password must be at least 6 characters.",
  authReset:"We sent you an email to change your password.",authNeedEmail:"Type your email first.",authNewPass:"Type your new password",authPassSaved:"Password changed.",
  logout:"Sign out",loggedAs:"Signed in as",welcome:"Account created! Complete your registration."});
 function hex32(){return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("")}
@@ -1584,7 +1599,7 @@ async function initSupa(){
    if(before!==LIVE.uid)loadSellers();else render()});
   render();
   const timer=setTimeout(()=>{if(LIVE.status==="loading"){LIVE.status="slow";renderLive()}},10000);
-  await loadSellers();clearTimeout(timer);
+  await loadSellers();clearTimeout(timer);resumeOnLoad();
   sb.channel("sellers-live").on("postgres_changes",{event:"*",schema:"public",table:"sellers"},()=>{clearTimeout(initSupa.t);initSupa.t=setTimeout(loadSellers,500)}).subscribe();
  }catch(e){LIVE.status="error";renderLive()}
 }
@@ -1609,44 +1624,77 @@ async function loadSellers(){
  if(me&&["free","pop","extra"].includes(me.plan.id)){S.plan=me.plan.id==="extra"?{id:"extra",b:snum(me.plan.b),p:snum(me.plan.p)}:{id:me.plan.id}}
  render();
 }
-function openAuth(){
+function openAuth(start){
  const M=$("#modal");M.dataset.kind="auth";M.dataset.id="";
- M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in">
-  <h3>${t("authTitle")}</h3><p style="margin:0;color:var(--muted)">${t("authLead")}</p>
+ let mode=start==="up"?"up":"in";
+ M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in auth">
+  <h3 id="auH"></h3><p id="auLead" style="margin:0;color:var(--muted)"></p>
+  <div class="au-tabs" role="tablist"><button type="button" role="tab" data-au="in">${t("authSignIn")}</button><button type="button" role="tab" data-au="up">${t("authSignUp")}</button></div>
   <form class="grid2" id="authForm">
-   <label class="full"><span>${t("authEmail")}</span><input id="auEmail" type="email" required maxlength="120" autocomplete="email"></label>
+   <label class="full"><span>${t("authEmail")}</span><input id="auEmail" type="email" required maxlength="120" autocomplete="email" inputmode="email"></label>
    <label class="full"><span>${t("authPass")}</span><input id="auPass" type="password" required minlength="6" maxlength="72" autocomplete="current-password"></label>
-   <div class="full" style="display:flex;gap:8px;flex-wrap:wrap">
-    <button class="btn" type="submit" data-mode="up">${t("authSignUp")}</button>
-    <button class="btn sea" type="submit" data-mode="in">${t("authSignIn")}</button>
-    <button class="btn ghost sm" type="button" id="auForgot">${t("authForgot")}</button>
-   </div>
-   <p class="full" id="auMsg" style="margin:0;color:var(--muted)"></p>
+   <label class="full au-show"><input type="checkbox" id="auShow"> ${t("authShow")}</label>
+   <div class="full"><button class="btn au-go" type="submit" id="auGo"></button></div>
+   <div class="full au-links"><button class="linkbtn" type="button" id="auForgot">${t("authForgot")}</button><button class="linkbtn" type="button" id="auSwap"></button></div>
+   <p class="full" id="auMsg" style="margin:0;color:var(--muted)" aria-live="polite"></p>
   </form></div>`;
  const msg=s=>{$("#auMsg").textContent=s};
- let mode="up";M.querySelectorAll("#authForm [data-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.mode}));
+ const paint=()=>{const up=mode==="up";
+  $("#auH").textContent=up?t("authTitleUp"):t("authTitleIn");
+  $("#auLead").textContent=LIVE.after?t("authLeadAfter"):up?t("authLead"):t("authLeadIn");
+  $("#auGo").textContent=up?t("authSignUp"):t("authSignIn");
+  $("#auSwap").textContent=up?t("authHaveAcct"):t("authNoAcct");
+  $("#auForgot").hidden=up;$("#auPass").autocomplete=up?"new-password":"current-password";
+  M.querySelectorAll("[data-au]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.au===mode)));msg("")};
+ M.querySelectorAll("[data-au]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.au;paint()}));
+ $("#auSwap").addEventListener("click",()=>{mode=mode==="up"?"in":"up";paint()});
+ $("#auShow").addEventListener("change",e=>{$("#auPass").type=e.target.checked?"text":"password"});
+ paint();
  $("#authForm").addEventListener("submit",async e=>{e.preventDefault();
   const email=$("#auEmail").value.trim(),password=$("#auPass").value;
   if(password.length<6){msg(t("authWeak"));return}
-  msg(t("authBusy"));const sb=LIVE.sb;
+  msg(t("authBusy"));const sb=LIVE.sb;$("#auGo").disabled=true;
   try{
    if(mode==="up"){
     const r=await sb.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
     if(r.error){msg(/registered|exists/i.test(r.error.message)?t("authExists"):/password/i.test(r.error.message)?t("authWeak"):t("authErr"));return}
     if(r.data&&r.data.user&&Array.isArray(r.data.user.identities)&&!r.data.user.identities.length){msg(t("authExists"));return}
-    if(!r.data.session){msg(t("authCheck"));return}
+    if(!r.data.session){keepAfter();msg(t("authCheck"));return}
     setSession(r.data.session);await loadPriv();toast(t("welcome"));openAcctMain();
    }else{
     const r=await sb.auth.signInWithPassword({email,password});
     if(r.error){msg(/confirm/i.test(r.error.message)?t("authCheck"):t("authBad"));return}
-    setSession(r.data.session);await loadSellers();if(!profileOK()){openAcctMain();return}$("#scrim").hidden=true;render();
+    setSession(r.data.session);await loadSellers();toast(t("authHello"));if(!profileOK()){openAcctMain();return}$("#scrim").hidden=true;render();runAfter();
    }
-  }catch(err){msg(t("authErr"))}
+  }catch(err){msg(t("authErr"))}finally{const g=$("#auGo");if(g)g.disabled=false}
  });
- $("#auForgot").addEventListener("click",async()=>{const email=$("#auEmail").value.trim();if(!email){msg(t("authNeedEmail"));return}
+ $("#auForgot").addEventListener("click",async()=>{const email=$("#auEmail").value.trim();if(!email){msg(t("authNeedEmail"));$("#auEmail").focus();return}
   msg(t("authBusy"));const r=await LIVE.sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});msg(r.error?t("authErr"):t("authReset"))});
  $("#scrim").hidden=false;$("#auEmail").focus();
 }
+// Header account button: "Log in" when signed out, avatar + name when signed in.
+function paintAcct(){const b=$("#acctBtn");if(!b)return;
+ if(!loggedIn()){b.className="btn sm acct-btn acct-in";b.innerHTML=`<span class="acct-ic" aria-hidden="true">👤</span><span>${esc(t("loginBtn"))}</span>`;b.setAttribute("aria-label",t("loginBtn"));return}
+ const nm=sstr((LIVE.priv&&LIVE.priv.full_name)||(LIVE.me&&LIVE.me.name)||LIVE.email||"",40),first=nm.split(/[\s@]/)[0]||t("mbb");
+ b.className="btn sm acct-btn acct-on";b.removeAttribute("aria-label");
+ b.innerHTML=`<span class="acct-av" aria-hidden="true">${esc((first[0]||"B").toUpperCase())}</span><span class="acct-nm">${esc(sstr(first,16))}</span><span aria-hidden="true">▾</span>`;
+ b.title=t("mbb")}
+// Remember what the person was doing so we can take them back after they log in.
+function setAfter(x){LIVE.after={...x,ts:Date.now()}}
+function clearAfter(){LIVE.after=null;try{localStorage.removeItem("bb-after")}catch(e){}}
+function keepAfter(){if(!LIVE.after)return;try{localStorage.setItem("bb-after",JSON.stringify(LIVE.after))}catch(e){}}
+function runAfter(){let x=LIVE.after;if(!x){try{x=JSON.parse(localStorage.getItem("bb-after")||"null")}catch(e){x=null}}
+ clearAfter();if(!x||typeof x!=="object"||!(Date.now()-(+x.ts||0)<3600000)||!loggedIn())return;
+ const id=String(x.id||""),k=String(x.k||"");
+ setTimeout(()=>{try{
+  if(x.a==="chat"&&findItem(k,id))return startChat(k,id);
+  if(x.a==="inbox")return openInbox();
+  if(x.a==="sell"&&(x.s==="boat"||x.s==="prod")){S.sell=x.s;renderSell();return go("vender")}
+  if(x.a==="item"){const f={b:openBoat,p:openProd,r:openRent,n:openBiz}[k];if(f&&findItem(k,id))f(id)}
+ }catch(e){}},50)}
+function resumeOnLoad(){let x=null;try{x=JSON.parse(localStorage.getItem("bb-after")||"null")}catch(e){}
+ if(!x)return;if(!LIVE.uid)return;LIVE.after=x;try{localStorage.removeItem("bb-after")}catch(e){}
+ if(profileOK())runAfter();else openAcctMain()}
 function openNewPass(){
  const M=$("#modal");M.dataset.kind="pass";M.dataset.id="";
  M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in"><h3>${t("authNewPass")}</h3>
@@ -1934,7 +1982,7 @@ async function loadConvs(){const sb=LIVE.sb;if(!sb||!MSG.uid)return;
  if(!r.error)MSG.convs=r.data||[];msgBadge();
  const M=$("#modal");if(!$("#scrim").hidden&&M.dataset.kind==="msgs")openInbox()}
 function msgBadge(){const b=$("#acctBtn");if(!b||!loggedIn())return;const n=unreadN();
- b.textContent=t("mbb")+" ▾";if(n){const s=document.createElement("span");s.className="mbadge";s.textContent=n;s.setAttribute("aria-label",n+" "+t("mMsgs"));b.appendChild(s)}}
+ paintAcct();if(n){const s=document.createElement("span");s.className="mbadge";s.textContent=n;s.setAttribute("aria-label",n+" "+t("mMsgs"));b.appendChild(s)}}
 function msgSync(){const uid=LIVE.sb?LIVE.uid:null;if(uid===MSG.uid)return;
  if(MSG.ch){try{LIVE.sb.removeChannel(MSG.ch)}catch(e){}MSG.ch=null}
  MSG.uid=uid;MSG.convs=[];if(!uid){msgBadge();return}
@@ -1952,7 +2000,7 @@ const otherName=c=>(c.buyer_id===MSG.uid?(c.seller_name||t("sellerLbl")):(c.buye
 const whenTxt=s=>{try{const d=new Date(s),now=new Date();return d.toDateString()===now.toDateString()?d.toLocaleTimeString(S.lang,{hour:"numeric",minute:"2-digit"}):d.toLocaleDateString(S.lang,{day:"numeric",month:"short"})}catch(e){return""}};
 function openInbox(){
  if(!LIVE.sb){toast(t("liveOff"));return}
- if(!LIVE.uid||!profileOK())return openAcct();
+ if(!LIVE.uid||!profileOK()){setAfter({a:"inbox"});return openAcct()}
  const rows=MSG.convs.map(c=>`<li><button type="button" class="conv${convUnread(c)?" unread":""}" data-conv="${esc(c.id)}">
    <span class="cv-top"><b>${esc(otherName(c))}</b><small>${esc(whenTxt(c.last_at))}</small></span>
    <span class="cv-item">${c.buyer_id===MSG.uid?"🛒":"🏷️"} ${esc(c.item_title||"—")}</span>
@@ -1980,7 +2028,7 @@ async function openChat(cid){const c=MSG.convs.find(x=>x.id===cid);if(!c)return 
  if(convUnread(c))LIVE.sb.rpc("mark_read",{cid}).then(loadConvs)}
 function findItem(kind,id){const L=kind==="p"?prods():kind==="r"?rents():kind==="n"?bizs():boats();return L.find(x=>x.id===id)}
 async function startChat(kind,id){
- if(!LIVE.sb)return;if(!LIVE.uid||!profileOK())return openAcct();
+ if(!LIVE.sb)return;if(!LIVE.uid||!profileOK()){setAfter({a:"chat",k:kind,id});return openAcct()}
  const it=findItem(kind,id);if(!it||it.sample||it.mine||!it.sid)return;
  const key=kind+":"+it.rid,c=MSG.convs.find(x=>x.buyer_id===MSG.uid&&x.seller_id===it.sid&&x.item_key===key);
  if(c)return openChat(c.id);
@@ -1996,7 +2044,7 @@ async function sendMsg(body,kind){body=String(body||"").trim().slice(0,2000);if(
  if(r.error){toast(/rate_limited/.test(r.error.message||"")?t("chatSlow"):t("chatErr"));return false}
  if($("#modal").dataset.id===cid)addBubble(r.data);loadConvs();nfAnnounce(r.data);return true}
 async function sendOffer(v){const M=$("#modal");if(M.dataset.kind!=="p")return;
- if(!LIVE.uid||!profileOK())return openAcct();
+ if(!LIVE.uid||!profileOK()){setAfter({a:"item",k:"p",id:M.dataset.id});return openAcct()}
  const id=M.dataset.id;await startChat("p",id);if(await sendMsg("$"+v.toLocaleString("en-US")+" USD","offer"))toast(t("offerSent")(v.toLocaleString("en-US")))}
 document.addEventListener("click",async e=>{const el=e.target.closest("[data-msg],[data-conv],#chatBack,#chatSharePh");if(!el)return;
  if(el.dataset.msg){const [k,...rest]=el.dataset.msg.split("|");startChat(k,rest.join("|"));return}
