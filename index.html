@@ -76,6 +76,17 @@ nav button:hover,nav button[aria-current="true"]{color:var(--ink);background:var
 nav button.shop{color:var(--accent)}
 nav button.rentnav{color:#0F7C8C;font-weight:700}
 .rentHero{background:linear-gradient(180deg,#D9F2EF,var(--bg))}
+nav button.biznav{color:#C2410C;font-weight:700}
+.hero.bizHero{background:linear-gradient(180deg,rgba(232,89,12,.16),var(--bg))}
+.card.flyer .pic{aspect-ratio:4/5}
+.card .pic[data-nopen]{cursor:pointer}
+.badge.nb{background:rgba(11,37,64,.86);color:#fff;text-transform:none;letter-spacing:0}
+.ntag{font-size:14px;font-weight:600;color:var(--ink)}
+.ntag.big{font-size:17px;margin:0}
+.nchip{background:var(--chip);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.modal[data-kind="n"] .pic img{object-fit:contain;background:#0B2540}
+.modal[data-kind="n"] .pic svg{max-height:60vh}
+.spec-table a{color:var(--sea,#0F7C8C)}
 .cap-b{position:absolute;bottom:10px;right:10px;background:rgba(11,37,64,.86);color:#fff;font-size:12px;font-weight:700;padding:4px 8px;border-radius:6px}
 .incl{display:flex;flex-wrap:wrap;gap:6px}.incl span{background:#D9F2EF;color:#0B3B3A;border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
 fieldset.rincl{border:1px solid var(--line);border-radius:8px;padding:10px 12px}fieldset.rincl legend{font-size:13px;font-weight:600;padding:0 4px}
@@ -324,7 +335,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
       <button data-go="barcos" data-i="navBoats">Barcos</button>
       <button data-go="tienda" class="shop" data-i="navShop">Tienda</button>
       <button data-go="rentas" class="rentnav" data-i="navRent">Alquiler</button>
-      <button data-go="vender" data-i="navSell">Publicar</button>
+      <button data-go="negocios" class="biznav" data-i="navBiz">Publica Tu Negocio</button>
       <button data-go="planes" data-i="navPlans">Planes</button>
       <button data-go="favoritos" data-i="navFav">Favoritos</button>
     </nav>
@@ -476,6 +487,55 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
 </section>
 </div>
 
+<!-- BUSINESS VIEW: Publica Tu Negocio (flyers for restaurants, hotels and other businesses) -->
+<div id="viewBiz" hidden>
+<section class="hero bizHero">
+  <div class="wrap">
+    <h1 data-i="bizTitle">Publica <em>Tu Negocio</em></h1>
+    <p data-i="bizSub"></p>
+    <form class="search" id="bizSearch">
+      <input id="nq" type="search" data-ph="bizPh" aria-label="Search businesses">
+      <button class="btn" type="submit" data-i="searchBtn">Buscar</button>
+    </form>
+    <div class="cats" id="nCats" role="group" aria-label="Categories"></div>
+    <button class="btn" type="button" id="bizPostBtn" data-i="bizPostBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Publica tu negocio</button>
+  </div>
+</section>
+<section class="main">
+  <div class="wrap">
+    <aside class="filters" aria-label="Business filters">
+      <label for="nCityF"><span data-i="sCity">Ubicación</span><select id="nCityF"></select></label>
+      <button class="btn ghost" id="nReset" type="button" data-i="reset">Limpiar filtros</button>
+    </aside>
+    <section aria-live="polite">
+      <div class="results-head"><h2 data-i="bizResTitle">Negocios</h2><span class="count" id="nCount"></span></div>
+      <div class="grid" id="ngrid"></div>
+    </section>
+  </div>
+</section>
+<section class="sell" id="bizPost">
+  <div class="wrap">
+    <h2 data-i="bizFormTitle">Publica tu negocio</h2>
+    <p class="lead" data-i="bizFormLead" style="margin:0"></p>
+    <div class="lock" id="bizLock" hidden><span id="bizLockTxt"></span><button class="btn" type="button" id="bizLockBtn"></button></div>
+    <form class="grid2" id="bizForm">
+      <label class="full"><span data-i="nNameL">Nombre del negocio</span><input id="nNameIn" required maxlength="60" placeholder="Restaurante El Muelle"></label>
+      <label><span data-i="nCatL">Tipo de negocio</span><select id="nCatIn"></select></label>
+      <label><span data-i="sCity">Ubicación</span><select id="nCityIn"></select></label>
+      <label class="full"><span data-i="nTagL">Frase principal del flyer</span><input id="nTagIn" required maxlength="100" data-ph="nTagPh"></label>
+      <label><span data-i="nAddrL">Dirección o zona (opcional)</span><input id="nAddrIn" maxlength="120" data-ph="nAddrPh"></label>
+      <label><span data-i="nHoursL">Horario (opcional)</span><input id="nHoursIn" maxlength="60" placeholder="Lun–Dom 11:00 am – 10:00 pm"></label>
+      <label class="full"><span data-i="nWebL">Página web o Instagram (opcional)</span><input id="nWebIn" maxlength="80" placeholder="@elmuelle · www.elmuelle.com"></label>
+      <label class="full"><span data-i="sDesc">Descripción</span><textarea id="nDescIn" rows="3" maxlength="800" data-ph="nDescPh"></textarea></label>
+      <label class="full chkrow"><input type="checkbox" class="showPh" data-for="nPhoneIn"><span data-i="nShowPhL">Mostrar mi teléfono en este anuncio (opcional)</span></label><p class="full privnote" data-i="nShowPhNote"></p><label class="full phwrap" hidden><span data-i="nPhoneL">Teléfono / WhatsApp</span><input id="nPhoneIn" type="tel" maxlength="30" placeholder="+58 414 555 0100"></label>
+      <label class="full photo-f"><span data-i="nPhotoL">Flyer y fotos (hasta 6)</span><input id="nPhotoIn" type="file" accept="image/*" multiple><small data-i="nPhotoHint"></small></label>
+      <label class="full agree"><input type="checkbox" required class="agreeIn" id="agree_n"><span><span data-i="agreeL"></span> <button type="button" class="linkbtn" data-agree data-i="agreeLink"></button></span></label>
+      <div class="full"><button class="btn" type="submit" data-i="nSubmit">Publicar mi negocio</button></div>
+    </form>
+  </div>
+</section>
+</div>
+
 <!-- COMMERCIAL ADS (both views) -->
 <section class="ads" id="anuncios">
   <div class="wrap">
@@ -557,7 +617,7 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
 <script>
 const SUPA={url:"https://lctyeidaggzlxbnbfmks.supabase.co",key:"sb_publishable_6PgfORe18wAJ1MgnexJRyQ_iQNrsyoV",adminIds:[]};
 const T={
- es:{navBoats:"Barcos",navShop:"Tienda",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
+ es:{navBoats:"Barcos en Venta",navShop:"Tienda Marina",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
   launchTag:"Lanzamiento",launchTxt:"Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.",
   heroTitle:'Compra y vende <em>embarcaciones, accesorios y repuestos</em> en Venezuela',
   heroSub:"El mercado náutico de Venezuela: botes, lanchas, yates, repuestos y servicios, de Oriente a Occidente. Publica gratis y habla directo con el vendedor por WhatsApp.",
@@ -593,7 +653,7 @@ const T={
   yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
- en:{navBoats:"Boats",navShop:"Store",navSell:"Post",navPlans:"Plans",navFav:"Saved",
+ en:{navBoats:"Boats for Sale",navShop:"Marine Store",navSell:"Post",navPlans:"Plans",navFav:"Favorites",
   launchTag:"Launch",launchTxt:"Listing boats and products, and advertising your business, is free for a limited time.",
   heroTitle:'Buy and sell <em>boats, accessories and parts</em> in Venezuela',
   heroSub:"Venezuela's marine marketplace: boats, center consoles, yachts, parts and services, east to west. Post for free and talk straight to the seller on WhatsApp.",
@@ -683,7 +743,7 @@ const ADSAMPLE=[
 
 const store={trySet(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v));return true}catch(e){return false}},get(k,d){try{const v=localStorage.getItem("bb_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v))}catch(e){}}};
 let S={lang:store.get("lang","es"),plan:store.get("plan",{id:"free"}),favs:store.get("favs",[]),mine:store.get("mine",[]),mineP:store.get("mineP",[]),ads:store.get("ads",[]),
- region:"all",rzone:"all",rents:store.get("rents",[]),type:"all",cat:"all",view:"all",sell:"boat",calc:store.get("calc",{b:2,p:10})};
+ region:"all",rzone:"all",rents:store.get("rents",[]),bizL:store.get("bizL",[]),ncat:"all",type:"all",cat:"all",view:"all",sell:"boat",calc:store.get("calc",{b:2,p:10})};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const t=k=>T[S.lang][k];
 const fmt=n=>"$"+n.toLocaleString("en-US");
@@ -770,9 +830,9 @@ function render(){
  $("#fMax").placeholder=$("#pMax").placeholder=t("noLimit");
  $("#lang-es").setAttribute("aria-pressed",S.lang==="es");$("#lang-en").setAttribute("aria-pressed",S.lang==="en");
  $("#planPill").textContent=LIVE.owner?"⭐ Admin":planName();
- const shop=location.hash==="#tienda",rent=location.hash==="#rentas";
- $("#viewBoats").hidden=shop||rent;$("#viewShop").hidden=!shop;$("#viewRent").hidden=!rent;$("#anuncios").hidden=rent;
- $$("nav button").forEach(b=>b.setAttribute("aria-current",(b.dataset.go==="tienda"&&shop)||(b.dataset.go==="rentas"&&rent)||(b.dataset.go==="favoritos"&&S.view==="fav"&&!shop&&!rent)||(b.dataset.go==="barcos"&&!shop&&!rent&&S.view!=="fav")));
+ const shop=location.hash==="#tienda",rentV=location.hash==="#rentas",biz=location.hash==="#negocios",rent=rentV||biz;
+ $("#viewBoats").hidden=shop||rent;$("#viewShop").hidden=!shop;$("#viewRent").hidden=!rentV;$("#viewBiz").hidden=!biz;$("#anuncios").hidden=rent;
+ $$("nav button").forEach(b=>b.setAttribute("aria-current",(b.dataset.go==="tienda"&&shop)||(b.dataset.go==="rentas"&&rentV)||(b.dataset.go==="negocios"&&biz)||(b.dataset.go==="favoritos"&&S.view==="fav"&&!shop&&!rent)||(b.dataset.go==="barcos"&&!shop&&!rent&&S.view!=="fav")));
  // boats filters
  $("#types").innerHTML=[["all",t("allTypes")],...Object.entries(t("types"))].map(([k,v])=>`<button type="button" class="chip" data-type="${k}" aria-pressed="${S.type===k}">${v}</button>`).join("");
  fillSelect($("#fMake"),[["",t("anyMake")],...BRANDS.map(x=>[x,x])]);
@@ -872,8 +932,9 @@ function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTim
 const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
 function go(w){
  if(w==="rentas"){if(location.hash!=="#rentas")location.hash="rentas";else render();window.scrollTo({top:0,behavior:smooth()});return}
+ if(w==="negocios"){if(location.hash!=="#negocios")location.hash="negocios";else render();window.scrollTo({top:0,behavior:smooth()});return}
  if(w==="tienda"){if(location.hash!=="#tienda")location.hash="tienda";else render();window.scrollTo({top:0,behavior:smooth()});return}
- if(w==="barcos"||w==="favoritos"){S.view=w==="favoritos"?"fav":"all";if(location.hash==="#tienda"||location.hash==="#rentas")location.hash="barcos";render();
+ if(w==="barcos"||w==="favoritos"){S.view=w==="favoritos"?"fav":"all";if(location.hash==="#tienda"||location.hash==="#rentas"||location.hash==="#negocios")location.hash="barcos";render();
   document.querySelector(w==="favoritos"?"#viewBoats .main":"#viewBoats").scrollIntoView({behavior:smooth()});return}
  document.querySelector("#"+w).scrollIntoView({behavior:smooth()});
 }
@@ -913,9 +974,9 @@ document.addEventListener("click",e=>{
  if(d.del){delItem(d.del,d.k,d.u);return}
  if(el.id==="acctSave"){return}
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
- if(el.id==="adOpen"){$("#adForm").hidden=false;$("#adNameIn").focus();return}
+ if(el.id==="adOpen"){go("negocios");return}
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
- if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="notif"?openNotif():$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
+ if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="notif"?openNotif():$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="n"?openBiz($("#modal").dataset.id):$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
  if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";render();return}
 });
@@ -928,7 +989,7 @@ $("#shopSearch").addEventListener("submit",e=>{e.preventDefault();renderShop();$
 $("#sellForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myBoats().length>=limits().b)return;
  const item=({id:"m"+Date.now(),title:$("#sTitleIn").value,type:$("#sTypeIn").value,city:$("#sCityIn").value,price:+$("#sPriceIn").value,year:+$("#sYearIn").value,len:+$("#sLenIn").value,
   eng:$("#sEngineIn").value,desc:$("#sDescIn").value,hrs:+$("#sHrsIn").value||0,specs:readSpecs(),phone:phVal("sPhoneIn"),ph:phVal("sPhoneIn")?1:0,hull:"#FFFFFF",stripe:"#E8590C",sample:false});
- if(S.edit&&S.edit.kind==="boats"){if(!await saveEdit("boats",item,$("#sPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("boats",item,$("#sPhotoIn")))return}else{item.photos=await localPhotos($("#sPhotoIn"),MAXPH.boats);S.mine.unshift(item);if(!store.trySet("mine",S.mine)){item.photos=[];store.set("mine",S.mine)}}$("#sPhotoN").textContent="";e.target.reset();S.view="all";if(location.hash==="#tienda"||location.hash==="#rentas")location.hash="barcos";render();toast(t("published"));$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
+ if(S.edit&&S.edit.kind==="boats"){if(!await saveEdit("boats",item,$("#sPhotoIn")))return}else if(LIVE.on){if(!await liveAdd("boats",item,$("#sPhotoIn")))return}else{item.photos=await localPhotos($("#sPhotoIn"),MAXPH.boats);S.mine.unshift(item);if(!store.trySet("mine",S.mine)){item.photos=[];store.set("mine",S.mine)}}$("#sPhotoN").textContent="";e.target.reset();S.view="all";if(location.hash==="#tienda"||location.hash==="#rentas"||location.hash==="#negocios")location.hash="barcos";render();toast(t("published"));$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
 $("#prodForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myProds().length>=limits().p)return;
  const item=({id:"q"+Date.now(),title:$("#pTitleIn").value,cat:$("#pCatIn").value,cond:$("#pCondIn").value,price:+$("#pPriceIn").value,city:$("#pCityIn").value,
   deliv:$("#pDelivIn").value,brand:$("#pBrandIn").value.trim(),part:$("#pPartIn").value.trim(),qty:Math.max(1,+$("#pQtyIn").value||1),neg:$("#pNegIn").checked,ps:readPSpecs(),desc:$("#pDescIn").value,phone:phVal("pPhoneIn"),ph:phVal("pPhoneIn")?1:0,sample:false});
@@ -988,28 +1049,28 @@ async function initLive(){
   const timer=setTimeout(()=>{if(LIVE.status==="loading"){LIVE.status="slow";renderLive()}},10000);
   db.collection("sellers").onSnapshot(snap=>{
    if(!snap.metadata.fromCache){clearTimeout(timer);LIVE.status="ok"}
-   const B=[],P=[],A=[],R=[];let me=null;LIVE.raw={};
+   const B=[],P=[],A=[],R=[],N=[];let me=null;LIVE.raw={};
    snap.docs.forEach(d=>{const x=d.data()||{},u=d.id,mine=u===uid,name=sstr(x.name,40);
     LIVE.raw[u]=x;
     (Array.isArray(x.boats)?x.boats:[]).slice(0,200).forEach(i=>i&&B.push(cleanBoat(i,u,name,mine)));
     (Array.isArray(x.products)?x.products:[]).slice(0,500).forEach(i=>i&&P.push(cleanProd(i,u,name,mine)));
-    (Array.isArray(x.ads)?x.ads:[]).slice(0,20).forEach(i=>i&&A.push(cleanAd(i,u)));(Array.isArray(x.rentals)?x.rentals:[]).slice(0,100).forEach(i=>i&&R.push(cleanRent(i,u,name,mine)));
+    (Array.isArray(x.ads)?x.ads:[]).slice(0,20).forEach(i=>i&&A.push(cleanAd(i,u)));(Array.isArray(x.rentals)?x.rentals:[]).slice(0,100).forEach(i=>i&&R.push(cleanRent(i,u,name,mine)));(Array.isArray(x.biz)?x.biz:[]).slice(0,20).forEach(i=>i&&N.push(cleanBiz(i,u,name,mine)));
     if(mine)me={agreeV:sstr(x.agreeV,10),agreedAt:sstr(x.agreedAt,30),name:sstr(x.name,60),phone:sstr(x.phone,30),city:sstr(x.city,60),plan:x.plan&&typeof x.plan==="object"?x.plan:{id:"free"},
-     boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[],rentals:Array.isArray(x.rentals)?x.rentals.map(i=>({...i})):[]};
+     boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[],rentals:Array.isArray(x.rentals)?x.rentals.map(i=>({...i})):[],biz:Array.isArray(x.biz)?x.biz.map(i=>({...i})):[]};
    });
-   LIVE.boats=B.sort(byNew);LIVE.prods=P.sort(byNew);LIVE.ads=A;LIVE.rents=R.sort(byNew);LIVE.sellers=snap.size;LIVE.me=me;
+   LIVE.boats=B.sort(byNew);LIVE.prods=P.sort(byNew);LIVE.ads=A;LIVE.rents=R.sort(byNew);LIVE.biz=N.sort(byNew);LIVE.sellers=snap.size;LIVE.me=me;
    if(me&&["free","pop","extra"].includes(me.plan.id)){S.plan=me.plan.id==="extra"?{id:"extra",b:snum(me.plan.b),p:snum(me.plan.p)}:{id:me.plan.id}}
    render();
   },err=>{clearTimeout(timer);LIVE.status="error";renderLive()});
  }catch(e){LIVE.status="error";renderLive()}
 }
 function saveMe(){
- const m=LIVE.me,noPh=a=>(a||[]).map(i=>i&&!i.ph&&i.phone?{...i,phone:""}:i),body={name:m.name,city:m.city,plan:S.plan,agreeV:m.agreeV||"",agreedAt:m.agreedAt||"",boats:noPh(m.boats),products:noPh(m.products),ads:m.ads,rentals:noPh(m.rentals),updated:new Date().toISOString()};
+ const m=LIVE.me,noPh=a=>(a||[]).map(i=>i&&!i.ph&&i.phone?{...i,phone:""}:i),body={name:m.name,city:m.city,plan:S.plan,agreeV:m.agreeV||"",agreedAt:m.agreedAt||"",boats:noPh(m.boats),products:noPh(m.products),ads:m.ads,rentals:noPh(m.rentals),biz:noPh(m.biz),updated:new Date().toISOString()};
  LIVE.q=LIVE.q.then(()=>LIVE.ref.set(body)).then(()=>true,e=>{toast(e&&e.code==="permission_denied"||e&&e.code==="not_granted"?t("noWrite"):t("saveErr"));return false});
  return LIVE.q;
 }
 function ensureMe(){if(LIVE.me||!LIVE.uid)return;const P=LIVE.priv||{},u=LIVE.pub||{};
- LIVE.me={name:u.name||P.full_name||"",phone:u.phone||P.phone||"",city:u.city||P.city||"",plan:{id:"free"},boats:[],products:[],ads:[],rentals:[]}}
+ LIVE.me={name:u.name||P.full_name||"",phone:u.phone||P.phone||"",city:u.city||P.city||"",plan:{id:"free"},boats:[],products:[],ads:[],rentals:[],biz:[]}}
 async function liveAdd(kind,item,fileIn){
  if(LIVE.sb&&sellerOK())ensureMe();
  if(!LIVE.me||!sellerOK()){openAcct(true);return false}
@@ -1035,8 +1096,8 @@ function delBtn(x,kind){
  return `<button class="btn sm danger" type="button" data-del="${esc(x.rid)}" data-k="${kind}" data-u="${esc(x.sid)}">${t("del")}</button>`;
 }
 async function delItem(rid,kind,u){
- if(!["boats","products","ads","rentals"].includes(kind))return;
- if(!LIVE.on){const key=kind==="boats"?"mine":kind==="products"?"mineP":kind==="rentals"?"rents":"ads";S[key]=S[key].filter(x=>String(x.id)!==rid);store.set(key,S[key]);toast(t("deleted"));$("#scrim").hidden=true;render();return}
+ if(!["boats","products","ads","rentals","biz"].includes(kind))return;
+ if(!LIVE.on){const key=kind==="boats"?"mine":kind==="products"?"mineP":kind==="rentals"?"rents":kind==="biz"?"bizL":"ads";S[key]=S[key].filter(x=>String(x.id)!==rid);store.set(key,S[key]);toast(t("deleted"));$("#scrim").hidden=true;render();return}
  if(u===LIVE.uid&&LIVE.me){const prev=LIVE.me[kind],gone=prev.find(x=>sid(x.id)===rid);LIVE.me[kind]=prev.filter(x=>sid(x.id)!==rid);if(!await saveMe()){LIVE.me[kind]=prev;return}
   (gone&&Array.isArray(gone.photos)?gone.photos:[]).forEach(f=>{if(f&&f.d)LIVE.db.doc("sellers/"+LIVE.uid+"/photos/"+sid(f.d)).delete().catch(()=>{})})}
  else if(LIVE.owner&&LIVE.raw[u]){const x=LIVE.raw[u],body={...x,[kind]:(Array.isArray(x[kind])?x[kind]:[]).filter(i=>sid(i&&i.id)!==rid)};
@@ -1061,10 +1122,10 @@ async function doMenu(k){
  if(k==="out"&&LIVE.sb){if(NF.sub){try{await LIVE.sb.rpc("remove_push",{p_endpoint:NF.sub.endpoint})}catch(e){}}await LIVE.sb.auth.signOut();setSession(null);$("#scrim").hidden=true;loadSellers()}}
 document.addEventListener("click",e=>{if(!e.target.closest(".acct-wrap"))closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
-function myData(){return LIVE.me||{name:"",boats:[],products:[],ads:[],rentals:[]}}
+function myData(){return LIVE.me||{name:"",boats:[],products:[],ads:[],rentals:[],biz:[]}}
 function myItems(){const m=myData();
- const row=(x,k,label)=>`<li><span>${esc(label)}</span><span style="display:flex;gap:6px">${k!=="ads"&&k!=="rentals"?`<button class="btn sm sea" type="button" data-edit="${esc(sid(x.id))}" data-k="${k}">${t("edit")}</button>`:""}<button class="btn sm danger" type="button" data-del="${esc(sid(x.id))}" data-k="${k}" data-u="${esc(LIVE.uid)}">${t("del")}</button></span></li>`;
- return [...(m.boats||[]).map(x=>row(x,"boats","⛵ "+sstr(x.title,80))),...(m.products||[]).map(x=>row(x,"products","🛒 "+sstr(x.title,80))),...(m.ads||[]).map(x=>row(x,"ads","📣 "+sstr(x.n,60))),...(m.rentals||[]).map(x=>row(x,"rentals","🏝️ "+sstr(x.title,80)))]}
+ const row=(x,k,label)=>`<li><span>${esc(label)}</span><span style="display:flex;gap:6px">${k!=="ads"&&k!=="rentals"&&k!=="biz"?`<button class="btn sm sea" type="button" data-edit="${esc(sid(x.id))}" data-k="${k}">${t("edit")}</button>`:""}<button class="btn sm danger" type="button" data-del="${esc(sid(x.id))}" data-k="${k}" data-u="${esc(LIVE.uid)}">${t("del")}</button></span></li>`;
+ return [...(m.boats||[]).map(x=>row(x,"boats","⛵ "+sstr(x.title,80))),...(m.products||[]).map(x=>row(x,"products","🛒 "+sstr(x.title,80))),...(m.ads||[]).map(x=>row(x,"ads","📣 "+sstr(x.n,60))),...(m.rentals||[]).map(x=>row(x,"rentals","🏝️ "+sstr(x.title,80))),...(m.biz||[]).map(x=>row(x,"biz","🏪 "+sstr(x.title,80)))]}
 function showModal(kind,html){const M=$("#modal");M.dataset.kind=kind;M.dataset.id="";
  M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in">${html}</div>`;$("#scrim").hidden=false;M.querySelector(".close").focus()}
 function openMyListings(){const items=myItems();
@@ -1072,14 +1133,14 @@ function openMyListings(){const items=myItems();
   <div><button class="btn" type="button" data-menu="sell">+ ${t("mSell")}</button></div>`)}
 function openSummary(){const m=myData(),n=a=>(a||[]).length,nm=m.name||(LIVE.priv&&LIVE.priv.full_name)||"";
  showModal("sum",`<h3>${t("mbb")}</h3><p style="margin:0;color:var(--muted)">${t("mHi")}${nm?", "+esc(sstr(nm,40)):""}. ${t("sumLead")}</p>
-  <div class="sumgrid"><div><b>${n(m.boats)}</b>${t("sumBoats")}</div><div><b>${n(m.products)}</b>${t("sumProds")}</div><div><b>${n(m.rentals)}</b>${t("sumRents")}</div><div><b>${n(m.ads)}</b>${t("sumAds")}</div></div>
+  <div class="sumgrid"><div><b>${n(m.boats)}</b>${t("sumBoats")}</div><div><b>${n(m.products)}</b>${t("sumProds")}</div><div><b>${n(m.rentals)}</b>${t("sumRents")}</div><div><b>${n(m.ads)+n(m.biz)}</b>${t("sumAds")}</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" type="button" data-menu="list">${t("mList")}</button><button class="btn ghost" type="button" data-menu="sell">+ ${t("mSell")}</button><button class="btn ghost" type="button" data-menu="info">${t("mInfo")}</button></div>`)}
 function openAcctMain(){setTimeout(addLogout,0);const SEL=!!LIVE.wantSeller,rq=SEL?"required":"",st=SEL?" *":"";
  const M=$("#modal");M.dataset.kind="acct";M.dataset.id="";
  if(!LIVE.on){M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in"><h3>${t("acctTitle")}</h3><p>${t("localAcct")}</p></div>`;
   $("#scrim").hidden=false;M.querySelector(".close").focus();return}
  const m=LIVE.me||{name:"",phone:"",city:"",boats:[],products:[],ads:[],rentals:[]};
- const row=(x,k,label)=>`<li><span>${esc(label)}</span><span style="display:flex;gap:6px">${k!=="ads"&&k!=="rentals"?`<button class="btn sm sea" type="button" data-edit="${esc(sid(x.id))}" data-k="${k}">${t("edit")}</button>`:""}<button class="btn sm danger" type="button" data-del="${esc(sid(x.id))}" data-k="${k}" data-u="${esc(LIVE.uid)}">${t("del")}</button></span></li>`;
+ const row=(x,k,label)=>`<li><span>${esc(label)}</span><span style="display:flex;gap:6px">${k!=="ads"&&k!=="rentals"&&k!=="biz"?`<button class="btn sm sea" type="button" data-edit="${esc(sid(x.id))}" data-k="${k}">${t("edit")}</button>`:""}<button class="btn sm danger" type="button" data-del="${esc(sid(x.id))}" data-k="${k}" data-u="${esc(LIVE.uid)}">${t("del")}</button></span></li>`;
  const items=[...m.boats.map(x=>row(x,"boats","⛵ "+sstr(x.title,80))),...m.products.map(x=>row(x,"products","🛒 "+sstr(x.title,80))),...m.ads.map(x=>row(x,"ads","📣 "+sstr(x.n,60))),...(m.rentals||[]).map(x=>row(x,"rentals","🏝️ "+sstr(x.title,80)))];
  const P=LIVE.priv||{};
  M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="in">
@@ -1144,7 +1205,7 @@ function openQR(){const M=$("#modal");M.dataset.kind="qr";M.dataset.id="";
  $("#scrim").hidden=false;M.querySelector(".close").focus()}
 
 // ---- Photos ----
-const MAXPH={boats:10,products:5,rentals:6};
+const MAXPH={boats:10,products:5,rentals:6,biz:6};
 const PHC={};
 Object.assign(T.es,{photoB:"Fotos del barco (hasta 10)",photoP:"Fotos del producto (hasta 5)",uploadingN:(i,n)=>`Subiendo foto ${i} de ${n}…`,
  nPhotos:(n,m)=>n>m?`${n} fotos elegidas; se usarán las primeras ${m}.`:`${n} foto${n===1?"":"s"} lista${n===1?"":"s"} para publicar.`,photoErr:"Alguna foto no se pudo subir; el anuncio se publicó igual."});
@@ -1513,16 +1574,16 @@ async function loadSellers(){
  const sb=LIVE.sb;if(!sb)return;
  const [r]=await Promise.all([sb.from("sellers").select("id,data").limit(5000),loadPriv()]);
  if(r.error){LIVE.status="error";renderLive();return}
- LIVE.status="ok";const uid=LIVE.uid,B=[],P=[],A=[],R=[];let me=null;LIVE.raw={};
+ LIVE.status="ok";const uid=LIVE.uid,B=[],P=[],A=[],R=[],N=[];let me=null;LIVE.raw={};
  (r.data||[]).forEach(row=>{const x=row.data&&typeof row.data==="object"?row.data:{},u=String(row.id),mine=u===uid,name=sstr(x.name,40);
   LIVE.raw[u]=x;
   (Array.isArray(x.boats)?x.boats:[]).slice(0,200).forEach(i=>i&&B.push(cleanBoat(i,u,name,mine)));
   (Array.isArray(x.products)?x.products:[]).slice(0,500).forEach(i=>i&&P.push(cleanProd(i,u,name,mine)));
-  (Array.isArray(x.ads)?x.ads:[]).slice(0,20).forEach(i=>i&&A.push(cleanAd(i,u)));(Array.isArray(x.rentals)?x.rentals:[]).slice(0,100).forEach(i=>i&&R.push(cleanRent(i,u,name,mine)));
+  (Array.isArray(x.ads)?x.ads:[]).slice(0,20).forEach(i=>i&&A.push(cleanAd(i,u)));(Array.isArray(x.rentals)?x.rentals:[]).slice(0,100).forEach(i=>i&&R.push(cleanRent(i,u,name,mine)));(Array.isArray(x.biz)?x.biz:[]).slice(0,20).forEach(i=>i&&N.push(cleanBiz(i,u,name,mine)));
   if(mine)me={agreeV:sstr(x.agreeV,10),agreedAt:sstr(x.agreedAt,30),name:sstr(x.name,60),phone:sstr(x.phone,30),city:sstr(x.city,60),plan:x.plan&&typeof x.plan==="object"?x.plan:{id:"free"},
-   boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[],rentals:Array.isArray(x.rentals)?x.rentals.map(i=>({...i})):[]};
+   boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[],rentals:Array.isArray(x.rentals)?x.rentals.map(i=>({...i})):[],biz:Array.isArray(x.biz)?x.biz.map(i=>({...i})):[]};
  });
- LIVE.boats=B.sort(byNew);LIVE.prods=P.sort(byNew);LIVE.ads=A;LIVE.rents=R.sort(byNew);LIVE.sellers=(r.data||[]).length;LIVE.me=me;
+ LIVE.boats=B.sort(byNew);LIVE.prods=P.sort(byNew);LIVE.ads=A;LIVE.rents=R.sort(byNew);LIVE.biz=N.sort(byNew);LIVE.sellers=(r.data||[]).length;LIVE.me=me;
  if(me&&["free","pop","extra"].includes(me.plan.id)){S.plan=me.plan.id==="extra"?{id:"extra",b:snum(me.plan.b),p:snum(me.plan.p)}:{id:me.plan.id}}
  render();
 }
@@ -1586,7 +1647,7 @@ function addLogout(){
 const DESTS=[["Islas Caracas","oriente"],["Isla de Plata","oriente"],["Playa Colorada","oriente"],["Isla Borracha","oriente"],["Playa Blanca (Mochima)","oriente"],["Isla de Coche","insular"],["Cubagua","insular"],["Los Frailes","insular"],["La Tortuga","insular"],["Francisquí (Los Roques)","insular"],["Cayo de Agua (Los Roques)","insular"],["Buchuacal","centro"],["Chuspa","centro"],["Cepe / Choroní","centro"],["Cayo Sombrero","occidente"],["Cayo Sal","occidente"],["Cayo Muerto","occidente"],["Cayo Borracho","occidente"],["Isla Larga","occidente"]];
 const INCLS=["capitan","combustible","chalecos","cava","bebidas","comida","snorkel","toldo","musica","pesca"];
 const RDURS=["sunset","half","full","multi"],RMODES=["pp","grp"];
-Object.assign(T.es,{navRent:"Alquiler",rentTitle:'Alquiler de <em>lanchas y paseos</em> en Venezuela',
+Object.assign(T.es,{navRent:"Alquiler de botes y paseos",rentTitle:'Alquiler de <em>lanchas y paseos</em> en Venezuela',
  rentSub:"Paseos a las playas e islas de Venezuela: elige la embarcación, cuántos van, a qué playa, qué incluye y el precio. Reserva directo con el capitán por WhatsApp.",
  rentPh:"Busca por playa, lancha o ciudad",rentPostBtn:"+ Publica tu paseo",rDest:"Destino / playa",rCapMin:"Pasajeros (mínimo)",rDur:"Duración",rPriceMode:"Tipo de precio",
  rResTitle:"Paseos y alquileres",rFormTitle:"Publica tu paseo o alquiler",rTitleL:"Embarcación (modelo o nombre)",rTypeL:"Tipo de embarcación",rCapL:"Capacidad (pasajeros)",
@@ -1597,7 +1658,7 @@ Object.assign(T.es,{navRent:"Alquiler",rentTitle:'Alquiler de <em>lanchas y pase
  rIncls:{capitan:"Capitán",combustible:"Combustible",chalecos:"Chalecos salvavidas",cava:"Cava con hielo",bebidas:"Bebidas",comida:"Comida",snorkel:"Equipo de snorkel",toldo:"Toldo / sombra",musica:"Música",pesca:"Equipo de pesca"},
  anyDest:"Todos los destinos",anyDur:"Cualquiera",anyMode:"Cualquiera",rEmpty:"No hay paseos con esos filtros todavía. ¡Publica el tuyo!",
  rCapS:n=>`Hasta ${n} pasajeros`,rMax:"Puedes tener hasta 10 paseos publicados.",rHours:"Horario",rIncl:"Incluye",rPriceRow:"Precio"});
-Object.assign(T.en,{navRent:"Rentals",rentTitle:'Boat <em>rentals and trips</em> in Venezuela',
+Object.assign(T.en,{navRent:"Boat Rentals & Trips",rentTitle:'Boat <em>rentals and trips</em> in Venezuela',
  rentSub:"Trips to Venezuela's beaches and islands: pick the boat, how many people, which beach, what's included and the price. Book straight with the captain on WhatsApp.",
  rentPh:"Search by beach, boat or city",rentPostBtn:"+ Post your trip",rDest:"Destination / beach",rCapMin:"Passengers (minimum)",rDur:"Duration",rPriceMode:"Price type",
  rResTitle:"Trips and rentals",rFormTitle:"Post your trip or rental",rTitleL:"Boat (model or name)",rTypeL:"Boat type",rCapL:"Capacity (passengers)",
@@ -1684,6 +1745,115 @@ $("#rentForm").addEventListener("submit",async e=>{e.preventDefault();
   if(!await liveAdd("rentals",item,$("#rPhotoIn")))return;
  }else{item.id="r"+Date.now().toString(36);item.at=new Date().toISOString();item.photos=await localPhotos($("#rPhotoIn"),3);S.rents.unshift(item);store.set("rents",S.rents)}
  e.target.reset();$("#rIncl").dataset.lang="";render();toast(t("rDone"));$("#viewRent .main").scrollIntoView({behavior:smooth()});
+});
+
+// ---- Publica Tu Negocio: flyers for restaurants, hotels, marinas and other businesses ----
+// Stored in each account's sellers.data.biz (no SQL needed). Contact works like boats: private messages, phone only if the owner opts in.
+const NCATS=["rest","hotel","marina","serv","tour","shop","other"];
+const NICON={rest:"🍽️",hotel:"🏨",marina:"⚓",serv:"🔧",tour:"🏝️",shop:"🛍️",other:"📣"};
+const NGRAD={rest:["#E8590C","#FFB347"],hotel:["#0B2540","#3CC2D1"],marina:["#0F7C8C","#7FD6DF"],serv:["#334155","#94A3B8"],tour:["#0E9F6E","#8BE0B5"],shop:["#7C3AED","#C4B5FD"],other:["#B45309","#FCD34D"]};
+Object.assign(T.es,{navBiz:"Publica Tu Negocio",bizTitle:"Publica <em>Tu Negocio</em>",
+ bizSub:"Restaurantes, hoteles, posadas, marinas, tiendas y servicios: publica tu negocio como un flyer y recibe mensajes privados de los clientes. Durante el lanzamiento es gratis.",
+ bizPh:"Busca por nombre, tipo o ciudad",bizPostBtn:"+ Publica tu negocio",bizResTitle:"Negocios",nAll:"Todos",
+ nCats:{rest:"Restaurantes y bares",hotel:"Hoteles y posadas",marina:"Marinas y muelles",serv:"Servicios náuticos",tour:"Turismo y tours",shop:"Tiendas",other:"Otros negocios"},
+ bizFormTitle:"Publica tu negocio",bizFormLead:"Sube tu flyer o fotos, escribe tu oferta y listo. Los clientes te escriben por mensaje privado; tu teléfono solo se muestra si tú quieres.",
+ nNameL:"Nombre del negocio",nCatL:"Tipo de negocio",nTagL:"Frase principal del flyer",nTagPh:"Ej.: Happy hour 2x1 todos los viernes de 5 a 7 pm",
+ nAddrL:"Dirección o zona (opcional)",nAddrPh:"Ej.: Av. Principal, frente a la marina",nHoursL:"Horario (opcional)",nWebL:"Página web o Instagram (opcional)",
+ nDescPh:"Cuenta qué ofreces: menú, habitaciones, servicios, promociones…",nShowPhL:"Mostrar mi teléfono en este anuncio (opcional)",
+ nShowPhNote:"🔒 Si no lo marcas, tu teléfono queda privado y los clientes te escriben por mensaje privado en The BuoyBoat.",nPhoneL:"Teléfono / WhatsApp que verán los clientes",
+ nPhotoL:"Flyer y fotos (hasta 6)",nPhotoHint:"La primera foto es la portada de tu flyer.",nSubmit:"Publicar mi negocio",nDone:"Negocio publicado",
+ nEmpty:"Todavía no hay negocios con esos filtros. ¡Publica el tuyo!",nMax:"Puedes tener hasta 5 negocios publicados.",
+ nAddr:"Dirección",nHours:"Horario",nWeb:"Web / Instagram",contactBiz:"Contactar al negocio",msgBiz:"Enviar mensaje al negocio",
+ msgBizNoPh:"El negocio prefirió no mostrar su teléfono. Escríbele por mensaje privado.",msgBizOwn:"Este es tu negocio. Los mensajes de los clientes llegan a My BuoyBoat → Mensajes.",
+ adCtaB:"Publica tu negocio"});
+Object.assign(T.en,{navBiz:"Post Your Business",bizTitle:"Post <em>Your Business</em>",
+ bizSub:"Restaurants, hotels, inns, marinas, shops and services: post your business as a flyer and get private messages from customers. Free during launch.",
+ bizPh:"Search by name, type or city",bizPostBtn:"+ Post your business",bizResTitle:"Businesses",nAll:"All",
+ nCats:{rest:"Restaurants & bars",hotel:"Hotels & inns",marina:"Marinas & docks",serv:"Marine services",tour:"Tours & tourism",shop:"Shops",other:"Other businesses"},
+ bizFormTitle:"Post your business",bizFormLead:"Upload your flyer or photos, write your offer and you're done. Customers reach you by private message; your phone is only shown if you want it to be.",
+ nNameL:"Business name",nCatL:"Type of business",nTagL:"Flyer headline",nTagPh:"E.g. 2-for-1 happy hour every Friday 5–7 pm",
+ nAddrL:"Address or area (optional)",nAddrPh:"E.g. Main Ave., across from the marina",nHoursL:"Hours (optional)",nWebL:"Website or Instagram (optional)",
+ nDescPh:"Tell people what you offer: menu, rooms, services, deals…",nShowPhL:"Show my phone on this listing (optional)",
+ nShowPhNote:"🔒 If you leave this unchecked, your phone stays private and customers write to you by private message on The BuoyBoat.",nPhoneL:"Phone / WhatsApp customers will see",
+ nPhotoL:"Flyer and photos (up to 6)",nPhotoHint:"The first photo is the cover of your flyer.",nSubmit:"Post my business",nDone:"Business posted",
+ nEmpty:"No businesses match these filters yet. Post yours!",nMax:"You can have up to 5 businesses posted.",
+ nAddr:"Address",nHours:"Hours",nWeb:"Web / Instagram",contactBiz:"Contact the business",msgBiz:"Message the business",
+ msgBizNoPh:"This business chose not to show a phone number. Send them a private message.",msgBizOwn:"This is your business. Customer messages arrive in My BuoyBoat → Messages.",
+ adCtaB:"Post your business"});
+const NSAMPLE=[
+ ["Restaurante El Muelle","rest","lecheria","Pescado fresco y tostones frente a la marina","Fresh fish and tostones by the marina"],
+ ["Posada Brisa Marina","hotel","mochima","Habitaciones con vista al mar · desayuno incluido","Sea-view rooms · breakfast included"],
+ ["Marina Bahía Azul","marina","margarita","Puestos de atraque por día, semana o mes","Slips by the day, week or month"]
+].map((a,i)=>({id:"n"+i,title:a[0],cat:a[1],city:a[2],tag:a[3],tagEn:a[4],sample:true}));
+function cleanBiz(x,u,name,mine){return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(x.title,60)||sstr(name,40),
+ title:sstr(x.title,60)||"—",cat:NCATS.includes(x.cat)?x.cat:"other",city:sstr(x.city,40),addr:sstr(x.addr,120),tag:sstr(x.tag,100),hours:sstr(x.hours,60),
+ web:sstr(x.web,80),desc:sstr(x.desc,800),phone:x.ph?sstr(x.phone,30):"",photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
+const bizs=()=>[...(LIVE.on?(LIVE.biz||[]):S.bizL.map(x=>({...x,mine:true}))),...NSAMPLE].filter(inMarket);
+const bizTag=n=>n.sample&&S.lang==="en"?n.tagEn:(n.tag||"");
+function bizArt(n){const g=NGRAD[n.cat]||NGRAD.other,gid="ng"+sid(n.id),nm=String(n.title||"").slice(0,24),tg=bizTag(n).slice(0,38);
+ return `<svg viewBox="0 0 400 500" role="img" aria-label="${esc(n.title)}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${g[0]}"/><stop offset="1" stop-color="${g[1]}"/></linearGradient></defs>
+  <rect width="400" height="500" fill="url(#${gid})"/><rect x="18" y="18" width="364" height="464" rx="18" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-dasharray="10 8"/>
+  <text x="200" y="230" text-anchor="middle" font-size="120">${NICON[n.cat]||"📣"}</text>
+  <text x="200" y="320" text-anchor="middle" font-size="30" font-weight="800" fill="#fff" font-family="system-ui,-apple-system,sans-serif">${esc(nm)}</text>
+  <text x="200" y="362" text-anchor="middle" font-size="17" font-weight="600" fill="#fff" fill-opacity=".92" font-family="system-ui,-apple-system,sans-serif">${esc(tg)}</text></svg>`}
+function webLink(w){w=String(w||"").trim();if(!w)return "";let h="";const ig=/^@([A-Za-z0-9._]{1,30})$/.exec(w);
+ if(ig)h="https://instagram.com/"+ig[1];else if(/^https?:\/\/[^\s"<>]+$/i.test(w))h=w;else if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/[^\s"<>]*)?$/i.test(w))h="https://"+w;
+ return h?`<a href="${esc(h)}" target="_blank" rel="noopener nofollow ugc">${esc(w)}</a>`:esc(w)}
+function bizCard(n){const c=city(n.city),tg=bizTag(n);
+ return `<article class="card flyer"><div class="pic" data-nopen="${esc(n.id)}" title="${esc(n.title)}">${picOf(n)||bizArt(n)}<span class="badge nb">${NICON[n.cat]||""} ${t("nCats")[n.cat]||""}</span></div>
+ <button class="body" data-nopen="${esc(n.id)}"><h3>${esc(n.title)}</h3>${tg?`<span class="ntag">${esc(tg)}</span>`:""}
+  <span class="loc">📍 ${c.n}</span><span class="example">${n.sample?t("example"):n.mine?t("yours"):""}</span></button></article>`}
+function renderBiz(){
+ if(!$("#ngrid"))return;
+ $("#nCats").innerHTML=[["all",t("nAll")],...NCATS.map(k=>[k,NICON[k]+" "+t("nCats")[k]])].map(([k,v])=>`<button type="button" class="chip" data-ncat="${k}" aria-pressed="${S.ncat===k}">${v}</button>`).join("");
+ fillSelect($("#nCityF"),[["",t("anyCity")],...ACITY.map(c=>[c.id,c.n])]);
+ fillSelect($("#nCatIn"),NCATS.map(k=>[k,t("nCats")[k]]));fillSelect($("#nCityIn"),ACITY.map(c=>[c.id,c.n]));
+ const q=$("#nq").value.trim().toLowerCase(),cf=$("#nCityF").value;
+ let list=bizs().filter(n=>(S.ncat==="all"||n.cat===S.ncat)&&(!cf||n.city===cf)&&
+  (!q||(n.title+" "+bizTag(n)+" "+t("nCats")[n.cat]+" "+city(n.city).n+" "+(n.addr||"")+" "+(n.desc||"")).toLowerCase().includes(q)));
+ list=[...list.filter(x=>!x.sample),...list.filter(x=>x.sample)];
+ $("#nCount").textContent=t("results")(list.length);
+ $("#ngrid").innerHTML=list.length?list.map(bizCard).join(""):`<div class="empty">${t("nEmpty")}</div>`;
+ if(typeof hydratePics==="function")hydratePics($("#ngrid"));
+ const need=LIVE.on&&(LIVE.sb?!sellerOK():!LIVE.me),lock=$("#bizLock");lock.hidden=!need;
+ if(need){$("#bizLockTxt").textContent=LIVE.uid?t("needReg"):t("needAcct");$("#bizLockBtn").textContent=LIVE.uid?t("regFinish"):t("signUp")}
+ $$("#bizForm input,#bizForm select,#bizForm textarea,#bizForm button").forEach(el=>el.disabled=need);
+ {const ph=(LIVE.me&&LIVE.me.phone)||(LIVE.priv&&LIVE.priv.phone)||"";if(ph&&!$("#nPhoneIn").value)$("#nPhoneIn").value=ph}
+}
+function openBiz(id){
+ const n=bizs().find(x=>x.id===id);if(!n)return;const c=city(n.city),M=$("#modal"),tg=bizTag(n);M.dataset.kind="n";M.dataset.id=id;
+ const cb=contactBlock(n.phone,false,n.title,n,"n").replace(t("contactTitle"),t("contactBiz")).replace(t("msgSeller"),t("msgBiz")).replace(t("msgNoPhone"),t("msgBizNoPh")).replace(t("msgOwn"),t("msgBizOwn"));
+ M.innerHTML=`<button class="close" data-close aria-label="${t("close")}">×</button><div class="pic">${galOf(n)||bizArt(n)}</div><div class="in">
+  <div class="row"><h3>${esc(n.title)}</h3><span class="nchip">${NICON[n.cat]||""} ${t("nCats")[n.cat]||""}</span></div>
+  ${tg?`<p class="ntag big">${esc(tg)}</p>`:""}
+  <div class="spec-table"><div><span>${t("sCity")}</span><strong>${c.n}</strong></div>${n.addr?`<div><span>${t("nAddr")}</span><strong>${esc(n.addr)}</strong></div>`:""}
+   ${n.hours?`<div><span>${t("nHours")}</span><strong>${esc(n.hours)}</strong></div>`:""}${n.web?`<div><span>${t("nWeb")}</span><strong>${webLink(n.web)}</strong></div>`:""}</div>
+  ${n.desc?`<p style="margin:0;white-space:pre-line">${esc(n.desc)}</p>`:""}${cb}${n.sample?`<span class="example">${t("example")}</span>`:""}
+  <div style="display:flex;gap:8px;flex-wrap:wrap">${delBtn(n,"biz")}</div></div>`;
+ if(typeof hydratePics==="function")hydratePics(M);
+ $("#scrim").hidden=false;M.querySelector(".close").focus();
+}
+{const _rb=render;render=function(){const r=_rb.apply(this,arguments);renderBiz();return r}}
+document.addEventListener("click",e=>{const el=e.target.closest("[data-nopen],[data-ncat],#bizPostBtn,#nReset,#bizLockBtn");if(!el)return;const d=el.dataset;
+ if(d.nopen){openBiz(d.nopen);return}
+ if(d.ncat){S.ncat=d.ncat;renderBiz();return}
+ if(el.id==="bizPostBtn"){$("#bizPost").scrollIntoView({behavior:smooth()});return}
+ if(el.id==="nReset"){S.ncat="all";$("#nq").value="";$("#nCityF").value="";renderBiz();return}
+ if(el.id==="bizLockBtn"){openAcct(true);return}
+});
+$("#bizSearch").addEventListener("submit",e=>{e.preventDefault();renderBiz();$("#viewBiz .main").scrollIntoView({behavior:smooth()})});
+$("#nq").addEventListener("input",renderBiz);$("#nCityF").addEventListener("change",renderBiz);
+$("#bizForm").addEventListener("submit",async e=>{e.preventDefault();
+ const v=q=>$(q).value.trim();
+ const item={title:v("#nNameIn"),cat:$("#nCatIn").value,city:$("#nCityIn").value,tag:v("#nTagIn"),addr:v("#nAddrIn"),hours:v("#nHoursIn"),web:v("#nWebIn"),desc:v("#nDescIn"),
+  phone:phVal("nPhoneIn"),ph:phVal("nPhoneIn")?1:0};
+ if(LIVE.on){
+  if(LIVE.sb&&sellerOK())ensureMe();
+  if(LIVE.me&&!LIVE.owner&&(LIVE.me.biz||[]).length>=5){toast(t("nMax"));return}
+  if(LIVE.me&&!LIVE.me.biz)LIVE.me.biz=[];
+  if(!await liveAdd("biz",item,$("#nPhotoIn")))return;
+ }else{item.id="n"+Date.now().toString(36);item.at=new Date().toISOString();item.photos=await localPhotos($("#nPhotoIn"),3);S.bizL.unshift(item);if(!store.trySet("bizL",S.bizL)){item.photos=[];store.set("bizL",S.bizL)}}
+ e.target.reset();S.ncat="all";render();toast(t("nDone"));$("#viewBiz .main").scrollIntoView({behavior:smooth()});
 });
 
 // ---- Private messages between buyers and sellers + phone privacy ----
@@ -1786,7 +1956,7 @@ async function openChat(cid){const c=MSG.convs.find(x=>x.id===cid);if(!c)return 
  const r=await LIVE.sb.from("messages").select("*").eq("conversation_id",cid).order("id",{ascending:true}).limit(500);
  if(!r.error&&$("#modal").dataset.id===cid){(r.data||[]).forEach(addBubble)}
  if(convUnread(c))LIVE.sb.rpc("mark_read",{cid}).then(loadConvs)}
-function findItem(kind,id){const L=kind==="p"?prods():kind==="r"?rents():boats();return L.find(x=>x.id===id)}
+function findItem(kind,id){const L=kind==="p"?prods():kind==="r"?rents():kind==="n"?bizs():boats();return L.find(x=>x.id===id)}
 async function startChat(kind,id){
  if(!LIVE.sb)return;if(!LIVE.uid||!profileOK())return openAcct();
  const it=findItem(kind,id);if(!it||it.sample||it.mine||!it.sid)return;

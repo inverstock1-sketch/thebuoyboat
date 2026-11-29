@@ -16,6 +16,10 @@ En Supabase → SQL Editor, ejecuta una vez cada archivo de la carpeta `supabase
 2. `messages.sql`: mensajes privados entre compradores y vendedores. Solo las dos personas de una conversación pueden leerla. También quita el teléfono de la cuenta de los datos públicos.
 3. `notifications.sql`: notificaciones de mensajes nuevos (teléfono y email).
 
+## Publica Tu Negocio
+
+Sección `#negocios` del menú. Restaurantes, hoteles, posadas, marinas, tiendas y servicios publican un anuncio tipo flyer (nombre, tipo, ubicación, frase principal, horario, web o Instagram, descripción y hasta 6 fotos). El contacto funciona igual que en los barcos: mensaje privado, y el teléfono solo se muestra si el dueño marca la casilla. Se guarda en la misma tabla `sellers` (campo `biz`), así que no hace falta ejecutar nada nuevo en Supabase. Máximo 5 negocios por cuenta.
+
 ## Instalar como app (iPhone y Android)
 
 La página se puede instalar en el teléfono como una app, sin App Store ni Google Play. El botón naranja **📲 Instalar app** del encabezado lo hace en Android (Chrome) y en iPhone muestra los pasos ("Compartir" → "Agregar a pantalla de inicio"). Archivos: `manifest.webmanifest`, `sw.js` y la carpeta `icons/`.
