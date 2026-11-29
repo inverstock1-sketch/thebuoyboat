@@ -915,7 +915,7 @@ document.addEventListener("click",e=>{
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
  if(el.id==="adOpen"){$("#adForm").hidden=false;$("#adNameIn").focus();return}
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
- if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
+ if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="notif"?openNotif():$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
  if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";render();return}
 });
@@ -1053,12 +1053,12 @@ function toggleMenu(){const m=$("#acctMenu"),b=$("#acctBtn");if(!m)return;if(!m.
  const it=(k,l)=>`<button type="button" role="menuitem" data-menu="${k}">${l}</button>`;
  m.innerHTML=`<div class="mh">${t("mHi")}${nm?`, <b>${esc(sstr(nm,40))}</b>`:""}</div>`+
   it("sum",t("mSum"))+it("msgs",t("mMsgs")+(unreadN()?` <span class="mbadge">${unreadN()}</span>`:""))+it("list",t("mList"))+it("sell",t("mSell"))+it("fav",t("mFav"))+it("plans",t("mPlans"))+
-  "<hr>"+it("info",t("mInfo"))+(LIVE.sb?it("out",t("logout")):"");
+  "<hr>"+it("info",t("mInfo"))+it("notif","🔔 "+t("mNotif"))+(LIVE.sb?it("out",t("logout")):"");
  m.hidden=false;b.setAttribute("aria-expanded","true");const f=m.querySelector("button");if(f)f.focus()}
 async function doMenu(k){
  if(k==="sum")return openSummary();if(k==="msgs")return openInbox();if(k==="list")return openMyListings();if(k==="info"){LIVE.wantSeller=false;return openAcctMain()}
- if(k==="sell")return go("vender");if(k==="fav")return go("favoritos");if(k==="plans")return go("planes");
- if(k==="out"&&LIVE.sb){await LIVE.sb.auth.signOut();setSession(null);$("#scrim").hidden=true;loadSellers()}}
+ if(k==="notif")return openNotif();if(k==="sell")return go("vender");if(k==="fav")return go("favoritos");if(k==="plans")return go("planes");
+ if(k==="out"&&LIVE.sb){if(NF.sub){try{await LIVE.sb.rpc("remove_push",{p_endpoint:NF.sub.endpoint})}catch(e){}}await LIVE.sb.auth.signOut();setSession(null);$("#scrim").hidden=true;loadSellers()}}
 document.addEventListener("click",e=>{if(!e.target.closest(".acct-wrap"))closeMenu()});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeMenu()});
 function myData(){return LIVE.me||{name:"",boats:[],products:[],ads:[],rentals:[]}}
@@ -1802,7 +1802,7 @@ async function sendMsg(body,kind){body=String(body||"").trim().slice(0,2000);if(
  const cid=await ensureConv();if(!cid){toast(t("chatErr"));return false}
  const r=await LIVE.sb.from("messages").insert({conversation_id:cid,sender_id:MSG.uid,kind:kind||"text",body}).select().single();
  if(r.error){toast(/rate_limited/.test(r.error.message||"")?t("chatSlow"):t("chatErr"));return false}
- if($("#modal").dataset.id===cid)addBubble(r.data);loadConvs();return true}
+ if($("#modal").dataset.id===cid)addBubble(r.data);loadConvs();nfAnnounce(r.data);return true}
 async function sendOffer(v){const M=$("#modal");if(M.dataset.kind!=="p")return;
  if(!LIVE.uid||!profileOK())return openAcct();
  const id=M.dataset.id;await startChat("p",id);if(await sendMsg("$"+v.toLocaleString("en-US")+" USD","offer"))toast(t("offerSent")(v.toLocaleString("en-US")))}
@@ -1816,6 +1816,86 @@ document.addEventListener("click",async e=>{const el=e.target.closest("[data-msg
 document.addEventListener("submit",async e=>{if(e.target.id!=="chatForm")return;e.preventDefault();
  const i=$("#chatIn"),b=e.target.querySelector("button");b.disabled=true;if(await sendMsg(i.value,"text"))i.value="";b.disabled=false;i.focus()});
 document.addEventListener("keydown",e=>{if(e.target&&e.target.id==="chatIn"&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();e.target.form.requestSubmit()}});
+
+// ---- Notifications: phone/computer notifications (web push) + email notice for new messages ----
+Object.assign(T.es,{mNotif:"Notificaciones",nfTitle:"Notificaciones",nfLead:"Te avisamos cuando alguien te escriba un mensaje privado, aunque tengas la app cerrada.",
+ nfOn:"🔔 Activar notificaciones",nfOff:"Desactivar en este teléfono",nfTest:"Enviar una prueba",nfActive:"✅ Activadas en este teléfono.",
+ nfIosT:"En iPhone primero instala la app",nfIos:"Apple solo permite notificaciones cuando The BuoyBoat está instalada en tu pantalla de inicio. Toca «📲 Instalar app», ábrela desde el ícono y vuelve aquí.",
+ nfInstall:"📲 Cómo instalar la app",nfNo:"Este navegador no permite notificaciones. Usa Chrome en Android, o Safari en iPhone con la app instalada.",
+ nfDenied:"Bloqueaste las notificaciones para este sitio. Para activarlas: abre los ajustes del navegador (o del teléfono) → Notificaciones → The BuoyBoat → Permitir. Luego vuelve aquí.",
+ nfEmail:"Si no veo la notificación, avisarme también por email",nfEmailNote:"Solo un email por conversación cada 30 minutos.",
+ nfReady:"¡Listo! Te avisaremos cuando te escriban.",nfErr:"No se pudo activar. Inténtalo de nuevo en un momento.",nfTestSent:"Prueba enviada. Debe llegar en unos segundos.",
+ nfTestNone:"No llegó la prueba. Desactiva y activa otra vez.",nfOffDone:"Notificaciones desactivadas en este teléfono.",
+ nfBarT:"¿Quieres saber cuando te escriban?",nfBarS:"Activa las notificaciones de mensajes.",nfBarGo:"Activar",nfLater:"Ahora no"});
+Object.assign(T.en,{mNotif:"Notifications",nfTitle:"Notifications",nfLead:"We let you know when someone sends you a private message, even when the app is closed.",
+ nfOn:"🔔 Turn on notifications",nfOff:"Turn off on this phone",nfTest:"Send a test",nfActive:"✅ On for this phone.",
+ nfIosT:"On iPhone, install the app first",nfIos:"Apple only allows notifications when The BuoyBoat is installed on your home screen. Tap “📲 Install app”, open it from the icon and come back here.",
+ nfInstall:"📲 How to install the app",nfNo:"This browser doesn't allow notifications. Use Chrome on Android, or Safari on iPhone with the app installed.",
+ nfDenied:"You blocked notifications for this site. To turn them on: open your browser (or phone) settings → Notifications → The BuoyBoat → Allow. Then come back here.",
+ nfEmail:"If I don't see the notification, also tell me by email",nfEmailNote:"At most one email per conversation every 30 minutes.",
+ nfReady:"Done! We'll let you know when someone writes to you.",nfErr:"Could not turn them on. Please try again in a moment.",nfTestSent:"Test sent. It should arrive in a few seconds.",
+ nfTestNone:"The test didn't arrive. Turn them off and on again.",nfOffDone:"Notifications turned off on this phone.",
+ nfBarT:"Want to know when someone writes to you?",nfBarS:"Turn on message notifications.",nfBarGo:"Turn on",nfLater:"Not now"});
+const NF={sub:null,email:true,uid:null,busy:false,key:null};
+const nfIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const nfStandalone=()=>window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+const nfSupported=()=>"serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window&&(location.protocol==="https:"||location.hostname==="localhost");
+const nfPerm=()=>("Notification" in window)?Notification.permission:"denied";
+function nfKey(k){return Uint8Array.from(atob(k.replace(/-/g,"+").replace(/_/g,"/")+"===".slice((k.length+3)%4)),c=>c.charCodeAt(0))}
+const nfB64=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+async function nfCall(body){const r=await LIVE.sb.functions.invoke("notify",{body});if(r.error)throw r.error;return r.data||{}}
+async function nfReg(){if(!nfSupported())return null;try{return await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),8000))])}catch(e){return null}}
+async function nfSave(sub){const j=sub.toJSON(),k=j.keys||{};
+ const r=await LIVE.sb.rpc("save_push",{p_endpoint:j.endpoint,p_p256dh:k.p256dh,p_auth:k.auth,p_lang:S.lang});if(r.error)throw r.error}
+async function nfEnable(){if(NF.busy||!LIVE.sb||!LIVE.uid)return false;NF.busy=true;
+ try{if(await Notification.requestPermission()!=="granted"){openNotif();return false}
+  const reg=await nfReg();if(!reg)throw new Error("sw");
+  let sub=await reg.pushManager.getSubscription();
+  if(!sub){const key=NF.key||(await nfCall({action:"key"})).key;if(!key)throw new Error("key");
+   sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:nfKey(key)})}
+  await nfSave(sub);NF.sub=sub;toast("🔔 "+t("nfReady"));return true}
+ catch(e){console.warn("notifications",e);toast(t("nfErr"));return false}
+ finally{NF.busy=false;$("#nfBar").hidden=true;if($("#modal").dataset.kind==="notif"&&!$("#scrim").hidden)openNotif()}}
+async function nfDisable(){const s=NF.sub;NF.sub=null;if(!s)return;
+ try{await LIVE.sb.rpc("remove_push",{p_endpoint:s.endpoint})}catch(e){}try{await s.unsubscribe()}catch(e){}}
+// Called on sign-in: make sure this device is saved for the person who is signed in now.
+async function nfSync(){const uid=LIVE.sb?LIVE.uid:null;if(uid===NF.uid)return;NF.uid=uid;NF.sub=null;if(!uid)return;
+ LIVE.sb.from("notify_prefs").select("email_on").maybeSingle().then(r=>{if(r&&r.data)NF.email=r.data.email_on!==false}).catch(()=>{});
+ LIVE.sb.rpc("save_notify_prefs",{p_email_on:null,p_lang:S.lang}).then(()=>{},()=>{});
+ if(!nfSupported())return;
+ if(nfPerm()==="granted"){const reg=await nfReg();const sub=reg&&await reg.pushManager.getSubscription().catch(()=>null);
+  if(sub&&NF.uid===uid){NF.sub=sub;nfSave(sub).catch(()=>{})}}
+ else if(nfPerm()==="default")nfCall({action:"key"}).then(d=>{if(d.key)NF.key=d.key},()=>{});
+ if(nfPerm()==="default"&&!(nfIOS&&!nfStandalone())){let x=0;try{x=+localStorage.getItem("bb-notif-x")||0}catch(e){}
+  if(Date.now()-x>7*864e5)setTimeout(()=>{if(NF.uid===uid&&nfPerm()==="default"&&!NF.sub&&$("#pwaBar").hidden){nfPaintBar();$("#nfBar").hidden=false}},5000)}}
+function openNotif(){if(!LIVE.sb){toast(t("liveOff"));return}if(!LIVE.uid||!profileOK())return openAcct();
+ let body;
+ if(nfIOS&&!nfStandalone())body=`<p style="margin:0"><b>${t("nfIosT")}</b></p><p style="margin:0">${t("nfIos")}</p><div><button class="btn" type="button" id="nfInstall">${t("nfInstall")}</button></div>`;
+ else if(!nfSupported())body=`<p style="margin:0">${t("nfNo")}</p>`;
+ else if(nfPerm()==="denied")body=`<p style="margin:0">${t("nfDenied")}</p>`;
+ else if(NF.sub&&nfPerm()==="granted")body=`<p style="margin:0"><b>${t("nfActive")}</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sea" type="button" id="nfTest">${t("nfTest")}</button><button class="btn ghost" type="button" id="nfOffBtn">${t("nfOff")}</button></div>`;
+ else body=`<div><button class="btn" type="button" id="nfOnBtn">${t("nfOn")}</button></div>`;
+ showModal("notif",`<h3>🔔 ${t("nfTitle")}</h3><p style="margin:0;color:var(--muted)">${t("nfLead")}</p>${body}
+  <label style="display:flex;gap:10px;align-items:flex-start;margin-top:6px"><input type="checkbox" id="nfEmail" ${NF.email?"checked":""} style="margin-top:4px"><span>${t("nfEmail")}<br><small style="color:var(--muted)">${t("nfEmailNote")}</small></span></label>`)}
+function nfPaintBar(){$("#nfBarT").textContent=t("nfBarT");$("#nfBarS").textContent=t("nfBarS");$("#nfBarGo").textContent=t("nfBarGo");$("#nfBarX").setAttribute("aria-label",t("nfLater"))}
+document.addEventListener("click",async e=>{const el=e.target.closest("#nfOnBtn,#nfOffBtn,#nfTest,#nfInstall,#nfBarGo,#nfBarX");if(!el)return;
+ if(el.id==="nfOnBtn"||el.id==="nfBarGo"){el.disabled=true;await nfEnable();el.disabled=false;return}
+ if(el.id==="nfBarX"){$("#nfBar").hidden=true;try{localStorage.setItem("bb-notif-x",String(Date.now()))}catch(e){}return}
+ if(el.id==="nfOffBtn"){await nfDisable();toast(t("nfOffDone"));openNotif();return}
+ if(el.id==="nfInstall"){$("#scrim").hidden=true;const b=$("#installBtn");if(b)b.click();return}
+ if(el.id==="nfTest"){el.disabled=true;try{if(NF.sub)await nfSave(NF.sub);const r=await nfCall({action:"test"});toast(r.sent?t("nfTestSent"):t("nfTestNone"))}catch(err){toast(t("nfErr"))}el.disabled=false}});
+document.addEventListener("change",e=>{if(e.target.id!=="nfEmail")return;NF.email=e.target.checked;
+ LIVE.sb.rpc("save_notify_prefs",{p_email_on:NF.email,p_lang:S.lang}).then(()=>{},()=>{})});
+// After a message is saved, ask the server to notify the other person (does nothing until the "notify" function exists).
+function nfAnnounce(m){if(m&&m.id&&LIVE.sb)LIVE.sb.functions.invoke("notify",{body:{action:"message",id:m.id}}).catch(()=>{})}
+// Tapping a notification opens that conversation.
+const NFopen={cid:null};
+try{const q=new URLSearchParams(location.search).get("chat");if(q&&/^[0-9a-f-]{36}$/i.test(q)){NFopen.cid=q;history.replaceState(null,"",location.pathname+location.hash)}}catch(e){}
+function nfOpenPending(){const cid=NFopen.cid;if(!cid||!MSG.uid)return;if(MSG.convs.some(c=>c.id===cid)){NFopen.cid=null;openChat(cid)}}
+if("serviceWorker" in navigator)navigator.serviceWorker.addEventListener("message",e=>{const d=e.data||{};if(d.type==="open-chat"&&/^[0-9a-f-]{36}$/i.test(d.cid||"")){NFopen.cid=d.cid;nfOpenPending()}});
+{const _lc=loadConvs;loadConvs=async function(){await _lc();nfOpenPending();try{if(navigator.setAppBadge){const n=unreadN();n?navigator.setAppBadge(n):navigator.clearAppBadge()}}catch(e){}}}
+{const _ms=msgSync;msgSync=function(){_ms();nfSync()}}
+new MutationObserver(()=>{if($("#nfBar")&&!$("#nfBar").hidden)nfPaintBar()}).observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
 
 render();
 initLive();
@@ -1848,6 +1928,12 @@ initLive();
   <div class="txt"><b id="pwaBarT"></b><span id="pwaBarS"></span></div>
   <button class="go" type="button" id="pwaBarGo"></button>
   <button class="x" type="button" id="pwaBarX" aria-label="Cerrar">×</button>
+</div>
+<div class="pwa-bar" id="nfBar" hidden role="dialog" aria-labelledby="nfBarT">
+  <img src="/icons/apple-touch-icon.png" alt="">
+  <div class="txt"><b id="nfBarT"></b><span id="nfBarS"></span></div>
+  <button class="go" type="button" id="nfBarGo"></button>
+  <button class="x" type="button" id="nfBarX" aria-label="Ahora no">×</button>
 </div>
 <div class="pwa-scrim" id="pwaHelp" hidden>
   <div class="pwa-sheet" role="dialog" aria-modal="true" aria-labelledby="pwaHelpT">
