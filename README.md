@@ -38,3 +38,16 @@ Configuración en Supabase (una sola vez):
 4. Email (opcional): en [resend.com](https://resend.com) agrega el dominio `thebuoyboat.com` y crea una API key. En Supabase → Edge Functions → **Secrets** agrega `RESEND_API_KEY` con esa clave. Opcional: `EMAIL_FROM`, por ejemplo `The BuoyBoat <avisos@thebuoyboat.com>`.
 
 Las claves de las notificaciones (VAPID) se crean solas la primera vez y se guardan en la tabla privada `push_config`.
+
+## Venezuela / USA
+
+En el encabezado hay un selector de país: 🇻🇪 **VE** y 🇺🇸 **USA**. Cada visitante queda guardado en su navegador.
+
+- **Venezuela:** el sitio de siempre, sin cambios.
+- **USA:** inglés primero, solo anuncios de Miami y el Sur de Florida (Miami-Dade, Broward, Cayos, Palm Beach), mensaje de bienvenida y enlace a las Guías.
+- Primera visita: si el navegador está en una zona horaria de EE. UU. abre USA; en cualquier otro lugar abre Venezuela.
+- Enlaces directos: `thebuoyboat.com/?country=us` (USA) y `thebuoyboat.com/?country=ve` (Venezuela).
+
+## Guías
+
+Artículos gratis en inglés y español en `/guides/` (filtros Racor, revisión antes de zarpar, pintura antifouling, lavado del bote, huracanes en Florida). Para editarlas, cambia el archivo `index.html` de cada carpeta.
