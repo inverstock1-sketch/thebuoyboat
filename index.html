@@ -219,6 +219,13 @@ body.us .trustbar{display:none}
 .example{font-size:11px;color:var(--muted);font-style:italic}
 .empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
 
+.waves .wrap{padding-block:8px 32px;display:grid;gap:10px}
+.waves h2{font-size:22px}.waves .lead{margin:0;color:var(--muted);font-size:15px}
+.wv-box{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--sea-soft);aspect-ratio:16/9;max-height:480px;width:100%}
+.wv-box iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.wv-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--sea);font-weight:700;font-size:15px}
+.wv-foot{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.wv-foot a{color:var(--sea);font-weight:700}
+@media (max-width:560px){.wv-box{aspect-ratio:4/5;max-height:70vh}}
 .ads .wrap{padding-block:8px 40px;display:grid;gap:14px}
 .ads h2{font-size:22px}
 .ad-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
@@ -452,6 +459,14 @@ footer a{color:var(--muted)}
     </section>
   </div>
 </section>
+<section class="waves" id="olas" aria-labelledby="wvH">
+  <div class="wrap">
+    <h2 id="wvH" data-i="wvTitle">🌊 Pronóstico de olas</h2>
+    <p class="lead" id="wvLead"></p>
+    <div class="wv-box" id="wvBox"><div class="wv-ph" data-i="wvLoading">Cargando mapa…</div></div>
+    <div class="wv-foot"><span data-i="wvNote">Mapa en vivo de Windy.com. Mueve el mapa y toca para ver la altura de las olas.</span><a id="wvLink" href="https://www.windy.com/" target="_blank" rel="noopener" data-i="wvOpen">Abrir en Windy.com ↗</a></div>
+  </div>
+</section>
 </div>
 
 <!-- SHOP VIEW -->
@@ -678,7 +693,7 @@ footer a{color:var(--muted)}
 const SOCIAL={instagram:"",youtube:"",tiktok:"",facebook:""};
 const SUPA={url:"https://lctyeidaggzlxbnbfmks.supabase.co",key:"sb_publishable_6PgfORe18wAJ1MgnexJRyQ_iQNrsyoV",adminIds:[]};
 const T={
- es:{navBoats:"Barcos en Venta",navShop:"Tienda Marina",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
+ es:{wvTitle:"🌊 Pronóstico de olas",wvLeadVE:"Revisa las olas en la costa de Venezuela, Margarita y Los Roques antes de zarpar.",wvLeadUS:"Revisa las olas en Miami, los Cayos y el Sur de Florida antes de zarpar.",wvLoading:"Cargando mapa…",wvNote:"Mapa en vivo de Windy.com. Mueve el mapa y toca para ver la altura de las olas.",wvOpen:"Abrir en Windy.com ↗",navBoats:"Barcos en Venta",navShop:"Tienda Marina",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
   launchTag:"Lanzamiento",launchTxt:"Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.",
   heroTitle:'Compra y vende <em>embarcaciones, accesorios y repuestos</em> en Venezuela',
   heroSub:"El mercado náutico de Venezuela: botes, lanchas, yates, repuestos y servicios, de Oriente a Occidente. Publica gratis y habla directo con el vendedor por WhatsApp.",
@@ -714,7 +729,7 @@ const T={
   yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
- en:{navBoats:"Boats for Sale",navShop:"Marine Store",navSell:"Post",navPlans:"Plans",navFav:"Favorites",
+ en:{wvTitle:"🌊 Wave forecast",wvLeadVE:"Check the waves on the coast of Venezuela, Margarita and Los Roques before you head out.",wvLeadUS:"Check the waves around Miami, the Florida Keys and South Florida before you head out.",wvLoading:"Loading map…",wvNote:"Live map from Windy.com. Drag the map and tap to see wave height.",wvOpen:"Open in Windy.com ↗",navBoats:"Boats for Sale",navShop:"Marine Store",navSell:"Post",navPlans:"Plans",navFav:"Favorites",
   launchTag:"Launch",launchTxt:"Listing boats and products, and advertising your business, is free for a limited time.",
   heroTitle:'Buy and sell <em>boats, accessories and parts</em> in Venezuela',
   heroSub:"Venezuela's marine marketplace: boats, center consoles, yachts, parts and services, east to west. Post for free and talk straight to the seller on WhatsApp.",
@@ -929,6 +944,7 @@ function render(){
  $("#lang-es").setAttribute("aria-pressed",S.lang==="es");$("#lang-en").setAttribute("aria-pressed",S.lang==="en");
  $$("[data-mkt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mkt===MARKET));
  if(MARKET==="mia")renderUSA();
+ $("#wvLead").textContent=t(MARKET==="mia"?"wvLeadUS":"wvLeadVE");
  $("#planPill").textContent=LIVE.owner?"⭐ Admin":planName();
  const shop=location.hash==="#tienda",rentV=location.hash==="#rentas",biz=location.hash==="#negocios",rent=rentV||biz;
  $("#viewBoats").hidden=shop||rent;$("#viewShop").hidden=!shop;$("#viewRent").hidden=!rentV;$("#viewBiz").hidden=!biz;$("#anuncios").hidden=rent;
@@ -2294,6 +2310,16 @@ function renderFreePromo(){
 }
 render();
 initLive();
+
+// Windy wave map: free official embed, loaded only when the section scrolls near the screen.
+(()=>{const box=$("#wvBox");if(!box)return;
+ const W=MARKET==="mia"?{lat:25.55,lon:-80.1,z:7}:{lat:11.37,lon:-69.02,z:7};
+ const q=`lat=${W.lat}&lon=${W.lon}&zoom=${W.z}`;
+ $("#wvLink").href=`https://www.windy.com/-Waves-waves?waves,${W.lat},${W.lon},${W.z}`;
+ const load=()=>{if(box.dataset.on)return;box.dataset.on=1;const f=document.createElement("iframe");
+  f.src=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=default&metricTemp=default&metricWind=kt&${q}&overlay=waves&product=ecmwf&level=surface&detail=&message=true&marker=&calendar=now&pressure=&menu=&forecast=12&detailLat=${W.lat}&detailLon=${W.lon}`;
+  f.title="Windy wave forecast";f.loading="lazy";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";box.appendChild(f)};
+ if("IntersectionObserver" in window){const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting)){io.disconnect();load()}},{rootMargin:"300px"});io.observe(box)}else load()})();
 </script>
 
 
