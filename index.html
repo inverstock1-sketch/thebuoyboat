@@ -334,6 +334,10 @@ form.grid2 .dob select{font-size:17px;min-height:48px;padding:10px 8px}
 .close{position:sticky;top:8px;float:right;margin:8px;border:0;background:var(--surface);border-radius:50%;width:36px;height:36px;font-size:20px;box-shadow:var(--shadow)}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 18px;border-radius:10px;z-index:60;font-weight:600;max-width:calc(100% - 32px)}
 footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer a{color:var(--muted)}
+.foot-links{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.foot-links a{color:var(--muted)}.foot-links a:hover{color:var(--ink)}
+.foot-social{display:flex;gap:10px}.foot-social a{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;color:var(--muted)}.foot-social svg{width:16px;height:16px;fill:currentColor}
+.soldmore{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -643,13 +647,22 @@ footer .wrap{padding-block:28px;color:var(--muted);font-size:13px;display:flex;j
   </div>
 </section>
 
-<footer><div class="wrap"><span>© 2026 The BuoyBoat · Boats and Store · <button type="button" class="linkbtn" data-agree data-i="agreeLink" style="font-weight:500"></button></span><span data-i="foot"></span></div></footer>
+<footer><div class="wrap">
+  <nav class="foot-links" aria-label="Info">
+    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a>
+    <button type="button" class="linkbtn" data-agree data-i="agreeLink" style="font-weight:500"></button>
+  </nav>
+  <div class="foot-social" id="footSocial" hidden></div>
+  <span>© 2026 The BuoyBoat · SupplyItem LLC · <a href="mailto:supplyitem1@gmail.com">supplyitem1@gmail.com</a> · <a href="https://wa.me/15047220371" target="_blank" rel="noopener">+1 (504) 722-0371</a> · <span data-i="foot"></span></span>
+</div></footer>
 
 <div class="scrim" id="scrim" hidden><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 <div class="toast" id="toast" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+// Social links for the footer. Paste each full URL here; icons stay hidden until at least one is filled in.
+const SOCIAL={instagram:"",youtube:"",tiktok:"",facebook:""};
 const SUPA={url:"https://lctyeidaggzlxbnbfmks.supabase.co",key:"sb_publishable_6PgfORe18wAJ1MgnexJRyQ_iQNrsyoV",adminIds:[]};
 const T={
  es:{navBoats:"Barcos en Venta",navShop:"Tienda Marina",navSell:"Publicar",navPlans:"Planes",navFav:"Favoritos",
@@ -684,7 +697,7 @@ const T={
   used:(a,b)=>`${a} de ${b}`,lockBoat:"Llegaste al límite de barcos de tu plan.",lockProd:"Llegaste al límite de productos de tu plan.",
   sTitle:"Título del anuncio",sType:"Tipo",sCity:"Ubicación",sPrice:"Precio (USD)",sYear:"Año",sLen:"Eslora (pies)",sEngine:"Motores",sDesc:"Descripción",sPhone:"WhatsApp de contacto",sSubmit:"Publicar barco",
   pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a todo el país",pSubmit:"Publicar producto",
-  foot:"Anuncios de ejemplo para mostrar el diseño. Precios en USD.",example:"Ejemplo",
+  foot:"Precios en USD.",footAbout:"Nosotros",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",example:"Ejemplo",
   yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
@@ -720,7 +733,7 @@ const T={
   used:(a,b)=>`${a} of ${b}`,lockBoat:"You reached your plan's boat limit.",lockProd:"You reached your plan's product limit.",
   sTitle:"Listing title",sType:"Type",sCity:"Location",sPrice:"Price (USD)",sYear:"Year",sLen:"Length (ft)",sEngine:"Engines",sDesc:"Description",sPhone:"Contact WhatsApp",sSubmit:"Publish boat",
   pTitleL:"Product name",pCat:"Category",pShipL:"I ship nationwide",pSubmit:"Publish product",
-  foot:"Sample listings to show the design. Prices in USD.",example:"Sample",
+  foot:"Prices in USD.",footAbout:"About us",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",example:"Sample",
   yr:"Year",len:"Length",eng:"Engines",hrs:"Engine hours",loc:"Location",typ:"Type",cat:"Category",cnd:"Condition",shp:"Ships",yes:"Yes",no:"No",
   contactTitle:"Contact the seller",copy:"Copy number",copied:"Number copied",offerPh:"Your offer in USD",offerBtn:"Send offer",
   offerSent:v=>`$${v} offer ready. Send it to the seller on WhatsApp.`,activated:p=>`${p} activated`,published:"Listing published",close:"Close",yours:"Your listing"}
@@ -924,6 +937,11 @@ function renderAds(){
  $("#adRow").innerHTML=(LIVE.on?LIVE.ads:S.ads).map(a=>adCard(a,true)).join("")+ADSAMPLE.map(a=>adCard(a,false)).join("")+
   `<div class="ad cta"><span class="lbl" style="color:inherit">${t("launchTag")}</span><h3>${t("adCtaT")}</h3><p>${t("adCtaP")}</p><button class="btn" type="button" id="adOpen">${t("adCtaB")}</button></div>`;
 }
+// Sold demo listings go last, and stay folded behind a button while there are real listings to show.
+const SOLDV={b:false,p:false},SOLDN={b:0,p:0};
+function soldLast(list,k){const real=list.filter(x=>!x.sample),sold=list.filter(x=>x.sample);SOLDN[k]=real.length&&!SOLDV[k]?sold.length:0;
+ return real.length&&!SOLDV[k]?real:[...real,...sold]}
+const soldBtn=(list,k)=>SOLDN[k]?`<div class="soldmore"><button type="button" class="btn sm ghost" data-showsold="${k}">${t("showSold")(SOLDN[k])}</button></div>`:"";
 function renderGrid(){
  const q=$("#q").value.trim().toLowerCase(),cityV=$("#fCity").value,makeV=$("#fMake").value,max=+$("#fMax").value||Infinity,minL=+$("#fLen").value||0,sort=$("#fSort").value||"new";
  let list=boats().filter(b=>{const c=city(b.city);
@@ -932,11 +950,11 @@ function renderGrid(){
   if(makeV&&brandOf(b)!==makeV)return false;
   if(q&&!(b.title+" "+c.n+" "+b.eng+" "+brandOf(b)+" "+((b.specs&&b.specs.model)||"")).toLowerCase().includes(q))return false;return true});
  if(sort==="low")list.sort((a,b)=>a.price-b.price);else if(sort==="high")list.sort((a,b)=>b.price-a.price);else if(sort==="len")list.sort((a,b)=>b.len-a.len);
- list=[...list.filter(x=>!x.sample),...list.filter(x=>x.sample)];
+ list=soldLast(list,"b");
  $("#resTitle").textContent=S.view==="fav"?t("favTitle"):t("resTitle");
  $("#count").textContent=t("results")(list.length);
  $("#stCount").textContent=boats().length;$("#stProd").textContent=prods().length;
- $("#grid").innerHTML=list.length?list.map(boatCard).join(""):`<div class="empty">${S.view==="fav"?t("emptyFav"):t("empty")}</div>`;
+ $("#grid").innerHTML=list.length?list.map(boatCard).join("")+soldBtn(list,"b"):`<div class="empty">${S.view==="fav"?t("emptyFav"):t("empty")}</div>`;
 }
 function renderShop(){
  const q=$("#pq").value.trim().toLowerCase(),cond=$("#pCond").value||"all",loc=$("#pLoc").value||"",max=+$("#pMax").value||Infinity,dlv=$("#pDeliv").value||"all",sort=$("#pSort").value||"new";
@@ -945,10 +963,10 @@ function renderShop(){
   if(S.cat!=="all"&&p.cat!==S.cat)return false;if(cond!=="all"&&p.cond!==cond)return false;if(subF&&subF.v){const sv=(p.ps||{})[subF.k];if(subF.v==="other"?(sv!=="other"):(sv!==subF.v))return false}if(brF&&(p.brand||"").trim().toLowerCase()!==brF)return false;if(loc&&p.city!==loc)return false;
   if(p.price>max)return false;if(dlv!=="all"&&dv(p)!==dlv)return false;if(q&&!(ptitle(p)+" "+c.n+" "+(p.brand||"")+" "+(p.part||"")+" "+psPairs(p).map(a=>a[1]).join(" ")).toLowerCase().includes(q))return false;return true});
  if(sort==="low")list.sort((a,b)=>a.price-b.price);else if(sort==="high")list.sort((a,b)=>b.price-a.price);
- list=[...list.filter(x=>!x.sample),...list.filter(x=>x.sample)];
+ list=soldLast(list,"p");
  $("#pTitle").textContent=S.cat==="all"?t("pTitle"):t("cats")[S.cat];
  $("#pCount").textContent=t("results")(list.length);
- $("#pgrid").innerHTML=list.length?list.map(prodCard).join(""):`<div class="empty">${t("emptyProd")}</div>`;
+ $("#pgrid").innerHTML=list.length?list.map(prodCard).join("")+soldBtn(list,"p"):`<div class="empty">${t("emptyProd")}</div>`;
 }
 function waLink(phone,title){let d=String(phone||"").replace(/\D/g,"");if(/^0\d{10}$/.test(d))d="58"+d.slice(1);else if(/^4\d{9}$/.test(d))d="58"+d;
  return d.length>=8?`https://wa.me/${d}?text=${encodeURIComponent(t("waMsg")(title||""))}`:""}
@@ -1019,6 +1037,7 @@ document.addEventListener("click",e=>{
  if(el.hasAttribute("data-close")){$("#scrim").hidden=true;return}
  if(el.id==="adOpen"){go("negocios");return}
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
+ if(el.dataset&&el.dataset.showsold){SOLDV[el.dataset.showsold]=true;el.dataset.showsold==="b"?renderGrid():renderShop();return}
  if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="notif"?openNotif():$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="n"?openBiz($("#modal").dataset.id):$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
  if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";$("#pSub").value="";$("#pBrandF").value="";render();return}
@@ -1626,8 +1645,8 @@ function sceneSVG(b){
  <g transform="translate(0 322) scale(1 -1)" opacity=".18">${body}</g></g>
  <path d="M40 176 Q110 168 175 176 T320 172" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" fill="none"/><path d="M80 192 Q150 186 220 192" stroke="#fff" stroke-opacity=".3" stroke-width="2" fill="none"/></svg>`;
 }
-Object.assign(T.es,{sold:"VENDIDO",soldNote:"Anuncio de muestra · vendido"});
-Object.assign(T.en,{sold:"SOLD",soldNote:"Sample listing · sold"});
+Object.assign(T.es,{sold:"VENDIDO",soldNote:"Anuncio de muestra · vendido",showSold:n=>`Ver ${n} anuncios ya vendidos`});
+Object.assign(T.en,{sold:"SOLD",soldNote:"Sample listing · sold",showSold:n=>`See ${n} listings already sold`});
 
 
 // ---- Supabase: public accounts, listings and photos ----
@@ -1801,16 +1820,8 @@ Object.assign(T.en,{navRent:"Boat Rentals & Trips",rentTitle:'Boat <em>rentals a
  rIncls:{capitan:"Captain",combustible:"Fuel",chalecos:"Life jackets",cava:"Cooler with ice",bebidas:"Drinks",comida:"Food",snorkel:"Snorkel gear",toldo:"Shade / bimini",musica:"Music",pesca:"Fishing gear"},
  anyDest:"All destinations",anyDur:"Any",anyMode:"Any",rEmpty:"No trips match these filters yet. Post yours!",
  rCapS:n=>`Up to ${n} passengers`,rMax:"You can have up to 10 trips posted.",rHours:"Schedule",rIncl:"Includes",rPriceRow:"Price"});
-const RSAMPLE=[
- ["Lancha Bowrider 26'","lancha",10,"lecheria","Islas Caracas","full",40,"pp",["capitan","combustible","chalecos","cava","snorkel"]],
- ["Peñero 30' «Mochima Azul»","bote",12,"mochima","Isla de Plata","half",25,"pp",["capitan","combustible","chalecos","toldo"]],
- ["Catamarán 40' Los Roques","catamaran",20,"los-roques","Francisquí (Los Roques)","full",85,"pp",["capitan","combustible","chalecos","bebidas","comida","snorkel","toldo","musica"]],
- ["Yate Sport Fish 45'","yate",12,"margarita","Isla de Coche","full",900,"grp",["capitan","combustible","chalecos","cava","bebidas","pesca","musica"]],
- ["Lancha 28' Morrocoy","lancha",8,"morrocoy","Cayo Sombrero","full",350,"grp",["capitan","combustible","chalecos","cava","toldo"]],
- ["Lancha 24' Higuerote","lancha",8,"higuerote","Buchuacal","full",300,"grp",["capitan","combustible","chalecos","cava"]],
- ["Velero 38' al atardecer","velero",8,"lecheria","Isla Borracha","sunset",30,"pp",["capitan","chalecos","bebidas","musica"]]
-].map((a,i)=>({id:"r"+i,title:a[0],type:a[1],cap:a[2],from:a[3],city:a[3],dest:a[4],dur:a[5],price:a[6],mode:a[7],incl:a[8],
- phone:"+58 414 555 03"+String(10+i),hull:"#FFFFFF",stripe:"#0F7C8C",sample:true}));
+// Demo trips removed (fake phone numbers looked like test data). Real trips come from Supabase.
+const RSAMPLE=[];
 function cleanRent(x,u,name,mine){const types=Object.keys(T.en.types);return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(name,40),
  title:sstr(x.title,80)||"—",type:types.includes(x.type)?x.type:"lancha",cap:Math.min(300,Math.max(1,Math.floor(snum(x.cap))||1)),from:sstr(x.from,40),city:sstr(x.from,40),
  dest:sstr(x.dest,80),dur:RDURS.includes(x.dur)?x.dur:"full",hours:sstr(x.hours,40),price:snum(x.price),mode:RMODES.includes(x.mode)?x.mode:"pp",
@@ -1912,11 +1923,8 @@ Object.assign(T.en,{navBiz:"Post Your Business",bizTitle:"Post <em>Your Business
  nAddr:"Address",nHours:"Hours",nWeb:"Web / Instagram",contactBiz:"Contact the business",msgBiz:"Message the business",
  msgBizNoPh:"This business chose not to show a phone number. Send them a private message.",msgBizOwn:"This is your business. Customer messages arrive in My BuoyBoat → Messages.",
  adCtaB:"Post your business"});
-const NSAMPLE=[
- ["Restaurante El Muelle","rest","lecheria","Pescado fresco y tostones frente a la marina","Fresh fish and tostones by the marina"],
- ["Posada Brisa Marina","hotel","mochima","Habitaciones con vista al mar · desayuno incluido","Sea-view rooms · breakfast included"],
- ["Marina Bahía Azul","marina","margarita","Puestos de atraque por día, semana o mes","Slips by the day, week or month"]
-].map((a,i)=>({id:"n"+i,title:a[0],cat:a[1],city:a[2],tag:a[3],tagEn:a[4],sample:true}));
+// Demo businesses removed (they looked like test data to reviewers). Real businesses come from Supabase.
+const NSAMPLE=[];
 function cleanBiz(x,u,name,mine){return{id:"u"+sid(u).slice(0,10)+"_"+sid(x.id),rid:sid(x.id),sid:u,mine,seller:sstr(x.title,60)||sstr(name,40),
  title:sstr(x.title,60)||"—",cat:NCATS.includes(x.cat)?x.cat:"other",city:sstr(x.city,40),addr:sstr(x.addr,120),tag:sstr(x.tag,100),hours:sstr(x.hours,60),
  web:sstr(x.web,80),desc:sstr(x.desc,800),phone:x.ph?sstr(x.phone,30):"",photos:cleanPhotos(x.photos),sample:false,t:sstr(x.at,30)}}
@@ -2338,4 +2346,15 @@ initLive();
 })();
 </script>
 
+<script>
+// Footer social icons: shown only for the links filled in SOCIAL (top of the main script).
+(function(){const box=document.getElementById("footSocial");if(!box||typeof SOCIAL!=="object")return;
+ const IC={instagram:'<path d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2.2c-2.7 0-3 0-4 .1-3.6.2-5.6 2.1-5.8 5.8-.1 1-.1 1.3-.1 4s0 3 .1 4c.2 3.6 2.2 5.6 5.8 5.8 1 .1 1.3.1 4 .1s3 0 4-.1c3.6-.2 5.6-2.2 5.8-5.8.1-1 .1-1.3.1-4s0-3-.1-4c-.2-3.6-2.2-5.6-5.8-5.8-1-.1-1.3-.1-4-.1zm0 1.8c2.6 0 2.9 0 4 .1 2.6.1 3.8 1.4 3.9 3.9.1 1 .1 1.4.1 4s0 2.9-.1 4c-.1 2.5-1.3 3.8-3.9 3.9-1 .1-1.4.1-4 .1s-2.9 0-4-.1c-2.6-.1-3.8-1.4-3.9-3.9-.1-1-.1-1.4-.1-4s0-2.9.1-4C4.2 5.4 5.4 4.2 8 4.1c1-.1 1.4-.1 4-.1z"/>',
+  youtube:'<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3-5.8 3z"/>',
+  tiktok:'<path d="M16.6 2h-3.4v13.4a2.9 2.9 0 1 1-2.9-2.9c.3 0 .6 0 .9.1V9.2a6.3 6.3 0 1 0 5.4 6.2V8.6a8 8 0 0 0 4.6 1.5V6.7a4.6 4.6 0 0 1-4.6-4.7z"/>',
+  facebook:'<path d="M14 8.5V6.6c0-.9.6-1.1 1-1.1h2.6V1.5H14c-4 0-4.9 3-4.9 4.9v2.1H6.8v4h2.3V22.5H14V12.5h3.3l.4-4H14z"/>'};
+ const L={instagram:"Instagram",youtube:"YouTube",tiktok:"TikTok",facebook:"Facebook"};
+ const html=Object.keys(IC).filter(k=>/^https:\/\/[^\s"<>]+$/.test(SOCIAL[k]||"")).map(k=>`<a href="${SOCIAL[k]}" target="_blank" rel="noopener" aria-label="${L[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></a>`).join("");
+ if(html){box.innerHTML=html;box.hidden=false}})();
+</script>
 </body></html>
