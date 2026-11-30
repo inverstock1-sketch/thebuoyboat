@@ -97,7 +97,6 @@ fieldset.rincl{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
 .mkt button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .mkt .flag{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex:none}
 nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea);text-decoration:none}nav a.navlink:hover{background:var(--chip);color:var(--ink)}
-.usabar{background:#0B2540;color:#fff}.usabar .wrap{padding-block:10px;font-size:14px}.usabar a{color:#FFD23F;font-weight:700;white-space:nowrap}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:none;padding:6px 12px;font-weight:600;font-size:13px;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -114,7 +113,13 @@ nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea)
 .hero h1{font-size:clamp(28px,5vw,50px);font-weight:800;line-height:1.05;max-width:20ch}
 .hero h1 em{font-style:normal;color:var(--accent)}
 #viewBoats .hero h1,#viewRent .hero h1{max-width:none;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.015em}
-@media (min-width:1000px){#viewBoats .hero h1{white-space:nowrap}}
+@media (min-width:1000px){body:not(.us) #viewBoats .hero h1{white-space:nowrap}}
+/* USA mode: no extra bars on top; the guides link sits at the side of the boats hero */
+body.us .trustbar{display:none}
+.gside{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);max-width:420px}
+.gside .gi{font-size:30px;line-height:1}.gside b{display:block;font-family:var(--f-display);font-size:16px}.gside small{color:var(--muted);font-size:13px}.gside .ar{margin-left:auto;color:var(--accent);font-weight:800;font-size:20px}
+.gside:hover{border-color:var(--sea)}
+@media (min-width:900px){body.us #viewBoats .hero .wrap{grid-template-columns:minmax(0,1fr) 280px;column-gap:28px}body.us #viewBoats .hero .wrap>*{grid-column:1}body.us #viewBoats .hero .wrap>.gside{grid-column:2;grid-row:1/span 3;align-self:start;flex-direction:column;align-items:flex-start;max-width:none;padding:20px}.gside .ar{margin-left:0}}
 .hero p{margin:0;color:var(--muted);max-width:60ch;font-size:16px}
 .search{display:flex;gap:8px;flex-wrap:wrap;background:var(--surface);padding:8px;border-radius:14px;box-shadow:var(--shadow);max-width:760px}
 .search input{flex:1 1 220px;min-width:0;border:0;background:transparent;padding:10px 12px;font-size:16px}
@@ -171,7 +176,8 @@ nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea)
 .au-go{width:100%}
 .au-links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .linkbtn{background:none;border:0;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:#0F7C8C;text-decoration:underline;cursor:pointer}
-@media (max-width:560px){.top .wrap>.acct-wrap{order:1;margin-left:auto}.top .wrap>.lang{order:0}}
+.top .wrap>.mkt{order:2;margin-left:auto}.top .wrap>.lang{order:3}
+@media (max-width:560px){.top .wrap>.acct-wrap{order:1}.top .wrap::after{content:"";order:1;flex-basis:100%;height:0;margin-top:-10px}}
 .acct-wrap{position:relative}
 .acct-menu{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(11,37,64,.18);padding:8px 0;z-index:40}
 .acct-menu .mh{padding:6px 18px 10px;border-bottom:1px solid var(--line);margin-bottom:6px;font-size:13px;color:var(--muted)}
@@ -403,8 +409,6 @@ footer a{color:var(--muted)}
 
 <div class="trustbar"><div class="wrap" data-i="trustTxt">🔒 <b>Tu información está protegida.</b> Los compradores te escriben por mensaje privado. Tu teléfono solo se muestra si tú quieres.</div></div>
 
-<div class="usabar" id="usaBar" hidden><div class="wrap"><span data-i="usaBar"></span></div></div>
-
 <!-- BOATS VIEW -->
 <div id="viewBoats">
 <section class="hero">
@@ -423,6 +427,7 @@ footer a{color:var(--muted)}
       <button class="chip" data-region="centro" aria-pressed="false" data-i="zCen">Centro</button>
       <button class="chip" data-region="occidente" aria-pressed="false" data-i="zOcc">Occidente</button>
     </div>
+    <a class="gside" href="/guides/" id="heroGuides" hidden><span class="gi">📘</span><span><b data-i="gsideT">Free boating guides</b><small data-i="gsideS"></small></span><span class="ar">→</span></a>
     <button class="btn" type="button" id="sellBoatBtn" data-i="sellBoatBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Publica tu bote</button>
     <div class="stats">
       <div><strong id="stCount">0</strong><span data-i="stListings">barcos en venta</span></div>
@@ -764,14 +769,14 @@ const TUS={
   zones:{miami:"Miami-Dade",broward:"Broward",keys:"Florida Keys",palm:"Palm Beach"},
   rentTitle:'Alquiler de <em>botes y paseos</em> en el Sur de Florida',
   rentSub:"Paseos por la Bahía de Biscayne, los sandbars, los Cayos y la Intracostal: elige la embarcación, cuántos van, el destino, qué incluye y el precio. Reserva directo con el capitán.",
-  navGuides:"Guías",usaBar:'🇺🇸 <b>The BuoyBoat en USA:</b> botes, repuestos y servicios en Miami, Fort Lauderdale, los Cayos y Palm Beach. <a href="/guides/">Lee nuestras guías náuticas gratis →</a>'},
+  navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Filtros Racor, revisión antes de zarpar, pintura de fondo, huracanes en Florida y más."},
  en:{heroTitle:'Buy and sell <em>boats, yachts and marine parts</em> in Miami and South Florida',
   heroSub:"The bilingual marine marketplace for Miami, Fort Lauderdale, the Florida Keys and Palm Beach: boats, yachts, engines, parts and services. List for free and talk straight to the seller by private message.",
   regAll:"All of South Florida",anyRegion:"All of South Florida",zMia:"Miami-Dade",zBro:"Fort Lauderdale / Broward",zKeys:"Florida Keys",zPalm:"Palm Beach",
   zones:{miami:"Miami-Dade",broward:"Broward",keys:"Florida Keys",palm:"Palm Beach"},
   rentTitle:'Boat <em>rentals and trips</em> in South Florida',
   rentSub:"Trips on Biscayne Bay, the sandbars, the Florida Keys and the Intracoastal: pick the boat, how many people, where to go, what's included and the price. Book straight with the captain.",
-  navGuides:"Guides",usaBar:'🇺🇸 <b>The BuoyBoat USA:</b> boats, parts and marine services in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. <a href="/guides/">Read our free boating guides →</a>'}};
+  navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Racor filters, pre-departure checklist, bottom paint, Florida hurricane prep and more."}};
 const REGS=()=>MARKET==="mia"?[["all","regAll"],["miami","zMia"],["broward","zBro"],["keys","zKeys"],["palm","zPalm"]]:[["all","regAll"],["oriente","zOri"],["insular","zIns"],["centro","zCen"],["occidente","zOcc"]];
 const CITIES=[
  {id:"miami",r:"mia",z:"miami",n:"Miami, FL"},{id:"miami-beach",r:"mia",z:"miami",n:"Miami Beach, FL"},{id:"coconut-grove",r:"mia",z:"miami",n:"Coconut Grove, FL"},{id:"key-biscayne",r:"mia",z:"miami",n:"Key Biscayne, FL"},
@@ -916,7 +921,7 @@ function fillSelect(sel,pairs){const v=sel.value;sel.innerHTML=pairs.map(([k,l])
 function renderUSA(){
  document.title=S.lang==="es"?"The BuoyBoat · Botes, yates y repuestos marinos en Miami y el Sur de Florida":"The BuoyBoat · Boats, yachts and marine parts in Miami & South Florida";
  const m=document.querySelector('meta[name="description"]');if(m)m.content=S.lang==="es"?"Compra y vende botes, yates, motores y repuestos marinos en Miami, Fort Lauderdale, los Cayos y Palm Beach. Guías náuticas gratis.":"Buy and sell boats, yachts, engines and marine parts in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. Free boating guides.";
- $("#navGuides").hidden=$("#footGuides").hidden=$("#usaBar").hidden=false}
+ document.body.classList.add("us");$("#navGuides").hidden=$("#footGuides").hidden=$("#heroGuides").hidden=false}
 function render(){
  document.documentElement.lang=S.lang;
  $$("[data-i]").forEach(el=>{const v=t(el.dataset.i);if(typeof v==="string")el.innerHTML=v});
@@ -1110,7 +1115,7 @@ Object.assign(T.es,{mbb:"My BuoyBoat",mSum:"Resumen",mList:"Mis anuncios",mSell:
  acctTitle:"Tu cuenta",acctLead:"Para comprar o vender en The BuoyBoat completa tu registro. Los campos con * son obligatorios.",acctName:"Nombre público o de tu negocio",
  acctPhone:"WhatsApp de contacto",acctCity:"Ciudad",acctSave:"Guardar cuenta",myListings:"Mis anuncios",none:"Todavía no tienes anuncios.",del:"Eliminar",
  saved:"Cuenta guardada. Ya puedes publicar.",saveErr:"No se pudo guardar. Intenta de nuevo.",uploading:"Subiendo foto…",photoErr:"La foto no se pudo subir; se publicó sin foto.",
- photoBig:"La foto debe pesar menos de 10 MB.",liveOn:n=>`En vivo: lo que publiques lo ven todos los visitantes · ${n} vendedores registrados`,
+ photoBig:"La foto debe pesar menos de 10 MB.",
  liveWait:"Conectando con los anuncios publicados…",liveSlow:"Los anuncios publicados tardan en cargar; puede que no estén al día.",
  liveFail:"No se pudo conectar con los anuncios publicados.",liveOff:"Modo de prueba: lo que publiques se guarda solo en este dispositivo.",
  localAcct:"Las cuentas funcionan cuando abres la app desde su enlace en línea. Aquí estás en modo de prueba.",deleted:"Anuncio eliminado.",adsW:"Anuncios",noWrite:"Tu acceso a esta app es solo de lectura, así que no puedes publicar."});
@@ -1119,7 +1124,7 @@ Object.assign(T.en,{mbb:"My BuoyBoat",mSum:"Summary",mList:"My listings",mSell:"
  acctTitle:"Your account",acctLead:"To buy or sell on The BuoyBoat, complete your registration. Fields marked * are required.",acctName:"Public or business name",
  acctPhone:"Contact WhatsApp",acctCity:"City",acctSave:"Save account",myListings:"My listings",none:"You have no listings yet.",del:"Delete",
  saved:"Account saved. You can post now.",saveErr:"Could not save. Please try again.",uploading:"Uploading photo…",photoErr:"The photo could not upload; posted without a photo.",
- photoBig:"The photo must be under 10 MB.",liveOn:n=>`Live: everything you post is seen by every visitor · ${n} registered sellers`,
+ photoBig:"The photo must be under 10 MB.",
  liveWait:"Connecting to posted listings…",liveSlow:"Posted listings are slow to load and may be out of date.",
  liveFail:"Could not connect to posted listings.",liveOff:"Test mode: what you post is saved on this device only.",
  localAcct:"Accounts work when the app is opened from its online link. You are in test mode here.",deleted:"Listing deleted.",adsW:"Ads",noWrite:"Your access to this app is view-only, so you can't post."});
@@ -1140,7 +1145,7 @@ const byNew=(a,b)=>(b.t||"").localeCompare(a.t||"");
 function renderLive(){
  paintAcct();if(!loggedIn())closeMenu();
  const lb=$("#liveBar");if(!lb)return;
- lb.textContent=!LIVE.on?t("liveOff"):LIVE.status==="loading"?t("liveWait"):LIVE.status==="slow"?t("liveSlow"):LIVE.status==="error"?t("liveFail"):t("liveOn")(LIVE.sellers);
+ const lt=!LIVE.on?t("liveOff"):LIVE.status==="loading"?t("liveWait"):LIVE.status==="slow"?t("liveSlow"):LIVE.status==="error"?t("liveFail"):"";lb.textContent=lt;lb.hidden=!lt;
 }
 async function initLive(){
  if(SUPA.url&&!SUPA.url.startsWith("__"))return initSupa();
