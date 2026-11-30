@@ -113,13 +113,12 @@ nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea)
 .hero h1{font-size:clamp(28px,5vw,50px);font-weight:800;line-height:1.05;max-width:20ch}
 .hero h1 em{font-style:normal;color:var(--accent)}
 #viewBoats .hero h1,#viewRent .hero h1{max-width:none;font-size:clamp(26px,2.6vw,34px);letter-spacing:-.015em}
-@media (min-width:1000px){body:not(.us) #viewBoats .hero h1{white-space:nowrap}}
-/* USA mode: no extra bars on top; the guides link sits at the side of the boats hero */
+/* Guides card sits at the side of the boats hero (both countries). USA mode also hides the trust bar. */
 body.us .trustbar{display:none}
 .gside{display:flex;gap:12px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-decoration:none;color:var(--ink);box-shadow:var(--shadow);max-width:420px}
 .gside .gi{font-size:30px;line-height:1}.gside b{display:block;font-family:var(--f-display);font-size:16px}.gside small{color:var(--muted);font-size:13px}.gside .ar{margin-left:auto;color:var(--accent);font-weight:800;font-size:20px}
 .gside:hover{border-color:var(--sea)}
-@media (min-width:900px){body.us #viewBoats .hero .wrap{grid-template-columns:minmax(0,1fr) 280px;column-gap:28px}body.us #viewBoats .hero .wrap>*{grid-column:1}body.us #viewBoats .hero .wrap>.gside{grid-column:2;grid-row:1/span 3;align-self:start;flex-direction:column;align-items:flex-start;max-width:none;padding:20px}.gside .ar{margin-left:0}}
+@media (min-width:900px){#viewBoats .hero .wrap{grid-template-columns:minmax(0,1fr) 280px;column-gap:28px}#viewBoats .hero .wrap>*{grid-column:1}#viewBoats .hero .wrap>.gside{grid-column:2;grid-row:1/span 3;align-self:start;flex-direction:column;align-items:flex-start;max-width:none;padding:20px}.gside .ar{margin-left:0}}
 .hero p{margin:0;color:var(--muted);max-width:60ch;font-size:16px}
 .search{display:flex;gap:8px;flex-wrap:wrap;background:var(--surface);padding:8px;border-radius:14px;box-shadow:var(--shadow);max-width:760px}
 .search input{flex:1 1 220px;min-width:0;border:0;background:transparent;padding:10px 12px;font-size:16px}
@@ -427,7 +426,7 @@ footer a{color:var(--muted)}
       <button class="chip" data-region="centro" aria-pressed="false" data-i="zCen">Centro</button>
       <button class="chip" data-region="occidente" aria-pressed="false" data-i="zOcc">Occidente</button>
     </div>
-    <a class="gside" href="/guides/" id="heroGuides" hidden><span class="gi">📘</span><span><b data-i="gsideT">Free boating guides</b><small data-i="gsideS"></small></span><span class="ar">→</span></a>
+    <a class="gside" href="/guides/" id="heroGuides"><span class="gi">📘</span><span><b data-i="gsideT">Free boating guides</b><small data-i="gsideS"></small></span><span class="ar">→</span></a>
     <button class="btn" type="button" id="sellBoatBtn" data-i="sellBoatBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Publica tu bote</button>
     <div class="stats">
       <div><strong id="stCount">0</strong><span data-i="stListings">barcos en venta</span></div>
@@ -663,7 +662,7 @@ footer a{color:var(--muted)}
 
 <footer><div class="wrap">
   <nav class="foot-links" aria-label="Info">
-    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="/guides/" id="footGuides" data-i="navGuides" hidden>Guides</a>
+    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="/guides/" id="footGuides" data-i="navGuides">Guías</a>
     <button type="button" class="linkbtn" data-agree data-i="agreeLink" style="font-weight:500"></button>
   </nav>
   <div class="foot-social" id="footSocial" hidden></div>
@@ -711,7 +710,7 @@ const T={
   used:(a,b)=>`${a} de ${b}`,lockBoat:"Llegaste al límite de barcos de tu plan.",lockProd:"Llegaste al límite de productos de tu plan.",
   sTitle:"Título del anuncio",sType:"Tipo",sCity:"Ubicación",sPrice:"Precio (USD)",sYear:"Año",sLen:"Eslora (pies)",sEngine:"Motores",sDesc:"Descripción",sPhone:"WhatsApp de contacto",sSubmit:"Publicar barco",
   pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a todo el país",pSubmit:"Publicar producto",
-  foot:"Precios en USD.",footAbout:"Nosotros",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",example:"Ejemplo",
+  foot:"Precios en USD.",footAbout:"Nosotros",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Consejos de capitán: filtros de combustible, revisión antes de zarpar, pintura de fondo, limpieza y más.",example:"Ejemplo",
   yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
@@ -747,7 +746,7 @@ const T={
   used:(a,b)=>`${a} of ${b}`,lockBoat:"You reached your plan's boat limit.",lockProd:"You reached your plan's product limit.",
   sTitle:"Listing title",sType:"Type",sCity:"Location",sPrice:"Price (USD)",sYear:"Year",sLen:"Length (ft)",sEngine:"Engines",sDesc:"Description",sPhone:"Contact WhatsApp",sSubmit:"Publish boat",
   pTitleL:"Product name",pCat:"Category",pShipL:"I ship nationwide",pSubmit:"Publish product",
-  foot:"Prices in USD.",footAbout:"About us",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",example:"Sample",
+  foot:"Prices in USD.",footAbout:"About us",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Captain's tips: fuel filters, pre-departure checklist, bottom paint, boat care and more.",example:"Sample",
   yr:"Year",len:"Length",eng:"Engines",hrs:"Engine hours",loc:"Location",typ:"Type",cat:"Category",cnd:"Condition",shp:"Ships",yes:"Yes",no:"No",
   contactTitle:"Contact the seller",copy:"Copy number",copied:"Number copied",offerPh:"Your offer in USD",offerBtn:"Send offer",
   offerSent:v=>`$${v} offer ready. Send it to the seller on WhatsApp.`,activated:p=>`${p} activated`,published:"Listing published",close:"Close",yours:"Your listing"}
@@ -917,11 +916,11 @@ function adCard(a,mine){return `<div class="ad"><span class="lbl">${t("adLbl")}$
 
 function fillSelect(sel,pairs){const v=sel.value;sel.innerHTML=pairs.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");if(pairs.some(p=>p[0]===v))sel.value=v}
 
-// USA mode only: page title, Guides links and the USA welcome bar.
+// USA mode only: page title, meta description, the Guides link in the top menu.
 function renderUSA(){
  document.title=S.lang==="es"?"The BuoyBoat · Botes, yates y repuestos marinos en Miami y el Sur de Florida":"The BuoyBoat · Boats, yachts and marine parts in Miami & South Florida";
  const m=document.querySelector('meta[name="description"]');if(m)m.content=S.lang==="es"?"Compra y vende botes, yates, motores y repuestos marinos en Miami, Fort Lauderdale, los Cayos y Palm Beach. Guías náuticas gratis.":"Buy and sell boats, yachts, engines and marine parts in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. Free boating guides.";
- document.body.classList.add("us");$("#navGuides").hidden=$("#footGuides").hidden=$("#heroGuides").hidden=false}
+ document.body.classList.add("us");$("#navGuides").hidden=false}
 function render(){
  document.documentElement.lang=S.lang;
  $$("[data-i]").forEach(el=>{const v=t(el.dataset.i);if(typeof v==="string")el.innerHTML=v});
