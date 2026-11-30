@@ -5,4 +5,10 @@
   <url><loc>https://thebuoyboat.com/contact/</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
   <url><loc>https://thebuoyboat.com/terms/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://thebuoyboat.com/privacy/</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://thebuoyboat.com/guides/</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://thebuoyboat.com/guides/racor-fuel-filter/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://thebuoyboat.com/guides/pre-departure-checklist/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://thebuoyboat.com/guides/antifouling-bottom-paint/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://thebuoyboat.com/guides/boat-washing-tips/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://thebuoyboat.com/guides/hurricane-prep-florida/</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
 </urlset>

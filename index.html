@@ -92,6 +92,12 @@ nav button.biznav{color:#C2410C;font-weight:700}
 fieldset.rincl{border:1px solid var(--line);border-radius:8px;padding:10px 12px}fieldset.rincl legend{font-size:13px;font-weight:600;padding:0 4px}
 #rIncl{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}#rIncl label{display:flex;gap:8px;align-items:center;font-weight:500}#rIncl input{width:auto}
 .flag-ve{width:36px;height:24px;border-radius:4px;box-shadow:0 0 0 1px rgba(0,0,0,.12);flex:none}
+.mkt{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.mkt button{border:0;background:none;padding:4px 10px 4px 6px;display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--muted)}
+.mkt button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.mkt .flag{width:27px;height:18px;border-radius:3px;box-shadow:0 0 0 1px rgba(0,0,0,.15);flex:none}
+nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea);text-decoration:none}nav a.navlink:hover{background:var(--chip);color:var(--ink)}
+.usabar{background:#0B2540;color:#fff}.usabar .wrap{padding-block:10px;font-size:14px}.usabar a{color:#FFD23F;font-weight:700;white-space:nowrap}
 .lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
 .lang button{border:0;background:none;padding:6px 12px;font-weight:600;font-size:13px;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
@@ -379,12 +385,13 @@ footer a{color:var(--muted)}
       <button data-go="negocios" class="biznav" data-i="navBiz">Publica Tu Negocio</button>
       <button data-go="planes" data-i="navPlans">Planes</button>
       <button data-go="favoritos" data-i="navFav">Favoritos</button>
+      <a class="navlink" href="/guides/" id="navGuides" data-i="navGuides" hidden>Guides</a>
     </nav>
     <span class="plan-pill" id="planPill"></span>
     <button class="btn sm ghost qr-btn" type="button" id="qrBtn" aria-label="QR">▦ QR</button>
     <button class="btn sm install-btn" type="button" id="installBtn" hidden>📲 <span id="installLbl">Instalar app</span></button>
     <div class="acct-wrap"><button class="btn sm acct-btn" type="button" id="acctBtn" aria-haspopup="true" aria-expanded="false">Sign up</button><div class="acct-menu" id="acctMenu" role="menu" hidden></div></div>
-    <svg class="flag-ve" viewBox="0 0 180 120" role="img" aria-label="Venezuela"><rect width="180" height="40" fill="#FFCC00"/><rect y="40" width="180" height="40" fill="#00247D"/><rect y="80" width="180" height="40" fill="#CF142B"/><g fill="#fff"><polygon points="61.8,63.5 62.8,66.4 65.8,66.4 63.4,68.3 64.3,71.1 61.8,69.4 59.3,71.1 60.2,68.3 57.8,66.4 60.8,66.4"/><polygon points="67.0,54.5 68.0,57.3 71.0,57.4 68.6,59.2 69.5,62.1 67.0,60.4 64.5,62.1 65.4,59.2 63.0,57.4 66.0,57.3"/><polygon points="75.0,47.8 76.0,50.6 79.0,50.7 76.6,52.5 77.5,55.4 75.0,53.7 72.5,55.4 73.4,52.5 71.0,50.7 74.0,50.6"/><polygon points="84.8,44.3 85.8,47.1 88.8,47.2 86.4,49.0 87.3,51.9 84.8,50.2 82.3,51.9 83.2,49.0 80.8,47.2 83.8,47.1"/><polygon points="95.2,44.3 96.2,47.1 99.2,47.2 96.8,49.0 97.7,51.9 95.2,50.2 92.7,51.9 93.6,49.0 91.2,47.2 94.2,47.1"/><polygon points="105.0,47.8 106.0,50.6 109.0,50.7 106.6,52.5 107.5,55.4 105.0,53.7 102.5,55.4 103.4,52.5 101.0,50.7 104.0,50.6"/><polygon points="113.0,54.5 114.0,57.3 117.0,57.4 114.6,59.2 115.5,62.1 113.0,60.4 110.5,62.1 111.4,59.2 109.0,57.4 112.0,57.3"/><polygon points="118.2,63.5 119.2,66.4 122.2,66.4 119.8,68.3 120.7,71.1 118.2,69.4 115.7,71.1 116.6,68.3 114.2,66.4 117.2,66.4"/></g></svg>
+    <div class="mkt" role="group" aria-label="Country / País"><button type="button" id="mkt-vz" data-mkt="vz" aria-pressed="true" title="Venezuela"><svg class="flag" viewBox="0 0 180 120" aria-hidden="true"><rect width="180" height="40" fill="#FFCC00"/><rect y="40" width="180" height="40" fill="#00247D"/><rect y="80" width="180" height="40" fill="#CF142B"/><g fill="#fff"><polygon points="61.8,63.5 62.8,66.4 65.8,66.4 63.4,68.3 64.3,71.1 61.8,69.4 59.3,71.1 60.2,68.3 57.8,66.4 60.8,66.4"/><polygon points="67.0,54.5 68.0,57.3 71.0,57.4 68.6,59.2 69.5,62.1 67.0,60.4 64.5,62.1 65.4,59.2 63.0,57.4 66.0,57.3"/><polygon points="75.0,47.8 76.0,50.6 79.0,50.7 76.6,52.5 77.5,55.4 75.0,53.7 72.5,55.4 73.4,52.5 71.0,50.7 74.0,50.6"/><polygon points="84.8,44.3 85.8,47.1 88.8,47.2 86.4,49.0 87.3,51.9 84.8,50.2 82.3,51.9 83.2,49.0 80.8,47.2 83.8,47.1"/><polygon points="95.2,44.3 96.2,47.1 99.2,47.2 96.8,49.0 97.7,51.9 95.2,50.2 92.7,51.9 93.6,49.0 91.2,47.2 94.2,47.1"/><polygon points="105.0,47.8 106.0,50.6 109.0,50.7 106.6,52.5 107.5,55.4 105.0,53.7 102.5,55.4 103.4,52.5 101.0,50.7 104.0,50.6"/><polygon points="113.0,54.5 114.0,57.3 117.0,57.4 114.6,59.2 115.5,62.1 113.0,60.4 110.5,62.1 111.4,59.2 109.0,57.4 112.0,57.3"/><polygon points="118.2,63.5 119.2,66.4 122.2,66.4 119.8,68.3 120.7,71.1 118.2,69.4 115.7,71.1 116.6,68.3 114.2,66.4 117.2,66.4"/></g></svg><span>VE</span></button><button type="button" id="mkt-mia" data-mkt="mia" aria-pressed="false" title="USA · Florida"><svg class="flag" viewBox="0 0 190 100" aria-hidden="true"><rect width="190" height="100" fill="#B22234"/><g fill="#fff"><rect y="7.7" width="190" height="7.7"/><rect y="23.1" width="190" height="7.7"/><rect y="38.5" width="190" height="7.7"/><rect y="53.8" width="190" height="7.7"/><rect y="69.2" width="190" height="7.7"/><rect y="84.6" width="190" height="7.7"/></g><rect width="76" height="53.8" fill="#3C3B6E"/><g fill="#fff"><circle cx="7.0" cy="5.4" r="2.6"/><circle cx="19.4" cy="5.4" r="2.6"/><circle cx="31.8" cy="5.4" r="2.6"/><circle cx="44.2" cy="5.4" r="2.6"/><circle cx="56.6" cy="5.4" r="2.6"/><circle cx="69.0" cy="5.4" r="2.6"/><circle cx="13.2" cy="16.1" r="2.6"/><circle cx="25.599999999999998" cy="16.1" r="2.6"/><circle cx="38.0" cy="16.1" r="2.6"/><circle cx="50.400000000000006" cy="16.1" r="2.6"/><circle cx="62.800000000000004" cy="16.1" r="2.6"/><circle cx="7.0" cy="26.799999999999997" r="2.6"/><circle cx="19.4" cy="26.799999999999997" r="2.6"/><circle cx="31.8" cy="26.799999999999997" r="2.6"/><circle cx="44.2" cy="26.799999999999997" r="2.6"/><circle cx="56.6" cy="26.799999999999997" r="2.6"/><circle cx="69.0" cy="26.799999999999997" r="2.6"/><circle cx="13.2" cy="37.49999999999999" r="2.6"/><circle cx="25.599999999999998" cy="37.49999999999999" r="2.6"/><circle cx="38.0" cy="37.49999999999999" r="2.6"/><circle cx="50.400000000000006" cy="37.49999999999999" r="2.6"/><circle cx="62.800000000000004" cy="37.49999999999999" r="2.6"/><circle cx="7.0" cy="48.199999999999996" r="2.6"/><circle cx="19.4" cy="48.199999999999996" r="2.6"/><circle cx="31.8" cy="48.199999999999996" r="2.6"/><circle cx="44.2" cy="48.199999999999996" r="2.6"/><circle cx="56.6" cy="48.199999999999996" r="2.6"/><circle cx="69.0" cy="48.199999999999996" r="2.6"/></g></svg><span>USA</span></button></div>
     <div class="lang" role="group" aria-label="Language">
       <button id="lang-en" aria-pressed="true">EN</button>
       <button id="lang-es" aria-pressed="false">ES</button>
@@ -395,6 +402,8 @@ footer a{color:var(--muted)}
 <div class="launch"><div class="wrap"><b data-i="launchTag">Lanzamiento</b><span data-i="launchTxt">Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.</span></div></div>
 
 <div class="trustbar"><div class="wrap" data-i="trustTxt">🔒 <b>Tu información está protegida.</b> Los compradores te escriben por mensaje privado. Tu teléfono solo se muestra si tú quieres.</div></div>
+
+<div class="usabar" id="usaBar" hidden><div class="wrap"><span data-i="usaBar"></span></div></div>
 
 <!-- BOATS VIEW -->
 <div id="viewBoats">
@@ -407,7 +416,7 @@ footer a{color:var(--muted)}
       <datalist id="brandList"></datalist>
       <button class="btn" type="submit" data-i="searchBtn">Buscar</button>
     </form>
-    <div class="regions" role="group" aria-label="Region">
+    <div class="regions" id="bRegs" role="group" aria-label="Region">
       <button class="chip" data-region="all" aria-pressed="true" data-i="regAll">Toda Venezuela</button>
       <button class="chip" data-region="oriente" aria-pressed="false" data-i="zOri">Oriente</button>
       <button class="chip" data-region="insular" aria-pressed="false" data-i="zIns">Margarita y Los Roques</button>
@@ -649,7 +658,7 @@ footer a{color:var(--muted)}
 
 <footer><div class="wrap">
   <nav class="foot-links" aria-label="Info">
-    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a>
+    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="/guides/" id="footGuides" data-i="navGuides" hidden>Guides</a>
     <button type="button" class="linkbtn" data-agree data-i="agreeLink" style="font-weight:500"></button>
   </nav>
   <div class="foot-social" id="footSocial" hidden></div>
@@ -738,18 +747,45 @@ const T={
   contactTitle:"Contact the seller",copy:"Copy number",copied:"Number copied",offerPh:"Your offer in USD",offerBtn:"Send offer",
   offerSent:v=>`$${v} offer ready. Send it to the seller on WhatsApp.`,activated:p=>`${p} activated`,published:"Listing published",close:"Close",yours:"Your listing"}
 };
-// Active market. Miami cities stay in the code, hidden, for the future US launch: set MARKET="mia" or "all".
-const MARKET="vz";
+// Active market, chosen with the 🇻🇪 / 🇺🇸 selector in the header and remembered per visitor (localStorage "bb_market").
+// "vz" = Venezuela (the original site, unchanged). "mia" = USA (Miami / South Florida, English first).
+// Links: thebuoyboat.com/?country=us opens USA, ?country=ve opens Venezuela. First visit: US time zone -> USA, anywhere else -> Venezuela.
+const MARKET=(()=>{let m=null;
+ try{const q=(new URLSearchParams(location.search).get("country")||"").toLowerCase();if(q==="us"||q==="usa")m="mia";else if(q==="ve"||q==="vz")m="vz";
+  if(m)localStorage.setItem("bb_market",JSON.stringify(m));else m=JSON.parse(localStorage.getItem("bb_market")||"null")}catch(e){}
+ if(m!=="mia"&&m!=="vz"){let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+  m=/^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Indiana|Kentucky|North_Dakota|Juneau|Sitka|Nome|Yakutat|Metlakatla|Menominee|Adak)|Pacific\/Honolulu)/.test(tz)?"mia":"vz"}
+ return m})();
+// USA texts: in USA mode these replace the Venezuela texts with the same key. Venezuela mode never reads them.
+const TUS={
+ es:{heroTitle:'Compra y vende <em>botes, lanchas y yates</em> en Miami y el Sur de Florida',
+  heroSub:"El mercado náutico bilingüe de Miami, Fort Lauderdale, los Cayos y Palm Beach: botes, yates, motores, repuestos y servicios. Publica gratis y habla directo con el vendedor por mensaje privado.",
+  regAll:"Todo el Sur de Florida",anyRegion:"Todo el Sur de Florida",zMia:"Miami-Dade",zBro:"Fort Lauderdale / Broward",zKeys:"Cayos de la Florida",zPalm:"Palm Beach",
+  zones:{miami:"Miami-Dade",broward:"Broward",keys:"Florida Keys",palm:"Palm Beach"},
+  rentTitle:'Alquiler de <em>botes y paseos</em> en el Sur de Florida',
+  rentSub:"Paseos por la Bahía de Biscayne, los sandbars, los Cayos y la Intracostal: elige la embarcación, cuántos van, el destino, qué incluye y el precio. Reserva directo con el capitán.",
+  navGuides:"Guías",usaBar:'🇺🇸 <b>The BuoyBoat en USA:</b> botes, repuestos y servicios en Miami, Fort Lauderdale, los Cayos y Palm Beach. <a href="/guides/">Lee nuestras guías náuticas gratis →</a>'},
+ en:{heroTitle:'Buy and sell <em>boats, yachts and marine parts</em> in Miami and South Florida',
+  heroSub:"The bilingual marine marketplace for Miami, Fort Lauderdale, the Florida Keys and Palm Beach: boats, yachts, engines, parts and services. List for free and talk straight to the seller by private message.",
+  regAll:"All of South Florida",anyRegion:"All of South Florida",zMia:"Miami-Dade",zBro:"Fort Lauderdale / Broward",zKeys:"Florida Keys",zPalm:"Palm Beach",
+  zones:{miami:"Miami-Dade",broward:"Broward",keys:"Florida Keys",palm:"Palm Beach"},
+  rentTitle:'Boat <em>rentals and trips</em> in South Florida',
+  rentSub:"Trips on Biscayne Bay, the sandbars, the Florida Keys and the Intracoastal: pick the boat, how many people, where to go, what's included and the price. Book straight with the captain.",
+  navGuides:"Guides",usaBar:'🇺🇸 <b>The BuoyBoat USA:</b> boats, parts and marine services in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. <a href="/guides/">Read our free boating guides →</a>'}};
+const REGS=()=>MARKET==="mia"?[["all","regAll"],["miami","zMia"],["broward","zBro"],["keys","zKeys"],["palm","zPalm"]]:[["all","regAll"],["oriente","zOri"],["insular","zIns"],["centro","zCen"],["occidente","zOcc"]];
 const CITIES=[
- {id:"miami-beach",r:"mia",z:"mia",n:"Miami Beach, FL"},{id:"coconut-grove",r:"mia",z:"mia",n:"Coconut Grove, FL"},{id:"key-biscayne",r:"mia",z:"mia",n:"Key Biscayne, FL"},
- {id:"fort-lauderdale",r:"mia",z:"mia",n:"Fort Lauderdale, FL"},{id:"north-miami",r:"mia",z:"mia",n:"North Miami Beach, FL"},{id:"hialeah",r:"mia",z:"mia",n:"Hialeah, FL"},
+ {id:"miami",r:"mia",z:"miami",n:"Miami, FL"},{id:"miami-beach",r:"mia",z:"miami",n:"Miami Beach, FL"},{id:"coconut-grove",r:"mia",z:"miami",n:"Coconut Grove, FL"},{id:"key-biscayne",r:"mia",z:"miami",n:"Key Biscayne, FL"},
+ {id:"north-miami",r:"mia",z:"miami",n:"North Miami Beach, FL"},{id:"hialeah",r:"mia",z:"miami",n:"Hialeah, FL"},{id:"homestead",r:"mia",z:"miami",n:"Homestead, FL"},
+ {id:"fort-lauderdale",r:"mia",z:"broward",n:"Fort Lauderdale, FL"},{id:"dania-beach",r:"mia",z:"broward",n:"Dania Beach, FL"},{id:"pompano-beach",r:"mia",z:"broward",n:"Pompano Beach, FL"},
+ {id:"key-largo",r:"mia",z:"keys",n:"Key Largo, FL"},{id:"islamorada",r:"mia",z:"keys",n:"Islamorada, FL"},{id:"marathon",r:"mia",z:"keys",n:"Marathon, FL"},{id:"key-west",r:"mia",z:"keys",n:"Key West, FL"},
+ {id:"boca-raton",r:"mia",z:"palm",n:"Boca Raton, FL"},{id:"west-palm-beach",r:"mia",z:"palm",n:"West Palm Beach, FL"},{id:"jupiter",r:"mia",z:"palm",n:"Jupiter, FL"},
  {id:"lecheria",r:"vz",z:"oriente",n:"Lechería / Puerto La Cruz"},{id:"mochima",r:"vz",z:"oriente",n:"Mochima / Santa Fe"},{id:"cumana",r:"vz",z:"oriente",n:"Cumaná"},{id:"carupano",r:"vz",z:"oriente",n:"Carúpano"},
  {id:"margarita",r:"vz",z:"insular",n:"Isla de Margarita"},{id:"los-roques",r:"vz",z:"insular",n:"Los Roques"},
  {id:"la-guaira",r:"vz",z:"centro",n:"La Guaira"},{id:"naiguata",r:"vz",z:"centro",n:"Naiguatá / Puerto Azul"},{id:"higuerote",r:"vz",z:"centro",n:"Higuerote"},{id:"rio-chico",r:"vz",z:"centro",n:"Río Chico"},
  {id:"puerto-cabello",r:"vz",z:"occidente",n:"Puerto Cabello"},{id:"morrocoy",r:"vz",z:"occidente",n:"Tucacas / Morrocoy"},{id:"chichiriviche",r:"vz",z:"occidente",n:"Chichiriviche"},{id:"maracaibo",r:"vz",z:"occidente",n:"Maracaibo"}];
 const ACITY=CITIES.filter(c=>MARKET==="all"||c.r===MARKET);
 const inMarket=x=>MARKET==="all"||city(x.city).r===MARKET;
-const badgeTxt=c=>c.r==="mia"?"Miami":(t("zones")[c.z]||"Venezuela");
+const badgeTxt=c=>c.r==="mia"?(t("zones")[c.z]||"Florida"):(t("zones")[c.z]||"Venezuela");
 const PRICE={pop:5.99,boat:2.5,prod:1.5};
 // LAUNCH SWITCH: true = everything is free (no plans, no paywall). To start charging again, change true to false.
 const FREE_LAUNCH=true;
@@ -792,10 +828,10 @@ const ADSAMPLE=[
  {n:"Carga Miami–La Guaira",c:"Doral, FL",m:{es:"Envío de repuestos y lanchas pequeñas a Venezuela.",en:"Shipping parts and small boats to Venezuela."},p:"+1 786 555 0192"}];
 
 const store={trySet(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v));return true}catch(e){return false}},get(k,d){try{const v=localStorage.getItem("bb_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("bb_"+k,JSON.stringify(v))}catch(e){}}};
-let S={lang:store.get("lang","es"),plan:store.get("plan",{id:"free"}),favs:store.get("favs",[]),mine:store.get("mine",[]),mineP:store.get("mineP",[]),ads:store.get("ads",[]),
+let S={lang:store.get("lang",MARKET==="mia"?"en":"es"),plan:store.get("plan",{id:"free"}),favs:store.get("favs",[]),mine:store.get("mine",[]),mineP:store.get("mineP",[]),ads:store.get("ads",[]),
  region:"all",rzone:"all",rents:store.get("rents",[]),bizL:store.get("bizL",[]),ncat:"all",type:"all",cat:"all",view:"all",sell:"boat",calc:store.get("calc",{b:2,p:10})};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const t=k=>T[S.lang][k];
+const t=k=>{const o=MARKET==="mia"&&TUS[S.lang];return o&&k in o?o[k]:T[S.lang][k]};
 const fmt=n=>{n=+n||0;return "$"+(n%1?n.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}):n.toLocaleString("en-US"))};
 const money=n=>"$"+n.toFixed(2);
 const ft2m=f=>(f*0.3048).toFixed(1);
@@ -876,12 +912,19 @@ function adCard(a,mine){return `<div class="ad"><span class="lbl">${t("adLbl")}$
 
 function fillSelect(sel,pairs){const v=sel.value;sel.innerHTML=pairs.map(([k,l])=>`<option value="${k}">${l}</option>`).join("");if(pairs.some(p=>p[0]===v))sel.value=v}
 
+// USA mode only: page title, Guides links and the USA welcome bar.
+function renderUSA(){
+ document.title=S.lang==="es"?"The BuoyBoat · Botes, yates y repuestos marinos en Miami y el Sur de Florida":"The BuoyBoat · Boats, yachts and marine parts in Miami & South Florida";
+ const m=document.querySelector('meta[name="description"]');if(m)m.content=S.lang==="es"?"Compra y vende botes, yates, motores y repuestos marinos en Miami, Fort Lauderdale, los Cayos y Palm Beach. Guías náuticas gratis.":"Buy and sell boats, yachts, engines and marine parts in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. Free boating guides.";
+ $("#navGuides").hidden=$("#footGuides").hidden=$("#usaBar").hidden=false}
 function render(){
  document.documentElement.lang=S.lang;
  $$("[data-i]").forEach(el=>{const v=t(el.dataset.i);if(typeof v==="string")el.innerHTML=v});
  $$("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
  $("#fMax").placeholder=$("#pMax").placeholder=t("noLimit");
  $("#lang-es").setAttribute("aria-pressed",S.lang==="es");$("#lang-en").setAttribute("aria-pressed",S.lang==="en");
+ $$("[data-mkt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mkt===MARKET));
+ if(MARKET==="mia")renderUSA();
  $("#planPill").textContent=LIVE.owner?"⭐ Admin":planName();
  const shop=location.hash==="#tienda",rentV=location.hash==="#rentas",biz=location.hash==="#negocios",rent=rentV||biz;
  $("#viewBoats").hidden=shop||rent;$("#viewShop").hidden=!shop;$("#viewRent").hidden=!rentV;$("#viewBiz").hidden=!biz;$("#anuncios").hidden=rent;
@@ -891,6 +934,7 @@ function render(){
  fillSelect($("#fMake"),[["",t("anyMake")],...BRANDS.map(x=>[x,x])]);
  fillSelect($("#fCity"),[["",t("anyCity")],...ACITY.filter(c=>S.region==="all"||c.z===S.region).map(c=>[c.id,c.n])]);
  fillSelect($("#fSort"),[["new",t("sortNew")],["low",t("sortLow")],["high",t("sortHigh")],["len",t("sortLen")]]);
+ if(MARKET==="mia")$("#bRegs").innerHTML=REGS().map(([k,i])=>`<button class="chip" data-region="${k}" aria-pressed="false">${t(i)}</button>`).join("");
  $$("[data-region]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.region===S.region));
  // shop filters
  $("#cats").innerHTML=Object.entries(t("cats")).map(([k,v])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${v}</button>`).join("");
@@ -1038,6 +1082,7 @@ document.addEventListener("click",e=>{
  if(el.id==="adOpen"){go("negocios");return}
  if(el.id==="adCancel"){$("#adForm").hidden=true;return}
  if(el.dataset&&el.dataset.showsold){SOLDV[el.dataset.showsold]=true;el.dataset.showsold==="b"?renderGrid():renderShop();return}
+ if(d.mkt){if(d.mkt!==MARKET){store.set("market",d.mkt);store.set("lang",d.mkt==="mia"?"en":"es");try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}location.reload()}return}
  if(el.id==="lang-es"||el.id==="lang-en"){S.lang=el.id.slice(5);store.set("lang",S.lang);render();if(!$("#scrim").hidden){$("#modal").dataset.kind==="notif"?openNotif():$("#modal").dataset.kind==="msgs"?openInbox():$("#modal").dataset.kind==="chat"?($("#modal").dataset.id?openChat($("#modal").dataset.id):0):$("#modal").dataset.kind==="agree"?openAgree():$("#modal").dataset.kind==="qr"?openQR():$("#modal").dataset.kind==="n"?openBiz($("#modal").dataset.id):$("#modal").dataset.kind==="r"?openRent($("#modal").dataset.id):$("#modal").dataset.kind==="acct"?openAcctMain():$("#modal").dataset.kind==="mylist"?openMyListings():$("#modal").dataset.kind==="sum"?openSummary():$("#modal").dataset.kind==="p"?openProd($("#modal").dataset.id):openBoat($("#modal").dataset.id)}return}
  if(el.id==="reset"){S.type="all";S.region="all";["#q","#fMax","#fLen"].forEach(s=>$(s).value="");$("#fCity").value="";$("#fMake").value="";$("#fSort").value="new";render();return}
  if(el.id==="preset"){S.cat="all";["#pq","#pMax"].forEach(s=>$(s).value="");$("#pCond").value="all";$("#pLoc").value="";$("#pDeliv").value="all";$("#pSort").value="new";$("#pSub").value="";$("#pBrandF").value="";render();return}
@@ -1795,7 +1840,7 @@ function addLogout(){
 }
 
 // ---- Rentals: boat rentals and trips ----
-const DESTS=[["Islas Caracas","oriente"],["Isla de Plata","oriente"],["Playa Colorada","oriente"],["Isla Borracha","oriente"],["Playa Blanca (Mochima)","oriente"],["Isla de Coche","insular"],["Cubagua","insular"],["Los Frailes","insular"],["La Tortuga","insular"],["Francisquí (Los Roques)","insular"],["Cayo de Agua (Los Roques)","insular"],["Buchuacal","centro"],["Chuspa","centro"],["Cepe / Choroní","centro"],["Cayo Sombrero","occidente"],["Cayo Sal","occidente"],["Cayo Muerto","occidente"],["Cayo Borracho","occidente"],["Isla Larga","occidente"]];
+const DESTS=MARKET==="mia"?[["Haulover Sandbar","miami"],["Nixon Sandbar (Key Biscayne)","miami"],["Stiltsville","miami"],["Biscayne National Park","miami"],["Boca Chita Key","miami"],["Fort Lauderdale Intracoastal","broward"],["Lake Boca","palm"],["Peanut Island","palm"],["Jupiter Sandbar","palm"],["Islamorada Sandbar","keys"],["John Pennekamp Reef (Key Largo)","keys"],["Key West Sunset","keys"],["Dry Tortugas","keys"]]:[["Islas Caracas","oriente"],["Isla de Plata","oriente"],["Playa Colorada","oriente"],["Isla Borracha","oriente"],["Playa Blanca (Mochima)","oriente"],["Isla de Coche","insular"],["Cubagua","insular"],["Los Frailes","insular"],["La Tortuga","insular"],["Francisquí (Los Roques)","insular"],["Cayo de Agua (Los Roques)","insular"],["Buchuacal","centro"],["Chuspa","centro"],["Cepe / Choroní","centro"],["Cayo Sombrero","occidente"],["Cayo Sal","occidente"],["Cayo Muerto","occidente"],["Cayo Borracho","occidente"],["Isla Larga","occidente"]];
 const INCLS=["capitan","combustible","chalecos","cava","bebidas","comida","snorkel","toldo","musica","pesca"];
 const RDURS=["sunset","half","full","multi"],RMODES=["pp","grp"];
 Object.assign(T.es,{navRent:"Alquiler de botes y paseos",rentTitle:'Alquiler de <em>lanchas y paseos</em> en Venezuela',
@@ -1834,7 +1879,7 @@ function rentCard(r){const c=city(r.from);
   <span class="specs">🏝️ ${esc(r.dest)} · ⏱ ${t("rDurs")[r.dur]}</span><span class="loc">📍 ${t("rFrom")} ${c.n}</span><span class="example">${ownerTag(r)}</span></button></article>`}
 function renderRent(){
  if(!$("#rgrid"))return;
- $("#rZones").innerHTML=[["all",t("regAll")],["oriente",t("zOri")],["insular",t("zIns")],["centro",t("zCen")],["occidente",t("zOcc")]].map(([k,v])=>`<button type="button" class="chip" data-rzone="${k}" aria-pressed="${S.rzone===k}">${v}</button>`).join("");
+ $("#rZones").innerHTML=REGS().map(([k,i])=>[k,t(i)]).map(([k,v])=>`<button type="button" class="chip" data-rzone="${k}" aria-pressed="${S.rzone===k}">${v}</button>`).join("");
  const dests=DESTS.filter(d=>S.rzone==="all"||d[1]===S.rzone).map(d=>d[0]);
  fillSelect($("#rDestF"),[["",t("anyDest")],...dests.map(d=>[d,d])]);
  fillSelect($("#rDurF"),[["",t("anyDur")],...RDURS.map(k=>[k,t("rDurs")[k]])]);
