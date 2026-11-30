@@ -9,11 +9,21 @@
 <link rel="canonical" href="https://thebuoyboat.com/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="The BuoyBoat">
-<meta property="og:title" content="The BuoyBoat · Botes, repuestos y alquiler de lanchas en Venezuela">
-<meta property="og:description" content="Compra y vende embarcaciones, accesorios y repuestos, y alquila paseos en lancha en Venezuela. Publica gratis.">
+<meta property="og:title" content="The BuoyBoat · Compra y vende lanchas y yates">
+<meta property="og:description" content="Tu tienda náutica digital en Venezuela y Miami: botes, motores, repuestos y paseos en lancha. Publica GRATIS.">
 <meta property="og:url" content="https://thebuoyboat.com/">
-<meta property="og:image" content="https://thebuoyboat.com/qr.png">
+<meta property="og:image" content="https://thebuoyboat.com/og/portada-es.jpg">
+<meta property="og:image:secure_url" content="https://thebuoyboat.com/og/portada-es.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The BuoyBoat: compra y vende lanchas y yates. Publica gratis. Venezuela y Miami.">
 <meta property="og:locale" content="es_VE">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="The BuoyBoat · Compra y vende lanchas y yates">
+<meta name="twitter:description" content="Tu tienda náutica digital en Venezuela y Miami: botes, motores, repuestos y paseos en lancha. Publica GRATIS.">
+<meta name="twitter:image" content="https://thebuoyboat.com/og/portada-es.jpg">
 <meta name="theme-color" content="#0B2540">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -1744,6 +1754,9 @@ async function initSupa(){
    if(ev==="PASSWORD_RECOVERY")setTimeout(openNewPass,0);
    if(before!==LIVE.uid)loadSellers();else render()});
   render();
+  // Share links: thebuoyboat.com/?login=1 opens "Iniciar sesión", ?registro=1 opens "Crear cuenta" (skipped when already signed in).
+  try{const u=new URL(location.href),lg=u.searchParams.has("login"),rg=u.searchParams.has("registro");
+   if(lg||rg){u.searchParams.delete("login");u.searchParams.delete("registro");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!LIVE.uid)openAuth(rg?"up":"in")}}catch(e){}
   const timer=setTimeout(()=>{if(LIVE.status==="loading"){LIVE.status="slow";renderLive()}},10000);
   await loadSellers();clearTimeout(timer);resumeOnLoad();
   sb.channel("sellers-live").on("postgres_changes",{event:"*",schema:"public",table:"sellers"},()=>{clearTimeout(initSupa.t);initSupa.t=setTimeout(loadSellers,500)}).subscribe();
