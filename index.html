@@ -71,7 +71,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 @media (max-width:560px){.top .wrap>.logo{flex-basis:100%}.logo{font-size:28px;gap:12px}.logo svg{width:86px;height:86px}.logo .lw>span{border-bottom-width:2px}.logo .sub{font-size:11px;letter-spacing:1.6px;margin-top:4px}}
 @media (max-width:360px){.logo{font-size:25px}.logo svg{width:74px;height:74px}.logo .sub{font-size:10px;letter-spacing:1.2px}}
 nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
-nav button{background:none;border:0;padding:8px 9px;border-radius:8px;font-weight:600;color:var(--muted)}
+nav button{background:none;border:0;padding:8px 7px;border-radius:8px;font-weight:600;color:var(--muted)}
 nav button:hover,nav button[aria-current="true"]{color:var(--ink);background:var(--chip)}
 nav button.shop{color:var(--accent)}
 nav button.rentnav{color:#0F7C8C;font-weight:700}
@@ -792,7 +792,7 @@ const ACITY=CITIES.filter(c=>MARKET==="all"||c.r===MARKET);
 const inMarket=x=>MARKET==="all"||city(x.city).r===MARKET;
 const badgeTxt=c=>c.r==="mia"?(t("zones")[c.z]||"Florida"):(t("zones")[c.z]||"Venezuela");
 const PRICE={pop:5.99,boat:2.5,prod:1.5};
-// LAUNCH SWITCH: true = everything is free (no plans, no paywall). To start charging again, change true to false.
+// LAUNCH SWITCH: true = listing is free (no plans, no paywall). To start charging again, change true to false.
 const FREE_LAUNCH=true;
 const SAMPLE=[
  ["Sea Ray SLX 280","lancha","miami-beach",149000,2021,28,"1x Mercury 350 HP",180,"#FFFFFF","#0F7C8C"],
@@ -2259,24 +2259,24 @@ new MutationObserver(()=>{if($("#nfBar")&&!$("#nfBar").hidden)nfPaintBar()}).obs
 
 // ---- Launch: everything free (FREE_LAUNCH). Overrides the plan texts; the paid plans stay in the code, ready to turn back on.
 if(FREE_LAUNCH){
- Object.assign(T.es,{navPlans:"🎉 Gratis",mPlans:"Mi plan: Gratis 🎉",freePlanName:"Gratis · Lanzamiento",seePlans:"Ver la oferta",
-  launchTag:"🎉 Lanzamiento",launchTxt:"¡Todo es GRATIS! Publica barcos, productos, alquileres y tu negocio sin pagar nada, por tiempo limitado.",
+ Object.assign(T.es,{navPlans:"🎉 Publica gratis",mPlans:"Mi plan: Publicar gratis 🎉",freePlanName:"Gratis · Lanzamiento",seePlans:"Ver la oferta",
+  launchTag:"🎉 Lanzamiento",launchTxt:"¡GRATIS! Publica barcos, productos, alquileres y tu negocio sin pagar nada, por tiempo limitado.",
   plansTitle:"Oferta de lanzamiento",plansLead:"",plansNote:"",
   lockBoat:"Llegaste al máximo de 50 barcos por cuenta. Escríbenos si necesitas publicar más.",lockProd:"Llegaste al máximo de 200 productos por cuenta. Escríbenos si necesitas publicar más.",
   shopSub:"Compra y vende repuestos, motores, electrónica, accesorios, seguridad, filtros, pinturas y productos de limpieza, nuevos, usados o surplus. Durante el lanzamiento publicar es gratis.",
-  fpRibbon:"Oferta de lanzamiento",fpH:"¡Todo <em>GRATIS</em> en The BuoyBoat!",
-  fpSub:"Estamos estrenando y queremos que seas de los primeros. Publica tus barcos, productos, alquileres y tu negocio sin pagar un centavo.",
+  fpRibbon:"Oferta de lanzamiento",fpH:"Publicar en The BuoyBoat es <em>gratis</em>, sin comisiones",
+  fpSub:"Estamos estrenando y queremos que seas de los primeros. La plataforma es gratis para todo lo que publiques: barcos, productos, alquileres y tu negocio. No cobramos comisión por tus ventas. Los precios de cada anuncio los pone el vendedor.",
   fpT:[["⛵","Barcos en venta","Lanchas, yates, veleros y botes de pesca, con hasta 10 fotos.","boat"],["🛒","Tienda Marina","Repuestos, motores, electrónica y accesorios, nuevos o usados.","prod"],["🚤","Alquiler y paseos","Ofrece paseos, charters y alquiler de botes por hora o por día.","rentas"],["🏪","Tu negocio","Restaurantes, marinas, mecánicos, tiendas y servicios náuticos.","negocios"]],
   fpZero:"$0 / mes",fpGo:"Publicar gratis →",fpCta:"Publica tu barco gratis",fpCta2:"Publica tu negocio",
   fpChecks:["Sin tarjeta de crédito","Sin pagos ni comisiones","Mensajes privados con compradores","En español e inglés"],
   fpFine:"Oferta de lanzamiento por tiempo limitado. Si algún día cambian las condiciones, te avisaremos con anticipación y lo que ya publicaste no se borrará."});
- Object.assign(T.en,{navPlans:"🎉 Free",mPlans:"My plan: Free 🎉",freePlanName:"Free · Launch",seePlans:"See the offer",
-  launchTag:"🎉 Launch",launchTxt:"Everything is FREE! List boats, products, rentals and your business at no cost, for a limited time.",
+ Object.assign(T.en,{navPlans:"🎉 List free",mPlans:"My plan: List free 🎉",freePlanName:"Free · Launch",seePlans:"See the offer",
+  launchTag:"🎉 Launch",launchTxt:"FREE! List boats, products, rentals and your business at no cost, for a limited time.",
   plansTitle:"Launch offer",plansLead:"",plansNote:"",
   lockBoat:"You reached the maximum of 50 boats per account. Contact us if you need to list more.",lockProd:"You reached the maximum of 200 products per account. Contact us if you need to list more.",
   shopSub:"Buy and sell parts, engines, electronics, accessories, safety gear, filters, paint and cleaning products, new, used or surplus. Listing is free during our launch.",
-  fpRibbon:"Launch offer",fpH:"Everything <em>FREE</em> on The BuoyBoat!",
-  fpSub:"We just launched and we want you to be one of the first. List your boats, products, rentals and your business without paying a cent.",
+  fpRibbon:"Launch offer",fpH:"Listing on The BuoyBoat is <em>free</em>, with no commissions",
+  fpSub:"We just launched and we want you to be one of the first. The platform is free for everything you list or post: boats, products, rentals and your business. We take no commission on your sales. Each listing's price is set by the seller.",
   fpT:[["⛵","Boats for sale","Powerboats, yachts, sailboats and fishing boats, with up to 10 photos.","boat"],["🛒","Marine Store","Parts, engines, electronics and accessories, new or used.","prod"],["🚤","Rentals & trips","Offer trips, charters and boat rentals by the hour or by the day.","rentas"],["🏪","Your business","Restaurants, marinas, mechanics, shops and marine services.","negocios"]],
   fpZero:"$0 / mo",fpGo:"List for free →",fpCta:"List your boat free",fpCta2:"Post your business",
   fpChecks:["No credit card","No fees or commissions","Private messages with buyers","In English and Spanish"],
