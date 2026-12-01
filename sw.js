@@ -1,6 +1,6 @@
 // The BuoyBoat service worker: lets the site install as an app and open offline.
 // Only same-origin GET requests are handled. Supabase and other sites go straight to the network.
-const CACHE = "buoyboat-v3";
+const CACHE = "buoyboat-v4";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
