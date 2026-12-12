@@ -114,6 +114,7 @@ nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea)
 .plan-pill{display:none!important}
 .plan-pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--sea-soft);color:var(--sea);white-space:nowrap}
 
+.usa-only .mkt{display:none!important}
 .shop-only nav button:not([data-go="tienda"]),.shop-only #navGuides,.shop-only #footGuides,.shop-only #viewBoats,.shop-only #viewRent,.shop-only #viewBiz,.shop-only #anuncios,.shop-only #planes,.shop-only #planPill{display:none!important}
 .launch{background:var(--sun);color:var(--sun-ink)}
 .launch .wrap{padding-block:9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
@@ -402,7 +403,7 @@ footer a{color:var(--muted)}
   <path d="M146 360 L236 414 L396 296" fill="none" stroke="#3CC2D1" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M104 456 q36 -20 72 0 t72 0 t72 0 t72 0 t72 0" fill="none" stroke="#3CC2D1" stroke-opacity=".45" stroke-width="12" stroke-linecap="round"/>
 </svg>
-      <span class="lw"><span><small class="the">The</small>Buoy<b>Boat</b></span><em class="sub">Botes · Repuestos · Rentas</em></span>
+      <span class="lw"><span><small class="the">The</small>Buoy<b>Boat</b></span><em class="sub" id="logoSub">Marine Store</em></span>
     </a>
     <nav aria-label="Main">
       <button data-go="barcos" data-i="navBoats">Barcos</button>
@@ -691,7 +692,7 @@ footer a{color:var(--muted)}
 
 <footer><div class="wrap">
   <nav class="foot-links" aria-label="Info">
-    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="/guides/" id="footGuides" data-i="navGuides">Guías</a>
+    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="/returns/" data-i="footReturns">Envíos y devoluciones</a><a href="/guides/" id="footGuides" data-i="navGuides">Guías</a>
     <button type="button" class="linkbtn" data-agree data-i="agreeLink" style="font-weight:500"></button>
   </nav>
   <div class="foot-social" id="footSocial" hidden></div>
@@ -739,7 +740,7 @@ const T={
   used:(a,b)=>`${a} de ${b}`,lockBoat:"Llegaste al límite de barcos de tu plan.",lockProd:"Llegaste al límite de productos de tu plan.",
   sTitle:"Título del anuncio",sType:"Tipo",sCity:"Ubicación",sPrice:"Precio (USD)",sYear:"Año",sLen:"Eslora (pies)",sEngine:"Motores",sDesc:"Descripción",sPhone:"WhatsApp de contacto",sSubmit:"Publicar barco",
   pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a todo el país",pSubmit:"Publicar producto",
-  foot:"Precios en USD.",footAbout:"Nosotros",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Consejos de capitán: filtros de combustible, revisión antes de zarpar, pintura de fondo, limpieza y más.",example:"Ejemplo",
+  foot:"Precios en USD.",footAbout:"Nosotros",footReturns:"Envíos y devoluciones",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Consejos de capitán: filtros de combustible, revisión antes de zarpar, pintura de fondo, limpieza y más.",example:"Ejemplo",
   yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
@@ -775,7 +776,7 @@ const T={
   used:(a,b)=>`${a} of ${b}`,lockBoat:"You reached your plan's boat limit.",lockProd:"You reached your plan's product limit.",
   sTitle:"Listing title",sType:"Type",sCity:"Location",sPrice:"Price (USD)",sYear:"Year",sLen:"Length (ft)",sEngine:"Engines",sDesc:"Description",sPhone:"Contact WhatsApp",sSubmit:"Publish boat",
   pTitleL:"Product name",pCat:"Category",pShipL:"I ship nationwide",pSubmit:"Publish product",
-  foot:"Prices in USD.",footAbout:"About us",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Captain's tips: fuel filters, pre-departure checklist, bottom paint, boat care and more.",example:"Sample",
+  foot:"Prices in USD.",footAbout:"About us",footReturns:"Shipping & returns",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Captain's tips: fuel filters, pre-departure checklist, bottom paint, boat care and more.",example:"Sample",
   yr:"Year",len:"Length",eng:"Engines",hrs:"Engine hours",loc:"Location",typ:"Type",cat:"Category",cnd:"Condition",shp:"Ships",yes:"Yes",no:"No",
   contactTitle:"Contact the seller",copy:"Copy number",copied:"Number copied",offerPh:"Your offer in USD",offerBtn:"Send offer",
   offerSent:v=>`$${v} offer ready. Send it to the seller on WhatsApp.`,activated:p=>`${p} activated`,published:"Listing published",close:"Close",yours:"Your listing"}
@@ -783,7 +784,10 @@ const T={
 // Active market, chosen with the 🇻🇪 / 🇺🇸 selector in the header and remembered per visitor (localStorage "bb_market").
 // "vz" = Venezuela (the original site, unchanged). "mia" = USA (Miami / South Florida, English first).
 // Links: thebuoyboat.com/?country=us opens USA, ?country=ve opens Venezuela. First visit: US time zone -> USA, anywhere else -> Venezuela.
-const MARKET=(()=>{let m=null;
+// USA-ONLY SWITCH: true = the site always opens in USA (South Florida) mode and the VE/USA selector is hidden.
+// To bring back the Venezuela option, change true to false.
+const USA_ONLY=true;
+const MARKET=(()=>{if(USA_ONLY)return "mia";let m=null;
  try{const q=(new URLSearchParams(location.search).get("country")||"").toLowerCase();if(q==="us"||q==="usa")m="mia";else if(q==="ve"||q==="vz")m="vz";
   if(m)localStorage.setItem("bb_market",JSON.stringify(m));else m=JSON.parse(localStorage.getItem("bb_market")||"null")}catch(e){}
  if(m!=="mia"&&m!=="vz"){let tz="";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
@@ -954,6 +958,8 @@ function renderUSA(){
  const m=document.querySelector('meta[name="description"]');if(m)m.content=S.lang==="es"?"Compra y vende botes, yates, motores y repuestos marinos en Miami, Fort Lauderdale, los Cayos y Palm Beach. Guías náuticas gratis.":"Buy and sell boats, yachts, engines and marine parts in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. Free boating guides.";
  document.body.classList.add("us");$("#navGuides").hidden=false}
 function render(){
+ if(USA_ONLY)document.body.classList.add("usa-only");
+ $("#logoSub").textContent=SHOP_ONLY?"Marine Store":"Botes · Repuestos · Rentas";
  if(SHOP_ONLY){document.body.classList.add("shop-only");if(location.hash!=="#tienda")try{history.replaceState(null,"",location.pathname+location.search+"#tienda")}catch(e){location.hash="tienda"}}
  document.documentElement.lang=S.lang;
  $$("[data-i]").forEach(el=>{const v=t(el.dataset.i);if(typeof v==="string")el.innerHTML=v});
@@ -1006,7 +1012,7 @@ function renderSell(){
  const L=limits(),nb=myBoats().length,np=myProds().length,isB=S.sell==="boat";
  $("#sellH").textContent=isB?t("sellTB"):t("sellTP");
  renderLive();
- $("#usage").innerHTML=`<span>${L.admin?"⭐ Admin":planName()}</span><span>${t("boatsW")}: <strong>${L.admin?nb+" · ∞":t("used")(nb,L.b)}</strong></span><span>${t("prodsW")}: <strong>${L.admin?np+" · ∞":t("used")(np,L.p)}</strong></span>`;
+ $("#usage").innerHTML=`<span>${L.admin?"⭐ Admin":planName()}</span>${SHOP_ONLY?"":`<span>${t("boatsW")}: <strong>${L.admin?nb+" · ∞":t("used")(nb,L.b)}</strong></span>`}<span>${t("prodsW")}: <strong>${L.admin?np+" · ∞":t("used")(np,L.p)}</strong></span>`;
  const needAcct=LIVE.on&&(LIVE.sb?!sellerOK():!LIVE.me),full=needAcct||(!S.edit&&(isB?nb>=L.b:np>=L.p));
  $("#sellLock").hidden=!full;$("#lockTxt").textContent=needAcct?(LIVE.uid?t("needReg"):t("needAcct")):isB?t("lockBoat"):t("lockProd");
  const lb=$("#sellLock .btn");if(needAcct){lb.removeAttribute("data-go");lb.id="lockAcct";lb.textContent=LIVE.uid?t("regFinish"):t("signUp")}else{lb.dataset.go="planes";lb.id="";lb.textContent=t("seePlans")}
