@@ -229,6 +229,8 @@ body.us .trustbar{display:none}
 .qr-btn{font-weight:700;letter-spacing:.03em}
 .qrbox{display:grid;gap:14px;justify-items:center;text-align:center}.qrbox img{width:min(280px,70vw);height:auto;background:#fff;padding:10px;border-radius:12px;border:1px solid var(--line)}
 .ship{font-size:12px;font-weight:600;color:var(--good)}
+.ppbox{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px;background:var(--surface)}
+.ppbox small{color:var(--muted)}
 .example{font-size:11px;color:var(--muted);font-style:italic}
 .empty{grid-column:1/-1;padding:40px;text-align:center;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:14px}
 
@@ -829,6 +831,11 @@ const FREE_LAUNCH=true;
 // STORE-ONLY SWITCH: true = only the Tienda Marina is shown; boats for sale, rentals, businesses, ads, plans and favorites are hidden (not deleted).
 // To bring the whole site back, change true to false.
 const SHOP_ONLY=true;
+// PAYPAL "BUY" BUTTON: shown only on products posted by the accounts listed in sellerIds (your own store account).
+// clientId = PayPal Business > developer.paypal.com > Apps & Credentials > Live > Client ID (public, safe to put here).
+// sellerIds = your account's User UID from Supabase > Authentication > Users. Leave either empty to hide the button.
+const PAYPAL={clientId:"",sellerIds:[]};
+const canPay=p=>!!(PAYPAL.clientId&&p&&!p.sample&&p.sid&&PAYPAL.sellerIds.includes(p.sid)&&p.price>0);
 const SAMPLE=[
  ["Sea Ray SLX 280","lancha","miami-beach",149000,2021,28,"1x Mercury 350 HP",180,"#FFFFFF","#0F7C8C"],
  ["Boston Whaler 330 Outrage","pesca","coconut-grove",389000,2022,33,"3x Mercury 300 HP",240,"#F4F1E8","#1D3A5C"],
@@ -946,7 +953,7 @@ function prodCard(p){
  return `<article class="card"><div class="pic" data-popen="${p.id}" title="${esc(ptitle(p))}">${picOf(p)||prodSVG(p)}<span class="badge ${c.r}">${badgeTxt(c)}</span><span class="cond ${p.cond}">${t("conds")[p.cond]}</span></div>
   <button class="body" data-popen="${p.id}"><h3>${esc(ptitle(p))}</h3>
    <span class="buy-row"><span class="price">${fmt(p.price)}</span><small>${t("buyNow")} · ${t("orOffer")}</small></span>
-   ${psShort(p)?`<span class="specs">${esc(psShort(p))}</span>`:""}<span class="loc">📍 ${c.n}</span>${dv(p)!=="pickup"?`<span class="ship">✓ ${t("delivs")[dv(p)]}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
+   ${psShort(p)?`<span class="specs">${esc(psShort(p))}</span>`:""}<span class="loc">📍 ${c.n}</span>${dv(p)!=="pickup"?`<span class="ship">✓ ${t("delivs")[dv(p)]}</span>`:""}${canPay(p)?`<span class="ship">🔒 ${t("ppBadge")}</span>`:""}<span class="example">${ownerTag(p)}</span></button></article>`;
 }
 function adCard(a,mine){return `<div class="ad"><span class="lbl">${t("adLbl")}${mine?"":" · "+t("example")}</span><h3>${esc(a.n)}</h3><p>${esc(typeof a.m==="string"?a.m:a.m[S.lang])}</p><span class="loc">📍 ${esc(a.c)}</span><span class="tel">${esc(a.p)}</span></div>`}
 
@@ -1075,8 +1082,8 @@ function openProd(id){
   <div class="row"><h3>${esc(ptitle(p))}</h3><span class="price" style="font-size:24px">${fmt(p.price)}</span></div>
   <div class="spec-table"><div><span>${t("cat")}</span><strong>${t("cats")[p.cat]}</strong></div><div><span>${t("cnd")}</span><strong>${t("conds")[p.cond]}</strong></div>${psRows(p)}
    <div><span>${t("loc")}</span><strong>${c.n}</strong></div><div><span>${t("pDelivL")}</span><strong>${t("delivs")[dv(p)]}</strong></div>${p.brand?`<div><span>${t("pBrandS")}</span><strong>${esc(p.brand)}</strong></div>`:""}${p.part?`<div><span>${t("pPartS")}</span><strong>${esc(p.part)}</strong></div>`:""}<div><span>${t("pQtyS")}</span><strong>${p.qty||1}</strong></div>${p.neg?`<div><span>${t("sPrice")}</span><strong>${t("pNegS")}</strong></div>`:""}</div>
-  ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${contactBlock(p.phone,true,ptitle(p),p,"p")}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
- $("#scrim").hidden=false;$("#modal .close").focus();
+  ${p.desc?`<p style="margin:0">${esc(p.desc)}</p>`:""}${canPay(p)?`<div class="ppbox"><strong>${t("ppBuy")}</strong><div id="ppBtns"></div><small>${t("ppNote")} <a href="/returns/" target="_blank">${t("footReturns")}</a></small></div>`:""}${contactBlock(p.phone,true,ptitle(p),p,"p")}${p.sample?`<span class="example">${t("example")}</span>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap">${editBtn(p,"products")}${delBtn(p,"products")}</div></div>`;
+ $("#scrim").hidden=false;$("#modal .close").focus();if(canPay(p))ppRender(p);
 }
 function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
@@ -2329,6 +2336,20 @@ if(FREE_LAUNCH){
  document.addEventListener("click",e=>{const b=e.target.closest("[data-fp]");if(!b)return;const k=b.dataset.fp;
   if(k==="boat"&&$("#sellBoatBtn"))$("#sellBoatBtn").click();else if(k==="prod"&&$("#sellProdBtn"))$("#sellProdBtn").click();else go(k==="boat"||k==="prod"?"vender":k)});
 }
+// ---- PayPal "Buy" button (see PAYPAL near the top). The PayPal script loads only when a payable product is opened.
+Object.assign(T.es,{ppBadge:"Compra segura con PayPal",ppBuy:"Compra ahora con PayPal o tarjeta",ppNote:"Pago seguro procesado por PayPal. Te enviaremos la confirmación y el número de rastreo por correo.",ppThanks:"¡Gracias por tu compra! Te escribiremos por correo con los detalles del envío.",ppErr:"No se pudo completar el pago. Inténtalo de nuevo o escríbenos.",ppLoadErr:"No se pudo cargar PayPal. Revisa tu conexión."});
+Object.assign(T.en,{ppBadge:"Secure checkout with PayPal",ppBuy:"Buy now with PayPal or card",ppNote:"Secure payment processed by PayPal. We will email your confirmation and tracking number.",ppThanks:"Thank you for your purchase! We will email you the shipping details.",ppErr:"The payment could not be completed. Please try again or contact us.",ppLoadErr:"PayPal could not load. Check your connection."});
+let ppJS=null;
+function ppLoad(){if(window.paypal)return Promise.resolve(window.paypal);if(ppJS)return ppJS;
+ ppJS=new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="https://www.paypal.com/sdk/js?client-id="+encodeURIComponent(PAYPAL.clientId)+"&currency=USD&intent=capture";
+  sc.onload=()=>window.paypal?ok(window.paypal):no();sc.onerror=()=>{ppJS=null;no()};document.head.appendChild(sc)});return ppJS}
+function ppRender(p){const box=$("#ppBtns");if(!box)return;
+ ppLoad().then(pp=>{if(!document.body.contains(box))return;
+  pp.Buttons({style:{layout:"vertical",shape:"rect",label:"buynow"},
+   createOrder:(d,a)=>a.order.create({intent:"CAPTURE",purchase_units:[{description:sstr(ptitle(p),120),custom_id:sstr(p.id,120),amount:{currency_code:"USD",value:Number(p.price).toFixed(2)}}]}),
+   onApprove:(d,a)=>a.order.capture().then(()=>{$("#scrim").hidden=true;toast(t("ppThanks"))}).catch(()=>toast(t("ppErr"))),
+   onError:()=>toast(t("ppErr"))}).render(box).catch(()=>{})
+ }).catch(()=>{box.textContent=t("ppLoadErr")})}
 // ---- Store only (SHOP_ONLY): texts for the launch strip and the browser tab while boats are hidden.
 if(SHOP_ONLY){
  Object.assign(T.es,{launchTxt:"¡GRATIS! Publica tus repuestos, motores, electrónica y accesorios marinos sin pagar nada, por tiempo limitado.",shopTitleDoc:"The BuoyBoat · Tienda Marina: repuestos, motores y accesorios"});
