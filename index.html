@@ -114,6 +114,7 @@ nav a.navlink{padding:8px 9px;border-radius:8px;font-weight:700;color:var(--sea)
 .plan-pill{display:none!important}
 .plan-pill{font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--sea-soft);color:var(--sea);white-space:nowrap}
 
+.shop-only nav button:not([data-go="tienda"]),.shop-only #navGuides,.shop-only #footGuides,.shop-only #viewBoats,.shop-only #viewRent,.shop-only #viewBiz,.shop-only #anuncios,.shop-only #planes,.shop-only #planPill{display:none!important}
 .launch{background:var(--sun);color:var(--sun-ink)}
 .launch .wrap{padding-block:9px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;font-weight:600}
 .launch b{font-family:var(--f-display);font-size:13px;letter-spacing:.06em;text-transform:uppercase;background:var(--sun-ink);color:var(--sun);padding:2px 8px;border-radius:5px}
@@ -821,6 +822,9 @@ const badgeTxt=c=>c.r==="mia"?(t("zones")[c.z]||"Florida"):(t("zones")[c.z]||"Ve
 const PRICE={pop:5.99,boat:2.5,prod:1.5};
 // LAUNCH SWITCH: true = listing is free (no plans, no paywall). To start charging again, change true to false.
 const FREE_LAUNCH=true;
+// STORE-ONLY SWITCH: true = only the Tienda Marina is shown; boats for sale, rentals, businesses, ads, plans and favorites are hidden (not deleted).
+// To bring the whole site back, change true to false.
+const SHOP_ONLY=true;
 const SAMPLE=[
  ["Sea Ray SLX 280","lancha","miami-beach",149000,2021,28,"1x Mercury 350 HP",180,"#FFFFFF","#0F7C8C"],
  ["Boston Whaler 330 Outrage","pesca","coconut-grove",389000,2022,33,"3x Mercury 300 HP",240,"#F4F1E8","#1D3A5C"],
@@ -950,6 +954,7 @@ function renderUSA(){
  const m=document.querySelector('meta[name="description"]');if(m)m.content=S.lang==="es"?"Compra y vende botes, yates, motores y repuestos marinos en Miami, Fort Lauderdale, los Cayos y Palm Beach. Guías náuticas gratis.":"Buy and sell boats, yachts, engines and marine parts in Miami, Fort Lauderdale, the Florida Keys and Palm Beach. Free boating guides.";
  document.body.classList.add("us");$("#navGuides").hidden=false}
 function render(){
+ if(SHOP_ONLY){document.body.classList.add("shop-only");if(location.hash!=="#tienda")try{history.replaceState(null,"",location.pathname+location.search+"#tienda")}catch(e){location.hash="tienda"}}
  document.documentElement.lang=S.lang;
  $$("[data-i]").forEach(el=>{const v=t(el.dataset.i);if(typeof v==="string")el.innerHTML=v});
  $$("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
@@ -957,6 +962,7 @@ function render(){
  $("#lang-es").setAttribute("aria-pressed",S.lang==="es");$("#lang-en").setAttribute("aria-pressed",S.lang==="en");
  $$("[data-mkt]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.mkt===MARKET));
  if(MARKET==="mia")renderUSA();
+ if(SHOP_ONLY)document.title=t("shopTitleDoc");
  $("#wvLead").textContent=t(MARKET==="mia"?"wvLeadUS":"wvLeadVE");
  $("#planPill").textContent=LIVE.owner?"⭐ Admin":planName();
  const shop=location.hash==="#tienda",rentV=location.hash==="#rentas",biz=location.hash==="#negocios",rent=rentV||biz;
@@ -1069,6 +1075,7 @@ function openProd(id){
 function toast(m){const el=$("#toast");el.textContent=m;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2600)}
 const smooth=()=>matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth";
 function go(w){
+ if(SHOP_ONLY&&["barcos","favoritos","rentas","negocios","planes","anuncios","olas"].includes(w))w="tienda";
  if(w==="rentas"){if(location.hash!=="#rentas")location.hash="rentas";else render();window.scrollTo({top:0,behavior:smooth()});return}
  if(w==="negocios"){if(location.hash!=="#negocios")location.hash="negocios";else render();window.scrollTo({top:0,behavior:smooth()});return}
  if(w==="tienda"){if(location.hash!=="#tienda")location.hash="tienda";else render();window.scrollTo({top:0,behavior:smooth()});return}
@@ -1253,7 +1260,7 @@ function toggleMenu(){const m=$("#acctMenu"),b=$("#acctBtn");if(!m)return;if(!m.
  const nm=(LIVE.me&&LIVE.me.name)||(LIVE.priv&&LIVE.priv.full_name)||"";
  const it=(k,l)=>`<button type="button" role="menuitem" data-menu="${k}">${l}</button>`;
  m.innerHTML=`<div class="mh">${t("mHi")}${nm?`, <b>${esc(sstr(nm,40))}</b>`:""}</div>`+
-  it("sum",t("mSum"))+it("msgs",t("mMsgs")+(unreadN()?` <span class="mbadge">${unreadN()}</span>`:""))+it("list",t("mList"))+it("sell",t("mSell"))+it("fav",t("mFav"))+it("plans",t("mPlans"))+
+  it("sum",t("mSum"))+it("msgs",t("mMsgs")+(unreadN()?` <span class="mbadge">${unreadN()}</span>`:""))+it("list",t("mList"))+it("sell",t("mSell"))+(SHOP_ONLY?"":it("fav",t("mFav"))+it("plans",t("mPlans")))+
   "<hr>"+it("info",t("mInfo"))+it("notif","🔔 "+t("mNotif"))+(LIVE.sb?it("out",t("logout")):"");
  m.hidden=false;b.setAttribute("aria-expanded","true");const f=m.querySelector("button");if(f)f.focus()}
 async function doMenu(k){
@@ -2315,6 +2322,11 @@ if(FREE_LAUNCH){
  $("#planes").classList.add("free-launch");
  document.addEventListener("click",e=>{const b=e.target.closest("[data-fp]");if(!b)return;const k=b.dataset.fp;
   if(k==="boat"&&$("#sellBoatBtn"))$("#sellBoatBtn").click();else if(k==="prod"&&$("#sellProdBtn"))$("#sellProdBtn").click();else go(k==="boat"||k==="prod"?"vender":k)});
+}
+// ---- Store only (SHOP_ONLY): texts for the launch strip and the browser tab while boats are hidden.
+if(SHOP_ONLY){
+ Object.assign(T.es,{launchTxt:"¡GRATIS! Publica tus repuestos, motores, electrónica y accesorios marinos sin pagar nada, por tiempo limitado.",shopTitleDoc:"The BuoyBoat · Tienda Marina: repuestos, motores y accesorios"});
+ Object.assign(T.en,{launchTxt:"FREE! List your marine parts, engines, electronics and accessories at no cost, for a limited time.",shopTitleDoc:"The BuoyBoat · Marine Store: parts, engines and accessories"});
 }
 function renderFreePromo(){
  $("#plans").style.display="block";
