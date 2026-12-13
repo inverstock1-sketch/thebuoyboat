@@ -84,7 +84,7 @@ button:disabled{cursor:not-allowed;opacity:.55}
 nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
 nav button{background:none;border:0;padding:8px 7px;border-radius:8px;font-weight:600;color:var(--muted)}
 nav button:hover,nav button[aria-current="true"]{color:var(--ink);background:var(--chip)}
-nav button.shop{color:var(--accent)}
+nav button.shop{color:var(--accent)}.navlink.morenav{color:var(--accent)}
 nav button.rentnav{color:#0F7C8C;font-weight:700}
 .rentHero{background:linear-gradient(180deg,#D9F2EF,var(--bg))}
 nav button.biznav{color:#C2410C;font-weight:700}
@@ -414,6 +414,7 @@ footer a{color:var(--muted)}
       <button data-go="negocios" class="biznav" data-i="navBiz">Publica Tu Negocio</button>
       <button data-go="planes" data-i="navPlans">Planes</button>
       <button data-go="favoritos" data-i="navFav">Favoritos</button>
+      <a class="navlink morenav" href="https://tienda.thebuoyboat.com" id="navMore" data-i="navMore">Otros productos marinos</a>
       <a class="navlink" href="/guides/" id="navGuides" data-i="navGuides" hidden>Guides</a>
     </nav>
     <span class="plan-pill" id="planPill"></span>
@@ -694,7 +695,7 @@ footer a{color:var(--muted)}
 
 <footer><div class="wrap">
   <nav class="foot-links" aria-label="Info">
-    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="/returns/" data-i="footReturns">Envíos y devoluciones</a><a href="/guides/" id="footGuides" data-i="navGuides">Guías</a>
+    <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="https://tienda.thebuoyboat.com" data-i="navMore">Otros productos marinos</a><a href="/returns/" data-i="footReturns">Envíos y devoluciones</a><a href="/guides/" id="footGuides" data-i="navGuides">Guías</a>
     <button type="button" class="linkbtn" data-agree data-i="agreeLink" style="font-weight:500"></button>
   </nav>
   <div class="foot-social" id="footSocial" hidden></div>
@@ -742,7 +743,7 @@ const T={
   used:(a,b)=>`${a} de ${b}`,lockBoat:"Llegaste al límite de barcos de tu plan.",lockProd:"Llegaste al límite de productos de tu plan.",
   sTitle:"Título del anuncio",sType:"Tipo",sCity:"Ubicación",sPrice:"Precio (USD)",sYear:"Año",sLen:"Eslora (pies)",sEngine:"Motores",sDesc:"Descripción",sPhone:"WhatsApp de contacto",sSubmit:"Publicar barco",
   pTitleL:"Nombre del producto",pCat:"Categoría",pShipL:"Hago envíos a todo el país",pSubmit:"Publicar producto",
-  foot:"Precios en USD.",footAbout:"Nosotros",footReturns:"Envíos y devoluciones",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Consejos de capitán: filtros de combustible, revisión antes de zarpar, pintura de fondo, limpieza y más.",example:"Ejemplo",
+  foot:"Precios en USD.",footAbout:"Nosotros",footReturns:"Envíos y devoluciones",footContact:"Contacto",footTerms:"Términos",footPrivacy:"Privacidad",navMore:"Otros productos marinos",navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Consejos de capitán: filtros de combustible, revisión antes de zarpar, pintura de fondo, limpieza y más.",example:"Ejemplo",
   yr:"Año",len:"Eslora",eng:"Motores",hrs:"Horas de motor",loc:"Ubicación",typ:"Tipo",cat:"Categoría",cnd:"Condición",shp:"Hace envíos",yes:"Sí",no:"No",
   contactTitle:"Contactar al vendedor",copy:"Copiar número",copied:"Número copiado",offerPh:"Tu oferta en USD",offerBtn:"Enviar oferta",
   offerSent:v=>`Oferta de $${v} lista. Envíala al vendedor por WhatsApp.`,activated:p=>`${p} activado`,published:"Anuncio publicado",close:"Cerrar",yours:"Tu anuncio"},
@@ -778,7 +779,7 @@ const T={
   used:(a,b)=>`${a} of ${b}`,lockBoat:"You reached your plan's boat limit.",lockProd:"You reached your plan's product limit.",
   sTitle:"Listing title",sType:"Type",sCity:"Location",sPrice:"Price (USD)",sYear:"Year",sLen:"Length (ft)",sEngine:"Engines",sDesc:"Description",sPhone:"Contact WhatsApp",sSubmit:"Publish boat",
   pTitleL:"Product name",pCat:"Category",pShipL:"I ship nationwide",pSubmit:"Publish product",
-  foot:"Prices in USD.",footAbout:"About us",footReturns:"Shipping & returns",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Captain's tips: fuel filters, pre-departure checklist, bottom paint, boat care and more.",example:"Sample",
+  foot:"Prices in USD.",footAbout:"About us",footReturns:"Shipping & returns",footContact:"Contact",footTerms:"Terms",footPrivacy:"Privacy",navMore:"More marine products",navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Captain's tips: fuel filters, pre-departure checklist, bottom paint, boat care and more.",example:"Sample",
   yr:"Year",len:"Length",eng:"Engines",hrs:"Engine hours",loc:"Location",typ:"Type",cat:"Category",cnd:"Condition",shp:"Ships",yes:"Yes",no:"No",
   contactTitle:"Contact the seller",copy:"Copy number",copied:"Number copied",offerPh:"Your offer in USD",offerBtn:"Send offer",
   offerSent:v=>`$${v} offer ready. Send it to the seller on WhatsApp.`,activated:p=>`${p} activated`,published:"Listing published",close:"Close",yours:"Your listing"}
@@ -803,14 +804,14 @@ const TUS={
   zones:{miami:"Miami-Dade",broward:"Broward",keys:"Florida Keys",palm:"Palm Beach"},
   rentTitle:'Alquiler de <em>botes y paseos</em> en el Sur de Florida',
   rentSub:"Paseos por la Bahía de Biscayne, los sandbars, los Cayos y la Intracostal: elige la embarcación, cuántos van, el destino, qué incluye y el precio. Reserva directo con el capitán.",
-  navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Filtros Racor, revisión antes de zarpar, pintura de fondo, huracanes en Florida y más."},
+  navMore:"Otros productos marinos",navGuides:"Guías",gsideT:"Guías náuticas gratis",gsideS:"Filtros Racor, revisión antes de zarpar, pintura de fondo, huracanes en Florida y más."},
  en:{heroTitle:'Buy and sell <em>boats, yachts and marine parts</em> in Miami and South Florida',
   heroSub:"The bilingual marine marketplace for Miami, Fort Lauderdale, the Florida Keys and Palm Beach: boats, yachts, engines, parts and services. List for free and talk straight to the seller by private message.",
   regAll:"All of South Florida",anyRegion:"All of South Florida",zMia:"Miami-Dade",zBro:"Fort Lauderdale / Broward",zKeys:"Florida Keys",zPalm:"Palm Beach",
   zones:{miami:"Miami-Dade",broward:"Broward",keys:"Florida Keys",palm:"Palm Beach"},
   rentTitle:'Boat <em>rentals and trips</em> in South Florida',
   rentSub:"Trips on Biscayne Bay, the sandbars, the Florida Keys and the Intracoastal: pick the boat, how many people, where to go, what's included and the price. Book straight with the captain.",
-  navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Racor filters, pre-departure checklist, bottom paint, Florida hurricane prep and more."}};
+  navMore:"More marine products",navGuides:"Guides",gsideT:"Free boating guides",gsideS:"Racor filters, pre-departure checklist, bottom paint, Florida hurricane prep and more."}};
 const REGS=()=>MARKET==="mia"?[["all","regAll"],["miami","zMia"],["broward","zBro"],["keys","zKeys"],["palm","zPalm"]]:[["all","regAll"],["oriente","zOri"],["insular","zIns"],["centro","zCen"],["occidente","zOcc"]];
 const CITIES=[
  {id:"miami",r:"mia",z:"miami",n:"Miami, FL"},{id:"miami-beach",r:"mia",z:"miami",n:"Miami Beach, FL"},{id:"coconut-grove",r:"mia",z:"miami",n:"Coconut Grove, FL"},{id:"key-biscayne",r:"mia",z:"miami",n:"Key Biscayne, FL"},
