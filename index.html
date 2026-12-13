@@ -144,6 +144,65 @@ body.us .trustbar{display:none}
 .regions,.cats{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:600;font-size:14px;color:var(--muted)}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+/* Store front (Tienda) */
+.sf-catbar{background:#0B2540;color:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.sf-cats{flex-wrap:nowrap;overflow-x:auto;gap:2px;padding-block:4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.sf-cats::-webkit-scrollbar{display:none}
+.sf-cats .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:7px;background:transparent;border:0;border-radius:8px;color:#D6E3EE;padding:9px 12px;font-size:14px;white-space:nowrap}
+.sf-cats .chip svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.85}
+.sf-cats .chip:hover{background:rgba(255,255,255,.08);color:#fff}
+.sf-cats .chip[aria-pressed="true"]{background:var(--accent);color:#fff}
+.sf-search{background:var(--surface);border-bottom:1px solid var(--line)}
+.sf-search .wrap{padding-block:14px}
+.sf-form{display:flex;align-items:stretch;border:2px solid var(--accent);border-radius:12px;overflow:hidden;background:var(--surface);max-width:none}
+.sf-form select{border:0;border-right:1px solid var(--line);background:var(--chip);color:var(--ink);font:600 14px var(--f-body);padding:0 12px;max-width:200px;border-radius:0}
+.sf-form input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink);font-size:17px;padding:15px 16px;outline:0}
+.sf-form .btn{border-radius:0;padding:0 26px;display:inline-flex;align-items:center;gap:8px;font-size:16px}
+.sf-form .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+@media (max-width:640px){.sf-form select{display:none}.sf-form .btn{padding:0 16px}.sf-form .btn span{display:none}.sf-form input{font-size:16px;padding:13px 14px}}
+.hero.sf-hero{background:var(--bg);border-bottom:0}
+.sf-hero .wrap{padding-block:20px 8px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:16px}
+@media (max-width:820px){.sf-hero .wrap{grid-template-columns:1fr}}
+.sf-promo{position:relative;overflow:hidden;border-radius:18px;padding:30px 30px 28px;background:linear-gradient(120deg,#0B2540 0%,#0F4C6B 55%,#0F7C8C 100%);color:#fff;display:grid;gap:12px;align-content:center;min-height:300px}
+.sf-promo h1{color:#fff;font-size:clamp(26px,3.4vw,42px);max-width:16ch;position:relative;z-index:1}
+.sf-promo h1 em{color:#FFB37A}
+.sf-promo p{color:#CFE0EC;max-width:52ch;font-size:15px;position:relative;z-index:1}
+.sf-kicker{justify-self:start;background:var(--sun);color:var(--sun-ink);font:800 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:6px;position:relative;z-index:1}
+.sf-ctas{display:flex;gap:10px;flex-wrap:wrap;margin-top:4px;position:relative;z-index:1}
+.sf-ctas .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.45)}
+.sf-art{position:absolute;right:-10px;bottom:-6px;width:min(46%,340px);fill:none;stroke:rgba(255,255,255,.16);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:640px){.sf-promo{padding:22px 20px;min-height:0}.sf-art{width:60%;opacity:.7}}
+.sf-side{display:grid;gap:16px}
+@media (max-width:820px){.sf-side{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.sf-side{gap:10px}.sf-tile{min-height:104px;padding:14px 40px 14px 14px;border-radius:14px}.sf-tile b{font-size:16px}.sf-tile small{font-size:12.5px}.sf-tile .sf-arrow{right:10px;bottom:10px;width:24px;height:24px}}
+.sf-tile{position:relative;display:grid;align-content:end;gap:4px;text-align:left;text-decoration:none;border:0;border-radius:18px;padding:22px 48px 20px 22px;min-height:142px;cursor:pointer;font:inherit;overflow:hidden}
+.sf-tile b{font:800 20px/1.15 var(--f-display)}
+.sf-tile small{font-size:14px;opacity:.85}
+.sf-tile .sf-arrow{position:absolute;right:16px;bottom:16px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);color:#0B2540;font-weight:800}
+.sf-t1{background:linear-gradient(135deg,#E8590C,#F08A3C);color:#fff}
+.sf-t2{background:linear-gradient(135deg,#FFD23F,#FFE58A);color:#1B1B1B}
+.sf-tile:hover{filter:brightness(1.05)}
+.sf-perks .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-block:12px}
+@media (max-width:900px){.sf-perks .wrap{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(220px,1fr);overflow-x:auto;scrollbar-width:none}}
+.sf-perks .wrap>div{display:flex;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sf-perks svg{flex:0 0 26px;width:26px;height:26px;fill:none;stroke:var(--sea);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sf-perks b{display:block;font-size:14px;line-height:1.2}.sf-perks small{color:var(--muted);font-size:12.5px}
+.sf-sec .wrap{padding-block:16px 6px}
+.sf-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.sf-head h2{font:800 clamp(20px,2.2vw,26px) var(--f-display);margin:0}.sf-head small{color:var(--muted)}
+.sf-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.sf-ctile{display:grid;justify-items:center;gap:10px;padding:18px 10px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;cursor:pointer;font:inherit;color:var(--ink);transition:transform .15s,box-shadow .15s,border-color .15s}
+.sf-ctile:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--accent)}
+.sf-ctile i{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--sea-soft);color:var(--sea)}
+.sf-ctile i svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.sf-ctile b{font-size:14.5px;text-align:center;line-height:1.2}.sf-ctile small{color:var(--muted);font-size:12.5px;margin-top:-6px}
+@media (max-width:480px){.sf-tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sf-ctile{padding:12px 4px 10px}.sf-ctile i{width:48px;height:48px}.sf-ctile i svg{width:26px;height:26px}.sf-ctile b{font-size:12.5px}.sf-ctile small{display:none}}
+.sf-brands{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.sf-brand{height:64px;display:grid;place-items:center;background:var(--surface);border:1px solid var(--line);border-radius:12px;font:800 17px var(--f-display);letter-spacing:.02em;color:var(--ink);cursor:pointer;text-transform:uppercase}
+.sf-brand:hover{border-color:var(--accent);color:var(--accent)}
+.sf-brand[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+@media (max-width:480px){.sf-brands{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.sf-brand{height:46px;font-size:12.5px}}
+#viewShop .main .wrap{padding-top:12px}
 .stats{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
 .stats strong{font-family:var(--f-mono);color:var(--ink);font-size:15px;display:block}
 
@@ -489,18 +548,45 @@ footer a{color:var(--muted)}
 
 <!-- SHOP VIEW -->
 <div id="viewShop" hidden>
-<section class="hero shopHero">
-  <div class="wrap">
+<!-- STORE FRONT (store-style header: category bar, big search, promo banner, category tiles, featured brands) -->
+<div class="sf-catbar"><div class="wrap"><div class="cats sf-cats" id="cats" role="group" aria-label="Categories"></div></div></div>
+<section class="sf-search"><div class="wrap">
+  <form class="sf-form" id="shopSearch" role="search">
+    <select id="pqCat" aria-label="Category"></select>
+    <input id="pq" type="search" data-ph="shopPh" aria-label="Search products" autocomplete="off">
+    <button class="btn" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span data-i="searchBtn">Buscar</span></button>
+  </form>
+</div></section>
+<section class="hero shopHero sf-hero"><div class="wrap">
+  <div class="sf-promo">
+    <span class="sf-kicker" data-i="sfKicker">Equípate para navegar</span>
     <h1 data-i="shopTitle">La tienda náutica: <em>accesorios, repuestos y surplus</em></h1>
     <p data-i="shopSub"></p>
-    <form class="search" id="shopSearch">
-      <input id="pq" type="search" data-ph="shopPh" aria-label="Search products">
-      <button class="btn" type="submit" data-i="searchBtn">Buscar</button>
-    </form>
-    <div class="cats" id="cats" role="group" aria-label="Categories"></div>
-    <button class="btn" type="button" id="sellProdBtn" data-i="sellProdBtn" style="margin-top:12px;width:auto;justify-self:start;align-self:start;display:inline-flex">+ Publica tu producto</button>
+    <div class="sf-ctas">
+      <button class="btn" type="button" id="sfShopNow" data-i="sfShopNow">Ver productos</button>
+      <button class="btn ghost" type="button" id="sellProdBtn" data-i="sellProdBtn">+ Publica tu producto</button>
+    </div>
+    <svg class="sf-art" viewBox="0 0 200 120" aria-hidden="true"><path d="M20 92 q20-12 40 0 t40 0 t40 0 t40 0" /><path d="M20 106 q20-12 40 0 t40 0 t40 0 t40 0" opacity=".5"/><path d="M98 14v62M98 18l46 50H98M94 24 58 68h36" /><path d="M50 78h104l-14 14H64z"/></svg>
   </div>
-</section>
+  <div class="sf-side">
+    <button type="button" class="sf-tile sf-t1" data-cat="surplus" data-sfgo="1"><b data-i="sfT1">Surplus y liquidación</b><small data-i="sfT1s">Piezas nuevas y usadas a buen precio</small><span class="sf-arrow">→</span></button>
+    <a class="sf-tile sf-t2" href="/returns/"><b data-i="sfT2">Envíos y devoluciones</b><small data-i="sfT2s">Lee nuestra política de 30 días</small><span class="sf-arrow">→</span></a>
+  </div>
+</div></section>
+<div class="sf-perks"><div class="wrap">
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span><b data-i="sfP1">Envíos en EE. UU.</b><small data-i="sfP1s">Desde el Sur de Florida</small></span></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg><span><b data-i="sfP2">Devoluciones en 30 días</b><small data-i="sfP2s">Según nuestra política</small></span></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span><b data-i="sfP3">Atención en español e inglés</b><small data-i="sfP3s">Escríbenos por mensaje</small></span></div>
+  <div><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></svg><span><b data-i="sfP4">Compra protegida</b><small data-i="sfP4s">Tus datos no se comparten</small></span></div>
+</div></div>
+<section class="sf-sec"><div class="wrap">
+  <div class="sf-head"><h2 data-i="sfCatsH">Compra por categoría</h2></div>
+  <div class="sf-tiles" id="sfTiles"></div>
+</div></section>
+<section class="sf-sec sf-brands-sec"><div class="wrap">
+  <div class="sf-head"><h2 data-i="sfBrandsH">Marcas destacadas</h2><small data-i="sfBrandsS">Toca una marca para ver sus productos</small></div>
+  <div class="sf-brands" id="sfBrands"></div>
+</div></section>
 <section class="main">
   <div class="wrap">
     <aside class="filters" aria-label="Product filters">
@@ -990,7 +1076,8 @@ function render(){
  if(MARKET==="mia")$("#bRegs").innerHTML=REGS().map(([k,i])=>`<button class="chip" data-region="${k}" aria-pressed="false">${t(i)}</button>`).join("");
  $$("[data-region]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.region===S.region));
  // shop filters
- $("#cats").innerHTML=Object.entries(t("cats")).map(([k,v])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${v}</button>`).join("");
+ $("#cats").innerHTML=Object.entries(t("cats")).map(([k,v])=>`<button type="button" class="chip" data-cat="${k}" aria-pressed="${S.cat===k}">${sfIcon(k)}${v}</button>`).join("");
+ renderStoreFront();
  fillSelect($("#pCond"),Object.entries(t("conds")));
  fillSelect($("#pLoc"),[["",t("anyCity")],...ACITY.map(c=>[c.id,c.n])]);fillSelect($("#pDeliv"),[["all",t("anyDeliv")],...Object.entries(t("delivs"))]);fillSelect($("#pDelivIn"),Object.entries(t("delivs")));
  fillSelect($("#pSort"),[["new",t("sortNew")],["low",t("sortLow")],["high",t("sortHigh")]]);
@@ -1053,6 +1140,30 @@ function renderGrid(){
  $("#stCount").textContent=boats().length;$("#stProd").textContent=prods().length;
  $("#grid").innerHTML=list.length?list.map(boatCard).join("")+soldBtn(list,"b"):`<div class="empty">${S.view==="fav"?t("emptyFav"):t("empty")}</div>`;
 }
+// Store front: line icons per category (24x24, stroke only), featured brands, tiles
+const SF_ICON={all:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+ accesorios:'<path d="M12 4v15M8 8h8M5 13c0 4 3 6 7 6s7-2 7-6"/><circle cx="12" cy="4.5" r="1.5"/>',
+ repuestos:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>',
+ motores:'<path d="M8 3h7l2 4v6H8z"/><path d="M11 13v5M9 18h5l1 3H9M17 9h3"/>',
+ electronica:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M6 12c2-3 4-3 6 0s4 3 6 0M9 20h6M12 16v4"/>',
+ electrico:'<path d="M13 3 5 13h6l-1 8 8-10h-6z"/>',
+ seguridad:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><path d="M6.5 6.5l3 3M14.5 14.5l3 3M17.5 6.5l-3 3M9.5 14.5l-3 3"/>',
+ filtros:'<path d="M4 5h16l-6 7v6l-4 2v-8z"/>',
+ pinturas:'<rect x="4" y="3" width="13" height="6" rx="1.5"/><path d="M17 6h3v5h-8v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/>',
+ limpieza:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+ surplus:'<path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
+ otro:'<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>'};
+const sfIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SF_ICON[k]||SF_ICON.otro}</svg>`;
+const SF_BRANDS=["Yamaha","Mercury","Suzuki","Garmin","Simrad","Lowrance","Raymarine","Humminbird","Minn Kota","Racor","Interlux","Star brite"];
+function renderStoreFront(){
+ const cats=Object.entries(t("cats"));if(!$("#sfTiles"))return;
+ fillSelect($("#pqCat"),cats.map(([k,v])=>[k,k==="all"?t("sfAllCats"):v]));$("#pqCat").value=S.cat;
+ const n={};prods().forEach(p=>{if(!p.sample)n[p.cat]=(n[p.cat]||0)+1});
+ $("#sfTiles").innerHTML=cats.filter(([k])=>k!=="all").map(([k,v])=>`<button type="button" class="sf-ctile" data-cat="${k}" data-sfgo="1"><i>${sfIcon(k)}</i><b>${v}</b><small>${n[k]?t("sfItems")(n[k]):t("sfSoon")}</small></button>`).join("");
+ const q=($("#pq").value||"").trim().toLowerCase();
+ $("#sfBrands").innerHTML=SF_BRANDS.map(b=>`<button type="button" class="sf-brand" data-brand="${b}" aria-pressed="${q===b.toLowerCase()}">${b}</button>`).join("");
+}
+function sfToResults(){const m=$("#viewShop .main");if(m)m.scrollIntoView({behavior:smooth(),block:"start"})}
 function renderShop(){
  const q=$("#pq").value.trim().toLowerCase(),cond=$("#pCond").value||"all",loc=$("#pLoc").value||"",max=+$("#pMax").value||Infinity,dlv=$("#pDeliv").value||"all",sort=$("#pSort").value||"new";
  const {subF,brF}=shopSubFilters();
@@ -1109,7 +1220,9 @@ document.addEventListener("click",e=>{
  if(d.go){e.preventDefault();go(d.go);return}
  if(d.region){S.region=d.region;$("#fCity").value="";render();return}
  if(d.type){S.type=d.type;render();return}
- if(d.cat){S.cat=d.cat;renderShop();$$("[data-cat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cat===S.cat));return}
+ if(d.cat){S.cat=d.cat;renderShop();$$(".chip[data-cat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cat===S.cat));if($("#pqCat"))$("#pqCat").value=S.cat;if(d.sfgo)sfToResults();return}
+ if(d.brand){const on=$("#pq").value.trim().toLowerCase()===d.brand.toLowerCase();$("#pq").value=on?"":d.brand;S.cat="all";$("#pqCat").value="all";$$(".chip[data-cat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cat==="all"));renderShop();renderStoreFront();if(!on)sfToResults();return}
+ if(el.id==="sfShopNow"){sfToResults();return}
  if(d.fav){const i=S.favs.indexOf(d.fav);if(i>=0)S.favs.splice(i,1);else S.favs.push(d.fav);store.set("favs",S.favs);renderGrid();return}
  if(d.open){const bb=boats().find(x=>x.id===d.open);if(bb&&!bb.sample)openBoat(d.open);return}
  if(d.popen){const pp=prods().find(x=>x.id===d.popen);if(pp&&!pp.sample)openProd(d.popen);return}
@@ -1144,7 +1257,7 @@ document.addEventListener("click",e=>{
 $("#scrim").addEventListener("click",e=>{if(e.target.id==="scrim")$("#scrim").hidden=true});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")$("#scrim").hidden=true});
 $("#searchForm").addEventListener("submit",e=>{e.preventDefault();S.view="all";renderGrid();$("#viewBoats .main").scrollIntoView({behavior:smooth()})});
-$("#shopSearch").addEventListener("submit",e=>{e.preventDefault();renderShop();$("#viewShop .main").scrollIntoView({behavior:smooth()})});
+$("#shopSearch").addEventListener("submit",e=>{e.preventDefault();const c=$("#pqCat").value||"all";if(c!==S.cat){S.cat=c;$$(".chip[data-cat]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.cat===S.cat))}renderShop();renderStoreFront();$("#viewShop .main").scrollIntoView({behavior:smooth()})});
 ["#q","#fMake","#fCity","#fMax","#fLen","#fSort"].forEach(s=>$(s).addEventListener("input",renderGrid));
 ["#pq","#pCond","#pLoc","#pMax","#pDeliv","#pSort","#pSub","#pBrandF"].forEach(s=>$(s).addEventListener("input",renderShop));
 $("#sellForm").addEventListener("submit",async e=>{e.preventDefault();if(!S.edit&&myBoats().length>=limits().b)return;
@@ -1429,6 +1542,12 @@ Object.assign(T.en,{sellBoatBtn:"+ List your boat",sellProdBtn:"+ List your prod
  pBrandL:"Brand (optional)",pBrandPh:"E.g. Yamaha, Garmin",pPartL:"Model or part # (optional)",pPartPh:"E.g. 6E5-45947-01",pQtyL:"Quantity available",pNegL:"Price negotiable",
  pBrandS:"Brand",pPartS:"Model / part #",pQtyS:"Quantity",pNegS:"Negotiable",
  shopSub:"Buy and sell parts, engines, electronics, accessories, safety gear, filters, paint and cleaning products, new, used or surplus. Any registered user can post based on their plan."});
+Object.assign(T.es,{sfKicker:"Equípate para navegar",sfShopNow:"Ver productos",sfAllCats:"Todas las categorías",sfT1:"Surplus y liquidación",sfT1s:"Piezas nuevas y usadas a buen precio",sfT2:"Envíos y devoluciones",sfT2s:"Lee nuestra política de 30 días",
+ sfP1:"Envíos en EE. UU.",sfP1s:"Desde el Sur de Florida",sfP2:"Devoluciones en 30 días",sfP2s:"Según nuestra política",sfP3:"Atención en español e inglés",sfP3s:"Escríbenos por mensaje",sfP4:"Mensajes privados",sfP4s:"Tu teléfono no se muestra",
+ sfCatsH:"Compra por categoría",sfBrandsH:"Marcas destacadas",sfBrandsS:"Toca una marca para ver sus productos",sfItems:n=>n===1?"1 producto":n+" productos",sfSoon:"Próximamente"});
+Object.assign(T.en,{sfKicker:"Gear up for the water",sfShopNow:"Shop products",sfAllCats:"All categories",sfT1:"Surplus & clearance",sfT1s:"New and used parts at great prices",sfT2:"Shipping & returns",sfT2s:"Read our 30-day policy",
+ sfP1:"Ships in the USA",sfP1s:"From South Florida",sfP2:"30-day returns",sfP2s:"Per our policy",sfP3:"Help in English & Spanish",sfP3s:"Send us a message",sfP4:"Private messages",sfP4s:"Your phone stays hidden",
+ sfCatsH:"Shop by category",sfBrandsH:"Featured brands",sfBrandsS:"Tap a brand to see its products",sfItems:n=>n===1?"1 product":n+" products",sfSoon:"Coming soon"});
 $("#sellBoatBtn").addEventListener("click",()=>{S.sell="boat";if(location.hash==="#tienda"||location.hash==="#rentas"||location.hash==="#negocios"){location.hash="barcos";render()}if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"boat"});openAuth();return}renderSell();go("vender")});
 $("#sellProdBtn").addEventListener("click",()=>{S.sell="prod";if(location.hash!=="#tienda"){location.hash="tienda";render()}if(LIVE.sb&&!LIVE.uid){setAfter({a:"sell",s:"prod"});openAuth();return}renderSell();go("vender")});
 // ---- Detailed boat specs ----
