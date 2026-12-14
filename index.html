@@ -2511,7 +2511,7 @@ initLive();
   if(isIOS)show();
   else if(isAndroid)setTimeout(()=>{if(!canShow)show()},2500); // browsers without the install prompt get the steps instead
  }
- if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+ if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}));
 })();
 </script>
 
