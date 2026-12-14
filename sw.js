@@ -1,6 +1,6 @@
 // The BuoyBoat service worker: lets the site install as an app and open offline.
 // Only same-origin GET requests are handled. Supabase and other sites go straight to the network.
-const CACHE = "buoyboat-v4";
+const CACHE = "buoyboat-v5";
 const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
@@ -22,7 +22,8 @@ self.addEventListener("fetch", e => {
   // Pages are cached by path (so /privacy/ never replaces the home page in the cache).
   const key = req.mode === "navigate" ? url.origin + url.pathname : req;
   e.respondWith(
-    fetch(req).then(res => {
+    // Pages skip the browser's HTTP cache, so the installed app shows a new version right away.
+    (req.mode === "navigate" ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(req)).then(res => {
       if (res.ok && res.type === "basic") {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(key, copy));
