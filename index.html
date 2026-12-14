@@ -405,7 +405,7 @@ footer a{color:var(--muted)}
   <path d="M146 360 L236 414 L396 296" fill="none" stroke="#3CC2D1" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
   <path d="M104 456 q36 -20 72 0 t72 0 t72 0 t72 0 t72 0" fill="none" stroke="#3CC2D1" stroke-opacity=".45" stroke-width="12" stroke-linecap="round"/>
 </svg>
-      <span class="lw"><span><small class="the">The</small>Buoy<b>Boat</b></span><em class="sub" id="logoSub">Marine Store</em></span>
+      <span class="lw"><span><small class="the">The</small>Buoy<b>Boat</b></span><em class="sub" id="logoSub">More Marine Products</em></span>
     </a>
     <nav aria-label="Main">
       <button data-go="barcos" data-i="navBoats">Barcos</button>
@@ -429,7 +429,8 @@ footer a{color:var(--muted)}
   </div>
 </header>
 
-<div class="launch"><div class="wrap"><b data-i="launchTag">Lanzamiento</b><span data-i="launchTxt">Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.</span></div></div>
+<!-- Launch strip hidden 2026-12-14 (Benito). FREE_LAUNCH stays on so sellers keep free limits. Remove "hidden" to show it again. -->
+<div class="launch" hidden><div class="wrap"><b data-i="launchTag">Lanzamiento</b><span data-i="launchTxt">Publicar barcos y productos, y anunciar tu negocio, es gratis por tiempo limitado.</span></div></div>
 
 <div class="trustbar"><div class="wrap" data-i="trustTxt">🔒 <b>Tu información está protegida.</b> Los compradores te escriben por mensaje privado. Tu teléfono solo se muestra si tú quieres.</div></div>
 
@@ -967,7 +968,7 @@ function renderUSA(){
  document.body.classList.add("us");$("#navGuides").hidden=false}
 function render(){
  if(USA_ONLY)document.body.classList.add("usa-only");
- $("#logoSub").textContent=SHOP_ONLY?"Marine Store":"Botes · Repuestos · Rentas";
+ $("#logoSub").textContent=SHOP_ONLY?"More Marine Products":"Botes · Repuestos · Rentas";
  if(SHOP_ONLY){document.body.classList.add("shop-only");if(location.hash!=="#tienda")try{history.replaceState(null,"",location.pathname+location.search+"#tienda")}catch(e){location.hash="tienda"}}
  document.documentElement.lang=S.lang;
  $$("[data-i]").forEach(el=>{const v=t(el.dataset.i);if(typeof v==="string")el.innerHTML=v});
