@@ -1817,7 +1817,13 @@ async function initSupa(){
   render();
   // Share links: thebuoyboat.com/?login=1 opens "Iniciar sesión", ?registro=1 opens "Crear cuenta" (skipped when already signed in).
   try{const u=new URL(location.href),lg=u.searchParams.has("login"),rg=u.searchParams.has("registro");
-   if(lg||rg){u.searchParams.delete("login");u.searchParams.delete("registro");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!LIVE.uid)openAuth(rg?"up":"in")}}catch(e){}
+   if(lg||rg){u.searchParams.delete("login");u.searchParams.delete("registro");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!LIVE.uid)openAuth(rg?"up":"in")}
+   // ?vender=1 (used by the Shopify store's "List your product" button): opens the product listing form;
+   // visitors who are not signed in get "Crear cuenta" first and land on the form after signing up / logging in.
+   if(u.searchParams.has("vender")){u.searchParams.delete("vender");history.replaceState(null,"",u.pathname+u.search+"#tienda");S.sell="prod";
+    const job={a:"sell",s:"prod",ts:Date.now()};
+    if(LIVE.uid){try{localStorage.setItem("bb-after",JSON.stringify(job))}catch(e){}}
+    else{if(location.hash!=="#tienda"){location.hash="tienda";render()}LIVE.after=job;openAuth("up")}}}catch(e){}
   const timer=setTimeout(()=>{if(LIVE.status==="loading"){LIVE.status="slow";renderLive()}},10000);
   await loadSellers();clearTimeout(timer);resumeOnLoad();
   sb.channel("sellers-live").on("postgres_changes",{event:"*",schema:"public",table:"sellers"},()=>{clearTimeout(initSupa.t);initSupa.t=setTimeout(loadSellers,500)}).subscribe();
