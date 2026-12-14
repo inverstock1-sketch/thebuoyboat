@@ -400,6 +400,7 @@ footer a{color:var(--muted)}
 .dsMail a:hover{background:#0B2540;color:#fff}
 .shop-only footer{background:#fff;border-top:1px solid #E5E7EB}
 .sellClose{display:none}
+.shop-only #navShopLink{font-family:var(--f-display);font-weight:800;letter-spacing:.03em;font-size:16px}.mmB{color:#0B2540}.mmO{color:#E8590C}
 .shop-only #vender{display:none;scroll-margin-top:70px}.shop-only.sell-open #vender{display:block}
 .shop-only .sellClose{display:inline-flex;justify-self:end;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;color:var(--muted);cursor:pointer}
 </style>
@@ -2388,7 +2389,8 @@ function ppRender(p){const box=$("#ppBtns");if(!box)return;
  }).catch(()=>{box.textContent=t("ppLoadErr")})}
 // ---- Store only (SHOP_ONLY): texts for the launch strip and the browser tab while boats are hidden.
 if(SHOP_ONLY){
- Object.assign(T.es,{sellClose:"✕ Cerrar"});Object.assign(T.en,{sellClose:"✕ Close"});
+ const MMP='<span class="mmB">MORE MARINE</span> <span class="mmO">PRODUCTS</span>';
+ Object.assign(T.es,{sellClose:"✕ Cerrar",navShop:MMP});Object.assign(T.en,{sellClose:"✕ Close",navShop:MMP});
  Object.assign(T.es,{annTxt:"Repuestos marinos y equipo para tu bote, con envío a todo USA",dsHeroH:"Todo lo que tu bote necesita",dsHeroBtn:"Ver productos marinos",dsMailH:"Únete a nuestra lista de correo",dsMailP:"Ofertas exclusivas y acceso anticipado a productos nuevos.",dsMailBtn:"Suscribirme"});
  Object.assign(T.en,{annTxt:"Marine parts &amp; boat gear — shipped across the USA",dsHeroH:"Everything Your Boat Needs",dsHeroBtn:"Shop Marine Gear",dsMailH:"Join our email list",dsMailP:"Get exclusive deals and early access to new products.",dsMailBtn:"Subscribe"});
  Object.assign(T.es,{launchTxt:"¡GRATIS! Publica tus repuestos, motores, electrónica y accesorios marinos sin pagar nada, por tiempo limitado.",shopTitleDoc:"The BuoyBoat · Tienda Marina: repuestos, motores y accesorios"});
