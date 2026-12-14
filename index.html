@@ -372,12 +372,40 @@ footer a{color:var(--muted)}
 .foot-social{display:flex;gap:10px}.foot-social a{display:inline-flex;width:32px;height:32px;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:50%;color:var(--muted)}.foot-social svg{width:16px;height:16px;fill:currentColor}
 .soldmore{grid-column:1/-1;display:flex;justify-content:center;padding:8px 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Shopify-style look for the store (matches tienda.thebuoyboat.com), only while SHOP_ONLY */
+.ann,.dsHero,.dsMail{display:none}
+.shop-only .ann{display:block;background:#0B2540;color:#fff;text-align:center;font-size:13px;letter-spacing:.04em;padding:9px 12px}
+.shop-only header.top{background:#fff;border-bottom:1px solid #E5E7EB}
+.shop-only .trustbar{display:none}
+.shop-only .dsHero{display:grid;place-items:center;text-align:center;min-height:clamp(340px,56vw,560px);padding:40px 20px;color:#fff;
+ background:linear-gradient(rgba(6,24,42,.38),rgba(6,24,42,.48)),url(/assets/hero-yacht.jpg) center/cover no-repeat}
+.dsHero h2{font-family:var(--f-display);font-size:clamp(34px,6vw,64px);line-height:1.05;margin:0 0 22px;color:#fff;font-weight:800;letter-spacing:-.01em}
+.dsHero a{display:inline-block;background:#fff;color:#0B2540;font-weight:700;padding:14px 30px;text-decoration:none;border-radius:0;font-size:15px;letter-spacing:.03em}
+.dsHero a:hover{outline:1px solid #fff;outline-offset:3px}
+.shop-only .hero.shopHero{background:#fff;border-bottom:0}
+.shop-only .hero.shopHero h1{font-size:clamp(24px,3.4vw,34px);max-width:none}
+.shop-only .hero.shopHero h1 em{color:var(--ink)}
+.shop-only .hero.shopHero .btn,.shop-only #pgrid .btn{border-radius:0}
+.shop-only #viewShop .main{background:#fff}
+.shop-only #pgrid .card{border:0;border-radius:0;background:#fff;box-shadow:none}
+.shop-only #pgrid .card:hover{transform:none;box-shadow:none}
+.shop-only #pgrid .card .pic{aspect-ratio:1/1;background:#F3F4F6}
+.shop-only #pgrid .card .body{padding:12px 2px}
+.shop-only #pgrid .card h3{font-weight:500;font-size:15px}
+.shop-only #pgrid .card h3:hover{text-decoration:underline}
+.shop-only .dsMail{display:block;background:#fff;border-top:1px solid #E5E7EB;text-align:center;padding:56px 20px}
+.dsMail h2{font-family:var(--f-display);font-size:clamp(24px,3.4vw,34px);margin:0 0 10px}
+.dsMail p{color:var(--muted);margin:0 0 20px}
+.dsMail a{display:inline-block;border:1px solid #0B2540;color:#0B2540;padding:13px 28px;text-decoration:none;font-weight:700}
+.dsMail a:hover{background:#0B2540;color:#fff}
+.shop-only footer{background:#fff;border-top:1px solid #E5E7EB}
 </style>
 <!-- Contador de visitas (GoatCounter): gratis, sin cookies, invisible en la página. -->
 <script data-goatcounter="https://thebuoyboat.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 
+<div class="ann" data-i="annTxt">Repuestos marinos y equipo para tu bote, con envío a todo USA</div>
 <header class="top">
   <div class="wrap">
     <a class="logo" href="#barcos" aria-label="BuoyBoat">
@@ -489,6 +517,7 @@ footer a{color:var(--muted)}
 
 <!-- SHOP VIEW -->
 <div id="viewShop" hidden>
+<section class="dsHero" aria-label="Hero"><div><h2 data-i="dsHeroH">Todo lo que tu bote necesita</h2><a href="#pgrid" id="dsShopBtn" data-i="dsHeroBtn">Ver productos marinos</a></div></section>
 <section class="hero shopHero">
   <div class="wrap">
     <h1 data-i="shopTitle">La tienda náutica: <em>accesorios, repuestos y surplus</em></h1>
@@ -693,6 +722,7 @@ footer a{color:var(--muted)}
   </div>
 </section>
 
+<section class="dsMail"><h2 data-i="dsMailH">Únete a nuestra lista de correo</h2><p data-i="dsMailP">Ofertas exclusivas y acceso anticipado a productos nuevos.</p><a href="https://tienda.thebuoyboat.com/#footer" data-i="dsMailBtn">Suscribirme</a></section>
 <footer><div class="wrap">
   <nav class="foot-links" aria-label="Info">
     <a href="/about/" data-i="footAbout">Nosotros</a><a href="/contact/" data-i="footContact">Contacto</a><a href="/terms/" data-i="footTerms">Términos</a><a href="/privacy/" data-i="footPrivacy">Privacidad</a><a href="https://tienda.thebuoyboat.com" data-i="navMore">Otros productos marinos</a><a href="/returns/" data-i="footReturns">Envíos y devoluciones</a><a href="/guides/" id="footGuides" data-i="navGuides">Guías</a>
@@ -2353,6 +2383,8 @@ function ppRender(p){const box=$("#ppBtns");if(!box)return;
  }).catch(()=>{box.textContent=t("ppLoadErr")})}
 // ---- Store only (SHOP_ONLY): texts for the launch strip and the browser tab while boats are hidden.
 if(SHOP_ONLY){
+ Object.assign(T.es,{annTxt:"Repuestos marinos y equipo para tu bote, con envío a todo USA",dsHeroH:"Todo lo que tu bote necesita",dsHeroBtn:"Ver productos marinos",dsMailH:"Únete a nuestra lista de correo",dsMailP:"Ofertas exclusivas y acceso anticipado a productos nuevos.",dsMailBtn:"Suscribirme"});
+ Object.assign(T.en,{annTxt:"Marine parts &amp; boat gear — shipped across the USA",dsHeroH:"Everything Your Boat Needs",dsHeroBtn:"Shop Marine Gear",dsMailH:"Join our email list",dsMailP:"Get exclusive deals and early access to new products.",dsMailBtn:"Subscribe"});
  Object.assign(T.es,{launchTxt:"¡GRATIS! Publica tus repuestos, motores, electrónica y accesorios marinos sin pagar nada, por tiempo limitado.",shopTitleDoc:"The BuoyBoat · Tienda Marina: repuestos, motores y accesorios"});
  Object.assign(T.en,{launchTxt:"FREE! List your marine parts, engines, electronics and accessories at no cost, for a limited time.",shopTitleDoc:"The BuoyBoat · Marine Store: parts, engines and accessories"});
 }
@@ -2488,4 +2520,5 @@ initLive();
  const html=Object.keys(IC).filter(k=>/^https:\/\/[^\s"<>]+$/.test(SOCIAL[k]||"")).map(k=>`<a href="${SOCIAL[k]}" target="_blank" rel="noopener" aria-label="${L[k]}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></a>`).join("");
  if(html){box.innerHTML=html;box.hidden=false}})();
 </script>
+<script>document.getElementById("dsShopBtn").addEventListener("click",e=>{e.preventDefault();document.getElementById("pgrid").scrollIntoView({behavior:"smooth"})});</script>
 </body></html>
