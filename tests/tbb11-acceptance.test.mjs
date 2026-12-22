@@ -6,7 +6,7 @@ test('acceptance fails closed; only all four complete suites can pass',()=>{
  assert.equal(overall(['PASS','PASS','PASS','PASS']),'PASS');
  assert.equal(overall(['PASS','PASS','BLOCKED','PASS']),'BLOCKED');
  assert.equal(overall(['PASS','FAIL','BLOCKED','PASS']),'FAIL');
- assert.equal(overall(['PASS']),'BLOCKED');assert.equal(overall([]),'BLOCKED');
+ assert.equal(overall(['PASS']),'BLOCKED');assert.equal(overall([]),'BLOCKED');assert.equal(overall(['PASS','PASS','PASS'],3),'PASS');assert.equal(overall(['PASS'],1),'PASS');assert.equal(overall(['PASS','BLOCKED','PASS'],3),'BLOCKED');
 });
 test('Chrome and Edge separately detected; a generic override cannot substitute one for another',()=>{
  const env={PROGRAMFILES:'C:\\Program Files',TBB_BROWSER_PATH:'C:\\invalid.exe'};

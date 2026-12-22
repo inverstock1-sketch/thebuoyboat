@@ -191,3 +191,13 @@ This does not limit registration, storage abuse, notifications or distributed
 multi-account spam. A real disposable Supabase environment must still verify
 DDL compatibility, RLS, concurrent behavior, workload impact, and rollback.
 Do not apply the staged SQL on production based on static or Node results.
+
+### Hosted development-only laboratory
+GitHub Actions runs the same acceptance code on standard public-repository
+Windows 2025 and Ubuntu 24.04 runners. Windows runs `--suite desktop` (Node
+and both browsers); Linux runs `--suite postgres` as an unprivileged account.
+Both jobs are required for a full laboratory pass for the same commit.
+A single-suite PASS is scoped to its suite, not the entire lab. Windows
+administrator refusal is not bypassed; the distributed suite never starts
+the installed PostgreSQL service. No artifact uploads/storage, paid runner,
+scheduled job, deployment, Supabase connection or persistent checkout token.

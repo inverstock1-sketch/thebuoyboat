@@ -10,8 +10,8 @@ import {executePg, discoverPg, cleanEnv} from './tbb08-postgres.mjs';
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const states=['PASS','FAIL','BLOCKED'];
 export const expected=Object.freeze({node:81,browser:14,sql:33});
-export function overall(statuses){
- return statuses.includes('FAIL')?'FAIL':statuses.length===4&&statuses.every(s=>s==='PASS')?'PASS':'BLOCKED';
+export function overall(statuses,requiredCount=4){
+ return statuses.includes('FAIL')?'FAIL':statuses.length===requiredCount&&statuses.every(s=>s==='PASS')?'PASS':'BLOCKED';
 }
 export function installedBrowsers({platform=process.platform,env=process.env,exists=p=>{try{return statSync(p).isFile()}catch{return false}}}={}){
  const chrome=[],edge=[];
@@ -74,13 +74,14 @@ async function validPngs(dir,r){
  return true;
 }
 function failure(e){return {status:'FAIL',reason:String(e.message||e).slice(0,1000)}}
-export async function run({commit,out}){
+export async function run({commit,out,suite='all'}){
+ if(!['all','desktop','postgres'].includes(suite))throw Error('Unsupported acceptance suite');
  verify(commit);const directory=await evidenceDirectory(out);
- const results={stage:'TBB-12',commit,utc:new Date().toISOString(),nodeVersion:process.version,scope:'Local synthetic laboratory only; no Supabase production or real devices',status:'BLOCKED',results:{},productionApproved:false};
+ const results={stage:'TBB-12',commit,utc:new Date().toISOString(),nodeVersion:process.version,scope:'Local synthetic laboratory only; no Supabase production or real devices',suite,status:'BLOCKED',results:{},productionApproved:false};
  const save=async()=>writeFile(path.join(directory,'acceptance.json'),JSON.stringify(results,null,2)+'\n');
  await save();
  const record=async(name,work)=>{console.log('Validating '+name+' ...');try{results.results[name]=await work()}catch(e){results.results[name]=failure(e)}await save();console.log(name+': '+results.results[name].status)};
- await record('node',async()=>{
+ if(suite!=='postgres')await record('node',async()=>{
   const files=readdirSync(path.join(root,'tests')).filter(n=>n.endsWith('.test.mjs')).sort().map(n=>path.join(root,'tests',n));
   const env=Object.fromEntries(Object.entries(cleanEnv()).filter(([k])=>!/^NODE_OPTIONS$/i.test(k)));
   const p=spawnSync(process.execPath,['--test','--test-reporter=tap',...files],{cwd:root,env,encoding:'utf8',timeout:180000,maxBuffer:8*1024*1024,windowsHide:true});
@@ -88,21 +89,22 @@ export async function run({commit,out}){
   await writeFile(path.join(directory,'node-tests.txt'),output);return nodeVerdict(p.status,output);
  });
  const browsers=installedBrowsers();
- for(const name of ['chrome','edge'])await record(name,async()=>{
+ if(suite!=='postgres')for(const name of ['chrome','edge'])await record(name,async()=>{
   const dir=path.join(directory,name);const r=await executeBrowser({browser:browsers[name],outputDir:dir,screenshots:true});
   return browserVerdict(r,await validPngs(dir,r));
  });
- await record('postgres',async()=>sqlVerdict(await executePg({binaries:discoverPg(),outputDir:path.join(directory,'postgres')})));
+ if(suite!=='desktop')await record('postgres',async()=>sqlVerdict(await executePg({binaries:discoverPg(),outputDir:path.join(directory,'postgres')})));
  try{verify(commit)}catch(e){results.integrity=failure(e)}
- results.status=results.integrity?'FAIL':overall(Object.values(results.results).map(r=>r.status));
+ results.status=results.integrity?'FAIL':overall(Object.values(results.results).map(r=>r.status),suite==='desktop'?3:suite==='postgres'?1:4);
  await save();
  const rows=Object.entries(results.results).map(([k,r])=>'| '+k+' | '+r.status+' | '+(r.passed??0)+'/'+(r.total??expected[k]??'—')+' |');
- await writeFile(path.join(directory,'Resumen.md'),['# THE BUOY BOAT — TBB-12','Commit: '+commit,'Resultado local: **'+results.status+'**','','| Prueba | Estado | Comprobaciones |','|---|---|---|',...rows,'','No autoriza producción. Dispositivos físicos, servicios reales, migración y reversión requieren validación independiente.'].join('\n')+'\n');
+ await writeFile(path.join(directory,'Resumen.md'),['# THE BUOY BOAT — TBB-12','Commit: '+commit,'Suite: '+suite,'Resultado local: **'+results.status+'**','','| Prueba | Estado | Comprobaciones |','|---|---|---|',...rows,'','No autoriza producción. Dispositivos físicos, servicios reales, migración y reversión requieren validación independiente.'].join('\n')+'\n');
  return {directory,...results};
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
  try{
-  const args=process.argv.slice(2);if(![2,4].includes(args.length)||args[0]!=='--commit'||(args.length===4&&args[2]!=='--out'))throw Error('Usage: node tools/tbb11-acceptance.mjs --commit <full sha> [--out <new absolute evidence directory>]');
-  const r=await run({commit:args[1],out:args[3]});console.log(JSON.stringify(r,null,2));process.exitCode=r.status==='PASS'?0:r.status==='BLOCKED'?2:1;
+  const args=process.argv.slice(2),flags=new Map();
+  for(let i=0;i<args.length;i+=2){if(!['--commit','--out','--suite'].includes(args[i])||flags.has(args[i])||!args[i+1]||args[i+1].startsWith('--'))throw Error('Usage: node tools/tbb11-acceptance.mjs --commit <full sha> [--out <new absolute evidence directory>] [--suite all|desktop|postgres]');flags.set(args[i],args[i+1])}
+  const r=await run({commit:flags.get('--commit'),out:flags.get('--out'),suite:flags.get('--suite')||'all'});console.log(JSON.stringify(r,null,2));process.exitCode=r.status==='PASS'?0:r.status==='BLOCKED'?2:1;
  }catch(e){console.error(e.message);process.exitCode=1}
 }

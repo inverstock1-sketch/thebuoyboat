@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  acceptance:
+  desktop:
     # Standard free Windows runner; never run on a private or different repo.
     if: github.repository == 'inverstock1-sketch/thebuoyboat' && github.event.repository.private == false && github.ref == 'refs/heads/tbb/florida-development'
     runs-on: windows-2025
@@ -20,9 +20,10 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
-      - name: Run installed Node 24, Chrome, Edge and disposable PostgreSQL
+      - name: Run installed Node 24, Chrome and Edge
         shell: pwsh
         run: |
+          $PSNativeCommandUseErrorActionPreference = $false
           $nodeRoot = Join-Path $env:RUNNER_TOOL_CACHE 'node'
           $nodeDir = Get-ChildItem $nodeRoot -Directory -ErrorAction Stop |
             Where-Object { $_.Name -match '^24\.\d+\.\d+$' -and (Test-Path (Join-Path $_.FullName 'x64\node.exe')) } |
@@ -30,11 +31,11 @@ jobs:
           if (-not $nodeDir) { throw 'BLOCKED: Node 24 is not present on the runner' }
           $node = Join-Path $nodeDir.FullName 'x64\node.exe'
           $evidence = Join-Path $env:RUNNER_TEMP 'tbb-development-evidence'
-          & $node tools/tbb11-acceptance.mjs --commit $env:GITHUB_SHA --out $evidence
+          & $node tools/tbb11-acceptance.mjs --commit $env:GITHUB_SHA --out $evidence --suite desktop
           $result = $LASTEXITCODE
           # Emit synthetic QA evidence to normal job logs only. No artifact
           # storage, package download, secrets, hosted backend or deployment.
-          foreach ($file in @('acceptance.json','chrome\tbb06-browser-evidence.json','edge\tbb06-browser-evidence.json','postgres\tbb08-postgres-evidence.json')) {
+          foreach ($file in @('acceptance.json','chrome\tbb06-browser-evidence.json','edge\tbb06-browser-evidence.json')) {
             $target = Join-Path $evidence $file
             if (Test-Path $target) {
               Write-Host "===== $file ====="
@@ -49,3 +50,37 @@ jobs:
             Get-Content (Join-Path $evidence 'node-tests.txt')
           }
           exit $result
+
+  database:
+    # Native Postgres refuses a Windows administrator. Use the normal
+    # unprivileged Linux runner instead, without starting its installed service.
+    if: github.repository == 'inverstock1-sketch/thebuoyboat' && github.event.repository.private == false && github.ref == 'refs/heads/tbb/florida-development'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Preserve file byte fingerprints
+        run: git config --global core.autocrlf false
+      - name: Checkout exact development revision (no persistent token)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Run unprivileged disposable PostgreSQL laboratory
+        shell: bash
+        run: |
+          set -eu
+          test "$(id -u)" -ne 0
+          nodebin="$(find "$RUNNER_TOOL_CACHE/node" -maxdepth 3 -type f -path '*/24.*/x64/node' | sort -V | tail -n 1)"
+          test -n "$nodebin" && test -x "$nodebin"
+          evidence="$RUNNER_TEMP/tbb-database-evidence"
+          set +e
+          "$nodebin" tools/tbb11-acceptance.mjs --commit "$GITHUB_SHA" --out "$evidence" --suite postgres
+          result=$?
+          set -e
+          for file in acceptance.json postgres/tbb08-postgres-evidence.json; do
+            if test -f "$evidence/$file"; then
+              printf '\n===== %s =====\n' "$file"
+              cat "$evidence/$file"
+            fi
+          done
+          exit "$result"
