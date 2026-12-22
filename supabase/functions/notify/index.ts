@@ -93,12 +93,42 @@ async function vapidKeys(): Promise<Keys> {
 }
 
 type Sub = { endpoint: string; p256dh: string; auth: string; lang: string };
-async function pushTo(sub: Sub, data: unknown): Promise<boolean> {
-  const k = await vapidKeys();
+// Only known browser push providers. Match the registration-side policy in tbb02_notify.sql.
+export function approvedPushEndpoint(endpoint: unknown): endpoint is string {
+  if (typeof endpoint !== "string" || endpoint.length < 20 || endpoint.length > 1000) return false;
+  if (!/^https:\/\/(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|web\.push\.apple\.com|[a-z0-9-]+\.notify\.windows\.com)\/[^\s#]+$/.test(endpoint) || endpoint.includes("\\")) return false;
   try {
+    const u = new URL(endpoint);
+    return u.protocol === "https:" && !u.port && !u.username && !u.password && !u.hash;
+  } catch { return false; }
+}
+export async function readLimitedJson(req: Request, maxBytes = 2048): Promise<Record<string, unknown> | null> {
+  const len = req.headers.get("content-length");
+  if (len !== null && (!/^\d+$/.test(len) || Number(len) > maxBytes)) return null;
+  if (!req.body) return null;
+  const reader = req.body.getReader();
+  const parts: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const {done,value} = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) { await reader.cancel(); return null; }
+      parts.push(value);
+    }
+    const input = JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(cat(...parts)));
+    return input && typeof input === "object" && !Array.isArray(input) ? input : null;
+  } catch { return null; }
+  finally { reader.releaseLock(); }
+}
+async function pushTo(sub: Sub, data: unknown): Promise<boolean> {
+  if (!approvedPushEndpoint(sub.endpoint)) return false;
+  try {
+    const k = await vapidKeys();
     const body = await encryptPayload(sub.p256dh, sub.auth, enc.encode(JSON.stringify(data)));
     const r = await fetch(sub.endpoint, {
-      method: "POST",
+      method: "POST", redirect: "error", signal: AbortSignal.timeout(6000),
       headers: {
         Authorization: await vapidHeader(sub.endpoint, k.public_key, k.private_jwk),
         "Content-Encoding": "aes128gcm", "Content-Type": "application/octet-stream",
@@ -107,13 +137,13 @@ async function pushTo(sub: Sub, data: unknown): Promise<boolean> {
       body,
     });
     await r.body?.cancel();
-    if (r.status === 404 || r.status === 410 || r.status === 403) {
+    if (r.status === 404 || r.status === 410) {
       // This phone turned notifications off or the app was removed: forget it.
       await db.from("push_subscriptions").delete().eq("endpoint", sub.endpoint);
     }
     return r.ok;
   } catch (e) {
-    console.error("push failed", e);
+    console.error("push delivery failed");
     return false;
   }
 }
@@ -148,7 +178,7 @@ ${item ? `<p style="color:#555;margin:0 0 8px">${t.about}: ${esc(item)}</p>` : "
 <p><a href="${url}" style="background:#E8590C;color:#fff;text-decoration:none;padding:12px 18px;border-radius:999px;font-weight:bold;display:inline-block">${t.reply}</a></p>
 <p style="color:#888;font-size:12px;margin-top:24px">${t.foot}</p></div>`;
   const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
+    method: "POST", redirect: "error", signal: AbortSignal.timeout(6000),
     headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: Deno.env.get("EMAIL_FROM") || "The BuoyBoat <avisos@thebuoyboat.com>",
@@ -157,8 +187,8 @@ ${item ? `<p style="color:#555;margin:0 0 8px">${t.about}: ${esc(item)}</p>` : "
       html,
     }),
   });
-  if (!r.ok) console.error("email failed", r.status, await r.text());
-  else await r.body?.cancel();
+  if (!r.ok) console.error("email delivery failed", r.status);
+  await r.body?.cancel();
   return r.ok;
 }
 
@@ -171,12 +201,18 @@ Deno.serve(async (req) => {
     const who = token ? await db.auth.getUser(token) : null;
     const user = who?.data?.user;
     if (!user) return json({ error: "sign_in" }, 401);
-    const input = await req.json().catch(() => ({}));
+    const input = await readLimitedJson(req);
+    if (!input) return json({ error: "invalid_body" }, 400);
 
     if (input.action === "key") return json({ key: (await vapidKeys()).public_key });
 
     if (input.action === "test") {
+      // Atomic database gate; fail closed if test-only migration is not installed.
+      const gate = await db.rpc("claim_notify_test", { p_user: user.id });
+      if (gate.error) return json({ error: "test_unavailable" }, 503);
+      if (gate.data !== true) return json({ error: "rate_limited" }, 429);
       const subs = await db.from("push_subscriptions").select("endpoint,p256dh,auth,lang").eq("user_id", user.id);
+      if (subs.error) return json({ error: "test_unavailable" }, 503);
       let sent = 0;
       for (const s of subs.data || []) {
         if (await pushTo(s, { title: L(s.lang).test, body: L(s.lang).testBody, url: "/", tag: "test" })) sent++;
@@ -185,8 +221,8 @@ Deno.serve(async (req) => {
     }
 
     if (input.action === "message") {
-      const id = Number(input.id);
-      if (!Number.isSafeInteger(id) || id <= 0) return json({ error: "id" }, 400);
+      const id = input.id;
+      if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) return json({ error: "id" }, 400);
       // Claim the message: only its sender, only once, only within 10 minutes of sending.
       const since = new Date(Date.now() - 10 * 60 * 1000).toISOString();
       const claim = await db.from("messages").update({ notified_at: new Date().toISOString() })
@@ -195,7 +231,7 @@ Deno.serve(async (req) => {
       if (claim.error || !claim.data) return json({ sent: 0 });
       const m = claim.data;
       const c = (await db.from("conversations").select("*").eq("id", m.conversation_id).single()).data;
-      if (!c) return json({ sent: 0 });
+      if (!c || (m.sender_id !== c.buyer_id && m.sender_id !== c.seller_id)) return json({ sent: 0 });
       const toId = m.sender_id === c.buyer_id ? c.seller_id : c.buyer_id;
       const fromName = clip((m.sender_id === c.buyer_id ? c.buyer_name : c.seller_name) || "The BuoyBoat", 60);
       const url = `/?chat=${c.id}`;
@@ -231,7 +267,7 @@ Deno.serve(async (req) => {
     }
     return json({ error: "action" }, 400);
   } catch (e) {
-    console.error(e);
+    console.error("notification request failed");
     return json({ error: "server" }, 500);
   }
 });

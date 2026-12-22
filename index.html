@@ -1298,7 +1298,15 @@ async function delItem(rid,kind,u){
  if(!LIVE.on){const key=kind==="boats"?"mine":kind==="products"?"mineP":kind==="rentals"?"rents":kind==="biz"?"bizL":"ads";S[key]=S[key].filter(x=>String(x.id)!==rid);store.set(key,S[key]);toast(t("deleted"));$("#scrim").hidden=true;render();return}
  if(u===LIVE.uid&&LIVE.me){const prev=LIVE.me[kind],gone=prev.find(x=>sid(x.id)===rid);LIVE.me[kind]=prev.filter(x=>sid(x.id)!==rid);if(!await saveMe()){LIVE.me[kind]=prev;return}
   (gone&&Array.isArray(gone.photos)?gone.photos:[]).forEach(f=>{if(f&&f.d)LIVE.db.doc("sellers/"+LIVE.uid+"/photos/"+sid(f.d)).delete().catch(()=>{})})}
- else if(LIVE.owner&&LIVE.raw[u]){const x=LIVE.raw[u],body={...x,[kind]:(Array.isArray(x[kind])?x[kind]:[]).filter(i=>sid(i&&i.id)!==rid)};
+ else if(LIVE.owner&&LIVE.sb){try{
+    const deletingAs=LIVE.uid;
+    // An administrator reads only the target private row on demand; never use a public projection for a write.
+    const row=await LIVE.sb.from("sellers").select("data").eq("id",u).maybeSingle();
+    if(row.error||!row.data||!LIVE.owner||LIVE.uid!==deletingAs)throw new Error("seller_read");
+    const x=row.data.data||{},body={...x,[kind]:(Array.isArray(x[kind])?x[kind]:[]).filter(i=>sid(i&&i.id)!==rid)};
+    await LIVE.db.doc("sellers/"+u).set(body)
+  }catch(e){toast(t("saveErr"));return}}
+ else if(LIVE.owner&&!LIVE.sb&&LIVE.raw[u]){const x=LIVE.raw[u],body={...x,[kind]:(Array.isArray(x[kind])?x[kind]:[]).filter(i=>sid(i&&i.id)!==rid)};
   try{await LIVE.db.doc("sellers/"+u).set(body)}catch(e){toast(t("saveErr"));return}}
  else return;
  toast(t("deleted"));
@@ -1397,7 +1405,7 @@ function dobSync(){const[y,m,d]=dobVals();$("#aDob").value=y&&m&&d&&!dobBad()?`$
 function dobFill(v){const r=/^(\d{4})-(\d{2})-(\d{2})/.exec(v||"");if(!r)return;$("#dobY").value=r[1];$("#dobM").value=r[2];$("#dobD").value=r[3];dobSync()}
 function adultMax(){const d=new Date();d.setFullYear(d.getFullYear()-18);return d.toISOString().slice(0,10)}
 async function loadPriv(){const sb=LIVE.sb,uid=LIVE.uid;if(!sb||!uid){LIVE.priv=null;return}
- try{const r=await sb.from("profiles_private").select("*").eq("id",uid).maybeSingle();if(LIVE.uid===uid)LIVE.priv=r.error?null:r.data}catch(e){LIVE.priv=null}}
+ try{const r=await sb.from("profiles_private").select("*").eq("id",uid).maybeSingle();if(LIVE.uid===uid)LIVE.priv=r.error?null:r.data}catch(e){if(LIVE.uid===uid)LIVE.priv=null}}
 Object.assign(T.es,{dobD:"Día",dobM:"Mes",dobY:"Año",dobMonths:["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"],regDobBad:"Revisa la fecha de nacimiento: ese día no existe en ese mes.",regFull:"Nombre completo",regDob:"Fecha de nacimiento",regPhone:"Teléfono / WhatsApp",regAddr:"Dirección (calle y número)",regCity:"Ciudad",regState:"Estado / Provincia",
  regZip:"Código postal",regCountry:"País",regNamePh:"Nombre que verán los compradores (opcional)",regPrivate:"Tu dirección y fecha de nacimiento son privadas: solo tú y el administrador las ven. Los compradores solo ven tu nombre, ciudad y teléfono de contacto.",
  regAdult:"Debes tener 18 años o más para publicar.",regToContact:"Regístrate gratis (solo nombre y teléfono) para ver el contacto del vendedor y escribirle por WhatsApp.",regFinish:"Completar registro",
@@ -1801,6 +1809,8 @@ function hex32(){return [...crypto.getRandomValues(new Uint8Array(16))].map(b=>b
 async function initSupa(){
  try{
   if(!window.supabase||typeof supabase.createClient!=="function"){LIVE.status="error";renderLive();return}
+  // A local/branch preview must never use the production backend. Use a separately configured sandbox.
+  if(!["thebuoyboat.com","www.thebuoyboat.com"].includes(location.hostname)){LIVE.status="error";renderLive();return}
   const sb=supabase.createClient(SUPA.url,SUPA.key);
   LIVE.sb=sb;LIVE.on=true;LIVE.status="loading";LIVE.raw={};
   LIVE.db={doc(p){const m=/^sellers\/([0-9a-f-]{36})$/.exec(p);return{
@@ -1820,26 +1830,34 @@ async function initSupa(){
    if(lg||rg){u.searchParams.delete("login");u.searchParams.delete("registro");history.replaceState(null,"",u.pathname+u.search+u.hash);if(!LIVE.uid)openAuth(rg?"up":"in")}}catch(e){}
   const timer=setTimeout(()=>{if(LIVE.status==="loading"){LIVE.status="slow";renderLive()}},10000);
   await loadSellers();clearTimeout(timer);resumeOnLoad();
-  sb.channel("sellers-live").on("postgres_changes",{event:"*",schema:"public",table:"sellers"},()=>{clearTimeout(initSupa.t);initSupa.t=setTimeout(loadSellers,500)}).subscribe();
+  sb.channel("catalog-live").on("postgres_changes",{event:"*",schema:"public",table:"seller_catalog"},()=>{clearTimeout(initSupa.t);initSupa.t=setTimeout(loadSellers,500)}).subscribe();
  }catch(e){LIVE.status="error";renderLive()}
 }
-function setSession(s){const u=s&&s.user;LIVE.uid=u?u.id:null;LIVE.email=u?(u.email||""):"";
+function setSession(s){const u=s&&s.user,next=u?u.id:null;
+ if(LIVE.uid!==next){LIVE.me=null;LIVE.priv=null;LIVE.pub=null;LIVE.raw={};LIVE.adminUid=null;}
+ LIVE.uid=next;LIVE.email=u?(u.email||""):"";
  LIVE.owner=!!u&&(SUPA.adminIds.includes(u.id)||LIVE.adminUid===u.id);
  if(u&&LIVE.sb&&LIVE.adminUid!==u.id){const id=u.id;setTimeout(()=>{LIVE.sb.rpc("is_admin").then(r=>{if(LIVE.uid===id&&r&&r.data===true){LIVE.adminUid=id;LIVE.owner=true;render()}}).catch(()=>{})},50)}
  LIVE.ref=u?LIVE.db.doc("sellers/"+u.id):null;if(!u){LIVE.me=null;LIVE.priv=null}}
 async function loadSellers(){
  const sb=LIVE.sb;if(!sb)return;
- const [r]=await Promise.all([sb.from("sellers").select("id,data").limit(5000),loadPriv()]);
- if(r.error){LIVE.status="error";renderLive();return}
- LIVE.status="ok";const uid=LIVE.uid,B=[],P=[],A=[],R=[],N=[];let me=null;LIVE.raw={};
+ const uid=LIVE.uid,seq=(loadSellers.seq||0)+1;loadSellers.seq=seq;
+ // Public catalog contains an allowlisted projection only. Fetch the caller's private row separately.
+ const [r,own]=await Promise.all([sb.from("seller_catalog").select("id,data").limit(5000),
+  uid?sb.from("sellers").select("id,data").eq("id",uid).maybeSingle():Promise.resolve({data:null,error:null}),loadPriv()]);
+ if(LIVE.uid!==uid||loadSellers.seq!==seq)return;
+ if(r.error||own.error){LIVE.status="error";renderLive();return}
+ LIVE.status="ok";const B=[],P=[],A=[],R=[],N=[];let me=null;LIVE.raw={};
  (r.data||[]).forEach(row=>{const x=row.data&&typeof row.data==="object"?row.data:{},u=String(row.id),mine=u===uid,name=sstr(x.name,40);
   LIVE.raw[u]=x;
   (Array.isArray(x.boats)?x.boats:[]).slice(0,200).forEach(i=>i&&B.push(cleanBoat(i,u,name,mine)));
   (Array.isArray(x.products)?x.products:[]).slice(0,500).forEach(i=>i&&P.push(cleanProd(i,u,name,mine)));
   (Array.isArray(x.ads)?x.ads:[]).slice(0,20).forEach(i=>i&&A.push(cleanAd(i,u)));(Array.isArray(x.rentals)?x.rentals:[]).slice(0,100).forEach(i=>i&&R.push(cleanRent(i,u,name,mine)));(Array.isArray(x.biz)?x.biz:[]).slice(0,20).forEach(i=>i&&N.push(cleanBiz(i,u,name,mine)));
-  if(mine)me={agreeV:sstr(x.agreeV,10),agreedAt:sstr(x.agreedAt,30),name:sstr(x.name,60),phone:sstr(x.phone,30),city:sstr(x.city,60),plan:x.plan&&typeof x.plan==="object"?x.plan:{id:"free"},
-   boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[],rentals:Array.isArray(x.rentals)?x.rentals.map(i=>({...i})):[],biz:Array.isArray(x.biz)?x.biz.map(i=>({...i})):[]};
  });
+ if(own.data&&own.data.id===uid){const x=own.data.data||{};
+  me={agreeV:sstr(x.agreeV,10),agreedAt:sstr(x.agreedAt,30),name:sstr(x.name,60),phone:sstr(x.phone,30),city:sstr(x.city,60),plan:x.plan&&typeof x.plan==="object"?x.plan:{id:"free"},
+    boats:Array.isArray(x.boats)?x.boats.map(i=>({...i})):[],products:Array.isArray(x.products)?x.products.map(i=>({...i})):[],ads:Array.isArray(x.ads)?x.ads.map(i=>({...i})):[],rentals:Array.isArray(x.rentals)?x.rentals.map(i=>({...i})):[],biz:Array.isArray(x.biz)?x.biz.map(i=>({...i})):[]};
+ }
  LIVE.boats=B.sort(byNew);LIVE.prods=P.sort(byNew);LIVE.ads=A;LIVE.rents=R.sort(byNew);LIVE.biz=N.sort(byNew);LIVE.sellers=(r.data||[]).length;LIVE.me=me;
  if(me&&["free","pop","extra"].includes(me.plan.id)){S.plan=me.plan.id==="extra"?{id:"extra",b:snum(me.plan.b),p:snum(me.plan.p)}:{id:me.plan.id}}
  render();
@@ -2313,7 +2331,7 @@ async function nfSync(){const uid=LIVE.sb?LIVE.uid:null;if(uid===NF.uid)return;N
  LIVE.sb.rpc("save_notify_prefs",{p_email_on:null,p_lang:S.lang}).then(()=>{},()=>{});
  if(!nfSupported())return;
  if(nfPerm()==="granted"){const reg=await nfReg();const sub=reg&&await reg.pushManager.getSubscription().catch(()=>null);
-  if(sub&&NF.uid===uid){NF.sub=sub;nfSave(sub).catch(()=>{})}}
+  if(sub&&NF.uid===uid){try{await nfSave(sub);if(NF.uid===uid)NF.sub=sub}catch(e){/* Device must be re-enabled by its current account. */}}}
  else if(nfPerm()==="default")nfCall({action:"key"}).then(d=>{if(d.key)NF.key=d.key},()=>{});
  if(nfPerm()==="default"&&!(nfIOS&&!nfStandalone())){let x=0;try{x=+localStorage.getItem("bb-notif-x")||0}catch(e){}
   if(Date.now()-x>7*864e5)setTimeout(()=>{if(NF.uid===uid&&nfPerm()==="default"&&!NF.sub&&$("#pwaBar").hidden){nfPaintBar();$("#nfBar").hidden=false}},5000)}}
