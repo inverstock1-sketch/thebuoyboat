@@ -22,6 +22,7 @@ started=0
 cleanup() {
   rc=$?
   trap - EXIT
+  echo "TBB13: integration process exit=$rc"
   if test "$started" = 1; then
     if (cd "$lab/project"; "$cli" stop --no-backup >"$lab/stop.log" 2>&1) && ! docker ps -a --format '{{.Names}}' | grep -F "$project" >/dev/null; then
       echo 'TBB13 CLEANUP PASS: isolated stack stopped'
@@ -29,7 +30,17 @@ cleanup() {
       echo 'TBB13 CLEANUP FAIL: hosted VM will be discarded; inspect stop status'; rc=1
     fi
   fi
-  test -z "$(cd "$root"; git status --porcelain=v1 --untracked-files=all --ignored=matching)" || rc=1
+  # Fail closed on any unexpected checkout mutation, but emit path-only
+  # diagnostics so a runner housekeeping file is not mistaken for a failed API.
+  if ! status="$(git -C "$root" status --porcelain=v1 --untracked-files=all --ignored=matching)"; then
+    echo 'TBB13 CHECKOUT FAIL: unable to read final status'; rc=1
+  elif test -n "$status"; then
+    echo 'TBB13 CHECKOUT FAIL: checkout contains changes (paths only)'
+    printf '%s\n' "$status"
+    rc=1
+  else
+    echo 'TBB13 CHECKOUT PASS: clean checkout'
+  fi
   rm -rf -- "$lab"
   exit "$rc"
 }
@@ -87,5 +98,6 @@ set +e
 "$nodebin" "$root/tools/tbb13-supabase.mjs" "$lab/status.env" "$lab/evidence.json"
 rc=$?
 set -e
+echo "TBB13: Node integration exit=$rc"
 if test -f "$lab/evidence.json"; then cat "$lab/evidence.json"; fi
 exit "$rc"
