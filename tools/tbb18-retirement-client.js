@@ -1,4 +1,4 @@
-// TBB-18: owner-scoped retirement extension. No connection settings, keys or business data.
+// TBB-19: owner-scoped retirement extension. No connection settings, keys or business data.
 (()=>{
  if(typeof sessionSnapshot!=="function"||typeof sessionCurrent!=="function"||typeof delItem!=="function"||typeof saveEdit!=="function"||typeof loadSellers!=="function")return;
  Object.assign(T.es,{photoCleanupPending:"Anuncio guardado. La retirada de fotos sigue pendiente; se reintentará al iniciar sesión."});
@@ -34,7 +34,7 @@ function retryRetiredPhotos(session=sessionSnapshot(),warn=false){
   const own=u===session.uid&&LIVE.me&&Array.isArray(LIVE.me[kind])?LIVE.me[kind].find(x=>sid(x.id)===rid):null;
   const warn=!!(own&&photosOf(own).some(f=>f&&f.a));
   const result=await originalDelete.apply(this,arguments);
-  if(sessionCurrent(session)&&session.uid===u&&warn)retryRetiredPhotos(session,true);
+  if(sessionCurrent(session)&&session.uid===u&&warn&&LIVE.me&&Array.isArray(LIVE.me[kind])&&!LIVE.me[kind].some(x=>sid(x.id)===rid))retryRetiredPhotos(session,true);
   return result;
  };
  saveEdit=async function(){

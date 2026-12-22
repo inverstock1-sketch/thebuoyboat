@@ -126,7 +126,7 @@ jobs:
     # Standard public-repository runner, temporary exact-version tool only.
     if: github.repository == 'inverstock1-sketch/thebuoyboat' && github.event.repository.private == false && github.ref == 'refs/heads/tbb/florida-development'
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Preserve file byte fingerprints
         run: git config --global core.autocrlf false
@@ -155,7 +155,7 @@ jobs:
           export npm_config_cache="$lab/npm-cache"
           npm --prefix "$lab" --registry=https://registry.npmjs.org install --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.58.2
           "$nodebin" -e 'const p=require(process.argv[1]);if(p.version!=="1.58.2")process.exit(1)' "$lab/node_modules/playwright-core/package.json"
-          timeout --kill-after=15s 360s "$nodebin" "$lab/node_modules/playwright-core/cli.js" install --with-deps webkit
+          timeout --kill-after=15s 720s "$nodebin" "$lab/node_modules/playwright-core/cli.js" install --with-deps webkit
           export TBB15_PLAYWRIGHT_ENTRY="$lab/node_modules/playwright-core/index.js"
           set +e
           timeout --kill-after=15s 240s "$nodebin" tools/tbb15-webkit.mjs

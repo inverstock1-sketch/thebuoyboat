@@ -18,7 +18,7 @@ export const checks=Object.freeze([
  'Buyer receives reply in open chat via Realtime',
  'Outsider inbox excludes private chat',
  'Seller edits listing; independent browser sees updated listing',
- 'Seller deletes listing; independent browser no longer sees it',
+ 'Seller deletes listing; independent browser no longer sees it and old public photo is unavailable',
  'Account switch clears private UI, old messages and ownership flags',
  'No external HTTP responses or unexpected page JavaScript errors'
 ]);
@@ -27,7 +27,7 @@ export function disposable(env=process.env){
 }
 export async function executeLive({chromium,config,sdkPath,executablePath,evidenceFile}){
  if(!disposable())throw Error('Hosted disposable CI only');
- const r={stage:'TBB-17',scope:'Actual Chrome + local Supabase services, synthetic browser signup, profile, publication, chat and logout. No production access.',commit:process.env.GITHUB_SHA,status:'BLOCKED',checks:[],blockedExternal:0,externalResponses:0,pageErrors:0,apiResponses:{},screenshots:[]};
+ const r={stage:'TBB-19',scope:'Actual Chrome + local Supabase services, synthetic browser signup, profile, publication, chat and logout. No production access.',commit:process.env.GITHUB_SHA,status:'BLOCKED',checks:[],blockedExternal:0,externalResponses:0,pageErrors:0,apiResponses:{},screenshots:[]};
  let browser,preview,substep=null;const contexts=[];
  const trace=label=>{substep=label;console.log('TBB17 detail: '+label)};
  const save=()=>writeFile(evidenceFile,JSON.stringify(r,null,2)+'\n');
@@ -52,7 +52,7 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
   const p=await c.newPage();p.setDefaultTimeout(12000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',()=>r.pageErrors++);
   return p;
  }
- async function nav(p,query=''){await p.goto(preview.origin+'/'+query+'#tienda',{waitUntil:'load'});await ready(p)}
+ async function nav(p,query=''){const target=preview.origin+'/'+query+'#tienda';if(p.url()===target)await p.reload({waitUntil:'load'});else await p.goto(target,{waitUntil:'load'});await ready(p)}
  async function auth(p,role,up){
   const a=creds[role];await nav(p,up?'?registro=1':'?login=1');await loc(p,'#authForm').waitFor();
   await fill(p,'#auEmail',a.email);await fill(p,'#auPass',a.password);await click(p,'#auGo');
@@ -68,7 +68,7 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
  async function menu(p,k){await click(p,'#acctBtn');await click(p,'#acctMenu [data-menu="'+k+'"]')}
  async function logout(p){await menu(p,'out');await p.waitForFunction(()=>!LIVE.uid&&!LIVE.priv&&!LIVE.me&&MSG.convs.length===0);await hidden(p);await ready(p)}
  async function find(p,expected=title,refresh=false){if(refresh)await nav(p);await fill(p,'#pq',part);await p.waitForFunction(t=>document.querySelector('#pgrid').textContent.includes(t),expected)}
- async function detail(p){await click(p,'#pgrid .card:not(.sold) button[data-popen]')}
+ async function detail(p){await hidden(p);await click(p,'#pgrid .card:not(.sold) button[data-popen]')}
  async function send(p,text){await fill(p,'#chatIn',text);await click(p,'#chatForm button[type=submit]');await p.waitForFunction(t=>document.querySelector('#chatList')?.textContent.includes(t),text)}
  async function inbox(p){await menu(p,'msgs');await loc(p,'#modal[data-kind="msgs"]').waitFor()}
  try{
@@ -94,7 +94,7 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
    const photo=await anon.evaluate(()=>[...document.querySelectorAll('#modal img')].find(x=>x.src.startsWith(SUPA.url+'/storage/v1/object/public/photos/'))?.src);
    assert(photo&&photo.startsWith(ORIGIN+'/storage/v1/object/public/photos/'));anonPhoto=photo;
    await anon.waitForFunction(url=>[...document.images].some(x=>x.src===url&&x.complete&&x.naturalWidth>0),photo);
-   await shot(anon,'anonymous-listing');
+   await shot(anon,'anonymous-listing');await click(anon,'#modal [data-close]');await hidden(anon);
   });
   await note(5,async()=>{await find(buyer,title,true);await detail(buyer);assert.equal(await loc(buyer,'#modal [data-edit],#modal [data-del]').count(),0);await loc(buyer,'#modal [data-msg]').waitFor()});
   await note(6,async()=>{await click(buyer,'#modal [data-msg]');await send(buyer,message)});
@@ -113,13 +113,31 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
     trace('wait for saved listing and editor exit');await seller.waitForFunction(t=>!S.edit&&LIVE.me?.products.some(p=>p.title===t+' edited'),title,{timeout:20000});
     trace('verify seller catalog after save');await find(seller,title+' edited');
     trace('refresh independent browser');await find(anon,title+' edited',true);
-    trace('check retained photo');await detail(anon);assert(await anon.evaluate(url=>[...document.querySelectorAll('#modal img')].some(x=>x.src===url),anonPhoto));
+    trace('open independent edited listing');await detail(anon);
+    trace('verify retained photo loaded');await anon.waitForFunction(url=>[...document.querySelectorAll('#modal img')].some(x=>x.src===url&&x.complete&&x.naturalWidth>0),anonPhoto);
+    await click(anon,'#modal [data-close]');await hidden(anon);
    }catch(e){
     r.editDiagnostic=await seller.evaluate(({title,part})=>({authenticated:!!LIVE.uid,liveStatus:LIVE.status,editor:!!S.edit,formVisible:!document.querySelector('#prodForm').hidden,formTitleMatches:document.querySelector('#pTitleIn').value===title+' edited',formPartMatches:document.querySelector('#pPartIn').value===part,originalInPrivate:!!LIVE.me?.products.some(p=>p.title===title),updatedInPrivate:!!LIVE.me?.products.some(p=>p.title===title+' edited'),updatedInCatalog:LIVE.prods.some(p=>p.title===title+' edited'),productPartMatches:LIVE.prods.some(p=>p.part===part),modalKind:document.querySelector('#modal').dataset.kind,scrimHidden:document.querySelector('#scrim').hidden,toastVisible:!document.querySelector('#toast').hidden}),{title,part}).catch(()=>null);
     throw e;
    }
   });
-  await note(11,async()=>{await detail(seller);await click(seller,'#modal [data-del]');await seller.waitForFunction(t=>!!LIVE.me&&!LIVE.me.products.some(p=>p.title===t+' edited')&&!LIVE.prods.some(p=>p.title===t+' edited'),title);await nav(anon);await fill(anon,'#pq',part);await anon.waitForFunction(t=>!LIVE.prods.some(p=>p.title===t+' edited')&&!document.querySelector('#pgrid').textContent.includes(t),title)});
+  await note(11,async()=>{
+   trace('delete via seller UI');await detail(seller);await click(seller,'#modal [data-del]');
+   await seller.waitForFunction(t=>!!LIVE.me&&!LIVE.me.products.some(p=>p.title===t+' edited')&&!LIVE.prods.some(p=>p.title===t+' edited'),title);
+   trace('verify independent catalog');await nav(anon);await fill(anon,'#pq',part);
+   await anon.waitForFunction(t=>!LIVE.prods.some(p=>p.title===t+' edited')&&!document.querySelector('#pgrid').textContent.includes(t),title);
+   trace('verify removed photo is no longer publicly served');
+   const photo=new URL(anonPhoto);assert.equal(photo.origin,ORIGIN);assert.match(photo.pathname,/^\/storage\/v1\/object\/public\/photos\/[a-f0-9]{32}\.jpg$/);assert(!photo.search&&!photo.hash);
+   const deadline=Date.now()+12000;
+   do{
+    const res=await fetch(photo,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4000)});
+    r.retiredPhotoHttp=res.status;await res.arrayBuffer();
+    if([400,404].includes(res.status))break;
+    assert.equal(res.status,200);
+    await new Promise(resolve=>setTimeout(resolve,300));
+   }while(Date.now()<deadline);
+   assert([400,404].includes(r.retiredPhotoHttp),'Old public photo still accessible');
+  });
   await note(12,async()=>{await logout(seller);assert.equal(await seller.evaluate(()=>document.querySelector('#modal').textContent),'');await auth(seller,'outsider',false);await inbox(seller);assert.equal(await loc(seller,'#modal [data-conv]').count(),0);const body=await seller.locator('body').innerText();assert(!body.includes(message)&&!body.includes(privateAddress)&&!body.includes(reply));assert(await seller.evaluate(()=>!LIVE.owner&&!LIVE.prods.some(p=>p.mine)))});
   await note(13,async()=>{assert.equal(r.externalResponses,0);assert.equal(r.pageErrors,0);for(const k of ['auth','rest','storage'])assert(r.apiResponses[k]>0)});
   r.status='PASS';

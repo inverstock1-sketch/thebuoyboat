@@ -7,11 +7,11 @@ const root=new URL('../',import.meta.url);
 const read=p=>readFileSync(new URL(p,root));
 const html=read('index.html').toString();
 const hashes=JSON.parse(read('tests/tbb03-photo-checksums.json'));
-const bundles=[...html.matchAll(/(?:href|src)="\/(assets\/tbb-(?:main|app|ui)\.([a-f0-9]{12})\.(?:js|css))"/g)];
+const bundles=[...html.matchAll(/(?:href|src)="\/(assets\/tbb-(?:main|app|ui|retirement)\.([a-f0-9]{12})\.(?:js|css))"/g)];
 const core=read(bundles.find(x=>x[1].includes('tbb-app'))[1]).toString();
 const hash=b=>createHash('sha256').update(b).digest('hex');
-test('all three versioned bundles exist with matching fingerprints, without duplicate analytics',()=>{
- assert.equal(bundles.length,3);
+test('all four versioned bundles exist with matching fingerprints, without duplicate analytics',()=>{
+ assert.equal(bundles.length,4);
  for(const [,path,expected] of bundles)assert.equal(hash(read(path)).slice(0,12),expected);
  assert.equal((html.match(/gc\.zgo\.at\/count\.js/g)||[]).length,1);
 });
@@ -23,7 +23,7 @@ test('all 14 original demo photos resolve to exact independent assets and lazy m
  assert.match(core,/<img src="\$\{SAMPLE_PHOTOS\[b.id\]\}" alt="\$\{esc\(b.title\)\}" loading="lazy" decoding="async">/);
 });
 test('classic deferred scripts retain dependency order and no module conversion',()=>{
- const order=['<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">','<script defer data-tbb-bundle="core"','<script defer data-tbb-bundle="ui"'];
+ const order=['<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">','<script defer data-tbb-bundle="core"','<script defer data-tbb-bundle="retirement"','<script defer data-tbb-bundle="ui"'];
  let pos=-1;
  for(const tag of order){const i=html.indexOf(tag);assert(i>pos);pos=i}
  assert(!/type="module"/.test(html));
@@ -44,7 +44,7 @@ function harness(){
   async put(k,r){if(installing)preload.push(new URL(k.url).pathname);entries.set(key(k),r)}
  };
  const self={location:{origin},addEventListener(name,fn){handlers[name]=fn},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
- const caches={open:async()=>cache,keys:async()=>['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','buoyboat-v13','unrelated'],delete:async k=>{deleted.push(k)}};
+ const caches={open:async()=>cache,keys:async()=>['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','buoyboat-v13','buoyboat-v14','unrelated'],delete:async k=>{deleted.push(k)}};
  const fetch=async(k,opts)=>{if(installing){assert.equal(k.credentials,'omit');return response(new URL(k.url).pathname,networkStatus)}requests.push([key(k),opts]);if(!online)throw Error('offline');return response('network',networkStatus)};
  vm.runInNewContext(read('sw.js').toString(),{self,caches,fetch,URL,Response,Request,Promise});
  return {preload,entries,deleted,requests,offline(){online=false},status(n){networkStatus=n},headers(v){networkHeaders=v},redirect(v){redirected=v},response,key,async event(name){installing=name==='install';let pending;handlers[name]({waitUntil(p){pending=p}});try{await pending}finally{installing=false}},request(path,mode='same-origin',method='GET',headers={}){let result;handlers.fetch({request:{url:key(path),mode,method,headers:new Headers(headers)},respondWith(p){result=p}});return result}};
@@ -52,7 +52,7 @@ function harness(){
 test('install precaches all essential assets but not demo JPEGs; activation only deletes older app caches',async()=>{
  const h=harness();await h.event('install');await h.event('activate');
  for(const p of h.preload)assert(p==='/'||existsSync(new URL(p.slice(1),root)),p);
- assert.deepEqual(h.deleted,['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','buoyboat-v13']);
+ assert.deepEqual(h.deleted,['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','buoyboat-v13','buoyboat-v14']);
  for(const b of bundles)assert(h.preload.includes('/'+b[1]));
  assert(!h.preload.some(p=>p.includes('tbb-demo')));
 });

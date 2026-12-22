@@ -1,7 +1,7 @@
 // The BuoyBoat service worker: versioned assets and offline navigation.
-const CACHE = "buoyboat-v14";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.f179cc52d5b9.css", "/assets/tbb-app.9b549834dc85.js", "/assets/tbb-ui.5f7a859ed293.js"];
-const VERSIONED = /^\/assets\/(?:tbb-(?:main|app|ui)\.[a-f0-9]{12}\.(?:css|js)|tbb-demo\/s\d+-[a-f0-9]{12}\.jpg)$/;
+const CACHE = "buoyboat-v15";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.f179cc52d5b9.css", "/assets/tbb-app.9b549834dc85.js", "/assets/tbb-retirement.9d8fb4001587.js", "/assets/tbb-ui.5f7a859ed293.js"];
+const VERSIONED = /^\/assets\/(?:tbb-(?:main|app|ui|retirement)\.[a-f0-9]{12}\.(?:css|js)|tbb-demo\/s\d+-[a-f0-9]{12}\.jpg)$/;
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(async c => {

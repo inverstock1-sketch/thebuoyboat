@@ -25,8 +25,8 @@ export function permitLiveRequest(url,preview){
 }
 export async function startLivePreview({config,sdkPath}){
  const html=await readFile(path.join(ROOT,'index.html'),'utf8');
- const active=[...html.matchAll(/(?:src|href)="(\/assets\/tbb-(?:main|app|ui)\.[a-f0-9]{12}\.(?:js|css))"/g)].map(x=>x[1]);
- if(active.length!==3||new Set(active).size!==3)throw Error('Versioned assets expected');
+ const active=[...html.matchAll(/(?:src|href)="(\/assets\/tbb-(?:main|app|ui|retirement)\.[a-f0-9]{12}\.(?:js|css))"/g)].map(x=>x[1]);
+ if(active.length!==4||new Set(active).size!==4)throw Error('Versioned assets expected');
  const core=active.find(x=>x.includes('/tbb-app.'));
  const fileMap=new Map([...active.map(x=>[x,x.slice(1)]),['/assets/hero-yacht.jpg','assets/hero-yacht.jpg'],['/manifest.webmanifest','manifest.webmanifest'],...['icon-192','icon-512','apple-touch-icon','maskable-192','maskable-512'].map(x=>['/icons/'+x+'.png','icons/'+x+'.png'])]);
  for(const f of await readdir(path.join(ROOT,'assets/tbb-demo')))if(/^s\d+-[a-f0-9]{12}\.jpg$/.test(f))fileMap.set('/assets/tbb-demo/'+f,'assets/tbb-demo/'+f);

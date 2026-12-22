@@ -274,13 +274,13 @@ a frontend failure. No paid service is needed or authorized.
 
 TBB-18 adds a staged database retirement ledger, serialization of key
 references, owner-only bounded pending-key retrieval and restrictive Storage
-policies. The proposed standalone client extension in tools/ drains server-confirmed pending keys only, following successful saves and on sign-in. It is not connected to the existing HTML or service worker; frontend activation is pending. Storage bytes are removed through the actual
+policies. TBB-19 connects the standalone fingerprinted client extension to the development HTML and public shell cache. It drains server-confirmed pending keys only, following saves and on sign-in. Production activation is prohibited until all acceptance checks pass. Storage bytes are removed through the actual
 Storage API, never by SQL metadata deletion. An active shared image must stay
 available and an intentionally retired key must not be reused. A failed
 cleanup remains pending; ownerless legacy keys and owners who never return
 require separately authorized operational review. The native test set adds 15
 synthetic assertions and the real API set adds 10 checks, including a race.
-After frontend activation, integrated browser acceptance must additionally verify the old public image URL fails after listing deletion. The existing browser test runs before staging retirement; the separate actual Storage API suite verifies physical deletion. The existing TBB-16 recovery rehearsal runs before
+TBB-19 requires the integrated browser to verify that the retained photo loads after an edit and its old public URL returns HTTP 400 or 404 after listing deletion. The integrated browser now runs after the staged migration and actual Storage API checks. The existing TBB-16 recovery rehearsal runs before
 the staged retirement migration; it is not a bypass for the new policy.
 
 No production deployment. The current candidate requires complete actual API

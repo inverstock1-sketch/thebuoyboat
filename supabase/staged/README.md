@@ -42,7 +42,7 @@ re-uploading retired names. Use the Storage API (never SQL DELETE for bytes).
 A private durable queue and permanent non-reusable key record are invisible
 to clients except for the authenticated owner's bounded pending-key RPC.
  
-The earlier TBB-13/16 recovery and TBB-17 browser tests run *before* this migration, to preserve
+The earlier TBB-13/16 recovery tests run *before* this migration, to preserve
 the earlier synthetic lost-image experiment; TBB-18 separately tests that
 intentional deletion of an active object is denied. Production recovery of a
 truly lost object or accidental retirement needs a separately authorized
@@ -51,5 +51,5 @@ changed by these laboratory tests. Unknown legacy owners, account deletion,
 admin moderation where the owner does not return, old clients and public
 CDN retention need operational review; do not claim instant external CDN
 purge or complete deletion of every existing orphan. Test data is synthetic.
-The proposed frontend extension is not wired into the existing page or worker. No automatic production migrations, no remote project links, and no service
+TBB-19 wires the extension into the development page and worker; the actual browser acceptance runs after migration and API checks. No automatic production migrations, no remote project links, and no service
 role in the browser. Validate both SQL and actual service API suites first.

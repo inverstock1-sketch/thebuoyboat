@@ -10,8 +10,8 @@ const CSP="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'sel
 const mime={'.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.html':'text/html; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'};
 export async function startPwaPreview(){
  const html=await readFile(path.join(ROOT,'index.html'),'utf8');
- const active=[...html.matchAll(/(?:src|href)="(\/assets\/tbb-(?:main|app|ui)\.[a-f0-9]{12}\.(?:js|css))"/g)].map(x=>x[1]);
- if(new Set(active).size!==3)throw Error('Expected exactly three active versioned resources');
+ const active=[...html.matchAll(/(?:src|href)="(\/assets\/tbb-(?:main|app|ui|retirement)\.[a-f0-9]{12}\.(?:js|css))"/g)].map(x=>x[1]);
+ if(active.length!==4||new Set(active).size!==4)throw Error('Expected exactly four active versioned resources');
  const normal=new Map([['/','index.html'],['/index.html','index.html'],['/about/','about/index.html'],['/sw.js','sw.js'],['/manifest.webmanifest','manifest.webmanifest'],['/assets/hero-yacht.jpg','assets/hero-yacht.jpg'],...active.map(x=>[x,x.slice(1)]),...['icon-192','icon-512','apple-touch-icon','maskable-192','maskable-512'].map(x=>['/icons/'+x+'.png','icons/'+x+'.png'])]);
  for(const file of await readdir(path.join(ROOT,'assets','tbb-demo'))){
   if(/^s\d+-[a-f0-9]{12}\.jpg$/.test(file))normal.set('/assets/tbb-demo/'+file,'assets/tbb-demo/'+file);
