@@ -22,3 +22,9 @@ test('local stack is pinned, branch guarded, test-only, and cleanup required',()
  assert.match(s,/RUNNER_ENVIRONMENT:-.*github-hosted/);assert.match(s,/sha256sum --check/);assert.match(s,/unset SUPABASE_ACCESS_TOKEN/);assert.match(s,/stop --no-backup/);
  assert.doesNotMatch(s,/supabase link|db push|functions deploy/);assert.equal(CHECKS.length,16);
 });
+
+test('photo deletion fix is limited to the own photos metadata and preserves bucket isolation',()=>{
+ const s=readFileSync(new URL('../supabase/staged/tbb13_photo_owner.sql',import.meta.url),'utf8');
+ assert.match(s,/for select to authenticated/);assert.match(s,/bucket_id = 'photos' and owner_id = \(select auth.uid\(\)\)::text/);
+ assert.doesNotMatch(s,/for select to anon|using \(true\)/i);
+});

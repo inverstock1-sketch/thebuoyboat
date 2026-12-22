@@ -26,7 +26,7 @@ test('browser and SQL pass require complete evidence; absent runtime is blocked,
  assert.equal(browserVerdict(b,true).status,'PASS');assert.equal(browserVerdict(b,false).status,'FAIL');
  assert.equal(browserVerdict({...b,externalResponses:['external']},true).status,'FAIL');
  assert.equal(browserVerdict({status:'BLOCKED',checks:[]},false).status,'BLOCKED');
- const sql={status:'PASS',sqlAssertions:Array.from({length:33},(_,i)=>String(i)),steps:Array.from({length:13},()=>({status:'PASS'})),cleanup:'PASS'};
+ const sql={status:'PASS',sqlAssertions:Array.from({length:33},(_,i)=>String(i)),steps:Array.from({length:14},()=>({status:'PASS'})),cleanup:'PASS'};
  assert.equal(sqlVerdict(sql).status,'PASS');assert.equal(sqlVerdict({...sql,cleanup:'FAIL'},true).status,'FAIL');
  assert.equal(sqlVerdict({...sql,sqlAssertions:Array(33).fill('same')}).status,'FAIL');
 });

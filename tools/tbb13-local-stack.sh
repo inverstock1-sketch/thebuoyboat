@@ -64,7 +64,7 @@ PY
 mkdir -p supabase/migrations supabase/functions/notify
 # Only exact tested SQL, in order; no SQL is ever sent to a remote endpoint.
 i=0
-for src in supabase/setup.sql supabase/messages.sql supabase/notifications.sql supabase/staged/tbb02_catalog.sql supabase/staged/tbb02_notify.sql supabase/staged/tbb02_activate.sql supabase/staged/tbb12_message_rate.sql; do
+for src in supabase/setup.sql supabase/messages.sql supabase/notifications.sql supabase/staged/tbb02_catalog.sql supabase/staged/tbb02_notify.sql supabase/staged/tbb02_activate.sql supabase/staged/tbb12_message_rate.sql supabase/staged/tbb13_photo_owner.sql; do
   i=$((i+1))
   printf -v name '2026010100%04d_lab.sql' "$i"
   cp "$root/$src" "supabase/migrations/$name"

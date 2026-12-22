@@ -42,6 +42,7 @@ export const sequence=Object.freeze([
  ['Notification security controls','supabase/staged/tbb02_notify.sql'],
  ['Restrict raw seller access and message columns','supabase/staged/tbb02_activate.sql'],
  ['Serialized message rate gate','supabase/staged/tbb12_message_rate.sql'],
+ ['Photo owner metadata access','supabase/staged/tbb13_photo_owner.sql'],
  ['Original catalog and grants SQL tests','tests/tbb02-catalog.test.sql'],
  ['TBB-08 user isolation and lifecycle SQL tests','tests/tbb08-integration.test.sql'],
  ['TBB-12 sliding-window checks','tests/tbb12-rate.test.sql']

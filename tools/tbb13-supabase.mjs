@@ -84,7 +84,7 @@ export async function execute({statusFile,evidenceFile}){
  const jpeg=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDmqKKK+sPhT//Z','base64');
  const checkpoint=async(i,fn)=>{
   try{await fn();report.checks.push({name:CHECKS[i],status:'PASS'});console.log('PASS '+CHECKS[i]);await save()}
-  catch(e){report.checks.push({name:CHECKS[i],status:'FAIL',reason:String(e.message).slice(0,300)});await save();throw e}
+  catch(e){report.checks.push({name:CHECKS[i],status:'FAIL',reason:String(e.message).slice(0,300)});await save();if(i===0)throw e;}
  };
  try{
   await checkpoint(0,async()=>{
@@ -116,11 +116,14 @@ export async function execute({statusFile,evidenceFile}){
   });
   await checkpoint(6,async()=>{
    const got=await storage('object/public/photos/'+photo);assert(got.ok&&got.bytes.equals(jpeg),'Public JPEG bytes differ');
+   const listOpt={method:'POST',json:{prefix:'',limit:100,offset:0}};
+   const own=must(await storage('object/list/photos',seller,listOpt),'Owner photo listing');assert(own.some(x=>x.name===photo),'Owner cannot see own photo metadata');
+   const other=must(await storage('object/list/photos',outsider,listOpt),'Outsider photo listing');assert(!other.some(x=>x.name===photo),'Outsider sees owner metadata');
    await storage('object/photos',outsider,{method:'DELETE',json:{prefixes:[photo]}});
    assert((await storage('object/public/photos/'+photo)).bytes.equals(jpeg),'Outsider removed photo');
   });
   await checkpoint(7,async()=>{
-   must(await storage('object/photos',seller,{method:'DELETE',json:{prefixes:[photo]}}),'Owner photo delete');
+   const removed=must(await storage('object/photos',seller,{method:'DELETE',json:{prefixes:[photo]}}),'Owner photo delete');assert(Array.isArray(removed)&&removed.some(x=>x.name===photo),'Storage returned no deleted object');
    assert(!(await storage('object/public/photos/'+photo)).ok,'Deleted photo still retrievable');
   });
   await checkpoint(8,async()=>{
@@ -166,7 +169,7 @@ export async function execute({statusFile,evidenceFile}){
    must(await http('/auth/v1/logout?scope=local',{method:'POST',token:login.access_token}),'Local signout');
    const refreshed=await http('/auth/v1/token?grant_type=refresh_token',{method:'POST',json:{refresh_token:login.refresh_token}});assert(!refreshed.ok,'Revoked refresh token accepted');
   });
-  report.status=report.checks.length===CHECKS.length?'PASS':'FAIL';
+  report.status=report.checks.length===CHECKS.length&&report.checks.every(c=>c.status==='PASS')?'PASS':'FAIL';
  }catch(e){report.reason=String(e.message).slice(0,300)}
  finally{for(const c of channels)try{c.close()}catch{};report.passed=report.checks.filter(c=>c.status==='PASS').length;await save()}
  return report;
