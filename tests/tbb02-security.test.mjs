@@ -54,10 +54,12 @@ test('message IDs must be numeric positive safe integers',async()=>{
 });
 
 const html = readFileSync(new URL('index.html',root),'utf8');
-const start=html.indexOf('async function loadSellers(){');
-const end=html.indexOf('function openAuth(start)',start);
+const corePath=html.match(/data-tbb-bundle="core" src="\/([^"]+)"/)[1];
+const core=readFileSync(new URL(corePath,root),'utf8');
+const start=core.indexOf('async function loadSellers(){');
+const end=core.indexOf('function openAuth(start)',start);
 assert(start>0&&end>start);
-const loadFn=html.slice(start,end);
+const loadFn=core.slice(start,end);
 function catalogHarness(uid,publicRows,ownRow,{catalogError=null,ownError=null}={}){
  const paths=[];
  const LIVE={uid,status:'loading',raw:{},me:null};

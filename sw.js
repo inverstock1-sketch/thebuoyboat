@@ -1,15 +1,14 @@
-// The BuoyBoat service worker: lets the site install as an app and open offline.
-// Only same-origin GET requests are handled. Supabase and other sites go straight to the network.
-const CACHE = "buoyboat-v5";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png"];
+// The BuoyBoat service worker: versioned assets and offline navigation.
+const CACHE = "buoyboat-v6";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.8c0fcb9dea69.css", "/assets/tbb-app.1cebd40104fb.js", "/assets/tbb-ui.058b2eab1346.js"];
+const VERSIONED = /^\/assets\/(?:tbb-(?:main|app|ui)\.[a-f0-9]{12}\.(?:css|js)|tbb-demo\/s\d+-[a-f0-9]{12}\.jpg)$/;
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
-
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith("buoyboat-") && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -18,19 +17,33 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
-  // Network first, so people always get the newest version; the cache is only a fallback when offline.
-  // Pages are cached by path (so /privacy/ never replaces the home page in the cache).
-  const key = req.mode === "navigate" ? url.origin + url.pathname : req;
-  e.respondWith(
-    // Pages skip the browser's HTTP cache, so the installed app shows a new version right away.
-    (req.mode === "navigate" ? fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : fetch(req)).then(res => {
-      if (res.ok && res.type === "basic") {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(key, copy));
+  const nav = req.mode === "navigate";
+  const key = nav ? url.origin + url.pathname : req;
+  e.respondWith((async () => {
+    // If storage is unavailable, still try the network.
+    const cache = await caches.open(CACHE).catch(() => null);
+    const match = async k => cache ? cache.match(k).catch(() => undefined) : undefined;
+    if (!nav && VERSIONED.test(url.pathname) && !url.search) {
+      const cached = await match(key);
+      if (cached) return cached;
+    }
+    try {
+      const res = nav ? await fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : await fetch(req);
+      if (cache && res.ok && res.type === "basic") {
+        try { await cache.put(key, res.clone()); } catch (_) { /* storage may be full */ }
       }
       return res;
-    }).catch(() => caches.match(key).then(r => r || caches.match("/")))
-  );
+    } catch (_) {
+      const cached = await match(key);
+      if (cached) return cached;
+      if (nav) {
+        const home = await match("/");
+        if (home) return home;
+      }
+      // Never return HTML in place of a missing JS, CSS or image.
+      return new Response("Offline; resource unavailable.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+    }
+  })());
 });
 
 // Notifications: show a new-message notice, and open that conversation when it is tapped.
