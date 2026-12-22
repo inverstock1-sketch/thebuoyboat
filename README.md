@@ -112,3 +112,13 @@ Deno Edge Function or HTTP test. Concurrent spam rate limits, production
 grants, live external services, device-level acceptance and rollout/rollback
 remain unverified; all require separate authorization. Continue to preserve
 the original staging and release instructions.
+
+## TBB-09 buyer search
+The existing store search normalizes accents, capitalization and separators
+in public product titles, brands, part numbers, locations and displayed
+specifications. It accepts separate terms in any order; compact reference
+matching is scoped to the actual part-number field. Filtering/sorting rules and
+sold-example labels stay unchanged. Search still runs on the loaded catalog;
+it does not certify manufacturer's compatibility, guarantee inventory or
+replace server-side pagination. The existing browser harness exercises this
+behavior using a synthetic product.
