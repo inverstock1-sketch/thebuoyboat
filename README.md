@@ -234,3 +234,20 @@ assets, cache privacy, public pages offline, offline resource response types and
 non-public requests that must fail closed. The normal TBB-05 preview remains
 non-cacheable and does not permit a service worker. These checks use no live
 accounts, payment processing, public deployment, or actual mobile devices.
+
+### TBB-15 — migration/recovery and independent WebKit laboratory
+The existing disposable PostgreSQL cluster now rehearses the migration of
+populated synthetic legacy records. A real custom-format pg_dump is restored
+into a separate database; explicit migration order, failure without the
+prerequisite, twelve-table fingerprints, public projection, legacy access
+revocation, and recovery into a separate offline database are verified. A
+recovered legacy database must NOT be exposed publicly: its old permissions
+are intentionally reproduced only in isolation. The test does not cover
+actual Supabase Auth/Storage object backups or real migration volume.
+
+The standard public GitHub Actions runner temporarily installs fixed
+Playwright Core 1.58.2 and the corresponding WebKit engine; no application
+dependency changes. WebKit covers mobile emulated sizes, language, listing
+workflow and PWA privacy/offline operation. It is not an Apple device or
+branded Safari acceptance. No external accounts, payments, production
+credentials, remote database, or deployment are used.

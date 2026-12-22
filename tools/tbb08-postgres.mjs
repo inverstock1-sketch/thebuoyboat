@@ -9,8 +9,9 @@ import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {runConcurrency} from './tbb12-concurrency.mjs';
+import {runMigrationRehearsal} from './tbb15-migration.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
-const required=['postgres','initdb','pg_ctl','psql'];
+const required=['postgres','initdb','pg_ctl','psql','pg_dump','pg_restore'];
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
 export function discoverPg({platform=process.platform,env=process.env,exists=existsSync,dirs=readdirSync}={}){
  const p=platform==='win32'?path.win32:path.posix,exe=platform==='win32'?'.exe':'';
@@ -91,7 +92,19 @@ export async function executePg({binaries=discoverPg(),outputDir=path.resolve('t
   if(identity.length!==2||identity[0]!==user||normalizeDir(identity[1])!==normalizeDir(cluster))throw Error('Refusing unknown PostgreSQL instance');
   started=true;
   report.database=must(psql(['-A','-t','-c','show server_version']),'Version').stdout.trim();
+  // The isolated cluster's data directory was verified above. Only these fixed
+  // scratch databases may be selected by the rehearsal; credentials stay in memory.
+  const allowedDbs=new Set(['postgres','tbb_migration','tbb_recovery']);
+  const target=(db)=>{if(!allowedDbs.has(db))throw Error('Unknown disposable database');return ['-h','127.0.0.1','-p',String(port),'-U',user,'-d',db,'-w']};
+  const psqlDb=(db,extra)=>run(binaries.psql,['-X','-v','ON_ERROR_STOP=1',...target(db),...extra],pgEnv,60000);
+  const backup=(db,file)=>run(binaries.pg_dump,[...target(db),'-Fc','-f',file],pgEnv,60000);
+  const restore=(db,file)=>run(binaries.pg_restore,[...target(db),'--exit-on-error',file],pgEnv,60000);
   for(const [name,file] of sequence){
+   if(file==='supabase/staged/tbb02_catalog.sql'){
+    const rehearsal=await runMigrationRehearsal({root,temp,psqlDb,backup,restore,onPass:name=>checks.push(name)});
+    report.steps.push(rehearsal);
+    if(rehearsal.status!=='PASS')throw Error('Migration rehearsal failed: '+rehearsal.reason);
+   }
    const r=psql(['-f',path.join(root,file)]),status=r.exit===0?'PASS':'FAIL';
    report.steps.push({name,file,status,...(status==='FAIL'?{diagnostic:redact(r.error||r.stderr||r.stdout).slice(-3000)}:{})});
    for(const m of r.stderr.matchAll(/TBB(?:08|12)_PASS: ([^\r\n]+)/g))checks.push(m[1].trim());
@@ -100,7 +113,7 @@ export async function executePg({binaries=discoverPg(),outputDir=path.resolve('t
   const parallel=await runConcurrency({bin:binaries.psql,args:localPsqlArgs(port,user,['-A','-t','-q']),env:pgEnv,psql,setupFile:path.join(root,'tests/tbb12-concurrency-setup.sql'),onPass:name=>checks.push(name)});
   report.steps.push({name:'TBB-12 different-conversation parallel sender test',...parallel});
   report.sqlAssertions=[...new Set(checks)];
-  const expected=33;
+  const expected=43;
   if(report.sqlAssertions.length!==expected)throw Error('Expected '+expected+' named SQL assertions, observed '+report.sqlAssertions.length);
   const count=must(psql(['-A','-t','-c','select count(*) from auth.users;']),'Rollback check').stdout.trim();
   if(count!=='0')throw Error('Synthetic accounts survived rollback');

@@ -120,3 +120,46 @@ jobs:
           if test -z "$nodebin" && command -v node >/dev/null && node --version | grep -q '^v24\.'; then nodebin="$(command -v node)"; fi
           if ! test -x "$nodebin"; then echo 'BLOCKED: installed Node 24 executable not found'; exit 2; fi
           bash tools/tbb13-local-stack.sh "$nodebin"
+
+  webkit-mobile:
+    # WebKit engine, not branded Safari or a physical Apple device.
+    # Standard public-repository runner, temporary exact-version tool only.
+    if: github.repository == 'inverstock1-sketch/thebuoyboat' && github.event.repository.private == false && github.ref == 'refs/heads/tbb/florida-development'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Preserve file byte fingerprints
+        run: git config --global core.autocrlf false
+      - name: Checkout exact development revision (no persistent token)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: WebKit engine and mobile emulation in isolated loopback laboratory
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = inverstock1-sketch/thebuoyboat
+          test "$GITHUB_REF" = refs/heads/tbb/florida-development
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -z "$(git status --porcelain=v1 --untracked-files=all --ignored=matching)"
+          nodebin=""
+          for candidate in "$RUNNER_TOOL_CACHE"/node/24.*/x64/bin/node "$RUNNER_TOOL_CACHE"/node/24.*/x64/node; do
+            if test -x "$candidate"; then nodebin="$candidate"; fi
+          done
+          if test ! -x "$nodebin"; then echo 'BLOCKED: installed Node 24 executable not found'; exit 2; fi
+          export PATH="$(dirname "$nodebin"):$PATH"
+          lab="$(mktemp -d "$RUNNER_TEMP/tbb15-webkit-XXXXXX")"
+          trap 'rm -rf "$lab"' EXIT
+          export PLAYWRIGHT_BROWSERS_PATH="$lab/browsers"
+          export npm_config_cache="$lab/npm-cache"
+          npm --prefix "$lab" --registry=https://registry.npmjs.org install --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.58.2
+          "$nodebin" -e 'const p=require(process.argv[1]);if(p.version!=="1.58.2")process.exit(1)' "$lab/node_modules/playwright-core/package.json"
+          "$nodebin" "$lab/node_modules/playwright-core/cli.js" install --with-deps webkit
+          export TBB15_PLAYWRIGHT_ENTRY="$lab/node_modules/playwright-core/index.js"
+          set +e
+          "$nodebin" tools/tbb15-webkit.mjs
+          result=$?
+          set -e
+          test -z "$(git status --porcelain=v1 --untracked-files=all --ignored=matching)"
+          exit "$result"
