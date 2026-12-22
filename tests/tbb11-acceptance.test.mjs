@@ -26,9 +26,9 @@ test('browser and SQL pass require complete evidence; absent runtime is blocked,
  assert.equal(browserVerdict(b,true).status,'PASS');assert.equal(browserVerdict(b,false).status,'FAIL');
  assert.equal(browserVerdict({...b,externalResponses:['external']},true).status,'FAIL');
  assert.equal(browserVerdict({status:'BLOCKED',checks:[]},false).status,'BLOCKED');
- const sql={status:'PASS',sqlAssertions:Array.from({length:43},(_,i)=>String(i)),steps:Array.from({length:15},()=>({status:'PASS'})),cleanup:'PASS'};
+ const sql={status:'PASS',sqlAssertions:Array.from({length:expected.sql},(_,i)=>String(i)),steps:Array.from({length:17},()=>({status:'PASS'})),cleanup:'PASS'};
  assert.equal(sqlVerdict(sql).status,'PASS');assert.equal(sqlVerdict({...sql,cleanup:'FAIL'},true).status,'FAIL');
- assert.equal(sqlVerdict({...sql,sqlAssertions:Array(43).fill('same')}).status,'FAIL');
+ assert.equal(sqlVerdict({...sql,sqlAssertions:Array(expected.sql).fill('same')}).status,'FAIL');
 });
 test('mobile controls have explicit touch height, readable form text and dynamic viewport dialog; CDP verifies rendered targets',()=>{
  const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');

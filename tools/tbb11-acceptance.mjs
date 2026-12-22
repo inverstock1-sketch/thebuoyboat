@@ -9,7 +9,7 @@ import {executeBrowser} from './tbb06-browser.mjs';
 import {executePg, discoverPg, cleanEnv} from './tbb08-postgres.mjs';
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const states=['PASS','FAIL','BLOCKED'];
-export const expected=Object.freeze({node:93,browser:14,sql:43});
+export const expected=Object.freeze({node:97,browser:14,sql:58});
 export function overall(statuses,requiredCount=4){
  return statuses.includes('FAIL')?'FAIL':statuses.length===requiredCount&&statuses.every(s=>s==='PASS')?'PASS':'BLOCKED';
 }
@@ -41,7 +41,7 @@ export function browserVerdict(r,pngsOK){
 }
 export function sqlVerdict(r){
  const passed=new Set(r.sqlAssertions||[]).size;
- const status=r.status==='PASS'?(passed===expected.sql&&r.steps?.length===15&&r.steps.every(s=>s.status==='PASS')&&r.cleanup==='PASS'?'PASS':'FAIL'):states.includes(r.status)?r.status:'FAIL';
+ const status=r.status==='PASS'?(passed===expected.sql&&r.steps?.length===17&&r.steps.every(s=>s.status==='PASS')&&r.cleanup==='PASS'?'PASS':'FAIL'):states.includes(r.status)?r.status:'FAIL';
  return {status,passed,total:expected.sql,version:r.database||null,cleanup:r.cleanup,reason:r.reason||null};
 }
 function inside(parent,child){const rel=path.relative(parent,child);return rel===''||(!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel))}

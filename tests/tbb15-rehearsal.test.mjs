@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {migrationFiles,snapshotSql} from '../tools/tbb15-migration.mjs';
 import {permitOrigin,expectedWebkit,sizes,executeWebkit} from '../tools/tbb15-webkit.mjs';
 test('rehearsal uses explicit ordered migrations and fingerprints twelve legacy tables',()=>{
- assert.equal(migrationFiles.length,5);assert.match(migrationFiles[0],/catalog/);assert.match(migrationFiles[2],/activate/);assert.match(migrationFiles[4],/photo_owner/);
+ assert.equal(migrationFiles.length,6);assert.match(migrationFiles[0],/catalog/);assert.match(migrationFiles[2],/activate/);assert.match(migrationFiles[4],/photo_owner/);assert.match(migrationFiles[5],/photo_retirement/);
  for(const table of ['auth.users','public.sellers','public.messages','storage.objects','public.push_subscriptions'])assert(snapshotSql.includes(table));
  assert.equal((snapshotSql.match(/jsonb_agg\(/g)||[]).length,12);
 });

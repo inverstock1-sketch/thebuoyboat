@@ -101,7 +101,7 @@ set -e
 echo "TBB13: Node integration exit=$rc"
 if test -f "$lab/evidence.json"; then cat "$lab/evidence.json"; fi
 if test "$rc" != 0; then exit "$rc"; fi
-echo 'TBB17: real browser interface against this disposable local stack'
+echo 'TBB17: real browser interface against this disposable local stack' 
 export PATH="$(dirname "$nodebin"):$PATH"
 export npm_config_cache="$lab/browser-npm-cache"
 mkdir "$lab/browser"
@@ -117,4 +117,23 @@ rc=$?
 set -e
 if test -f "$lab/live-evidence.json"; then cat "$lab/live-evidence.json"; fi
 echo "TBB17: browser integration exit=$rc"
-exit "$rc"
+browser_rc=$rc
+echo 'TBB18: apply retirement candidate to verified disposable stack only'
+i=$((i+1))
+printf -v name '2026010100%04d_lab.sql' "$i"
+cp "$root/supabase/staged/tbb18_photo_retirement.sql" "supabase/migrations/$name"
+# Local-only CLI command, no linked project or production connection.
+if ! "$cli" migration up --local >"$lab/retirement-migration.log" 2>&1; then
+  echo 'TBB18 FAIL: retirement migration in local stack'
+  grep -Ei 'error|fail|syntax|denied|policy|migration' "$lab/retirement-migration.log" | grep -Eiv 'key|password|token|secret|authorization' | tail -30 || true
+  exit 1
+fi
+echo 'TBB18: actual Storage retirement checks'
+set +e
+timeout --kill-after=15s 120s "$nodebin" "$root/tools/tbb18-supabase.mjs" "$lab/status.env" "$lab/retirement-evidence.json"
+retire_rc=$?
+set -e
+if test -f "$lab/retirement-evidence.json"; then cat "$lab/retirement-evidence.json"; fi
+echo "TBB18: Storage retirement integration exit=$retire_rc"
+if test "$retire_rc" != 0; then exit "$retire_rc"; fi
+exit "$browser_rc"

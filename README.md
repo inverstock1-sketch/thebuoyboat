@@ -261,3 +261,29 @@ key as the owner, confirms the public catalog reference and matching bytes,
 tests owner/outsider permissions, and cleans up the backup and fixture.
 This is an actual local Storage service exercise, not an export of the
 production bucket or a full disaster-recovery certification.
+
+### TBB-17 / TBB-18 — integrated browser and photo retirement
+
+The TBB-17 browser laboratory uses a temporary loopback-only transformed
+copy of the active frontend, a pinned public Supabase JS SDK, anonymous
+project key and synthetic registration/profile/listing/chat sessions. It
+cannot use the production backend. The first run passed ten end-to-end
+checks; listing edit timed out and is under detailed diagnosis. TBB-17b's
+service run was blocked by an upstream Docker image data limit, not proof of
+a frontend failure. No paid service is needed or authorized.
+
+TBB-18 adds a staged database retirement ledger, serialization of key
+references, owner-only bounded pending-key retrieval and restrictive Storage
+policies. The proposed standalone client extension in tools/ drains server-confirmed pending keys only, following successful saves and on sign-in. It is not connected to the existing HTML or service worker; frontend activation is pending. Storage bytes are removed through the actual
+Storage API, never by SQL metadata deletion. An active shared image must stay
+available and an intentionally retired key must not be reused. A failed
+cleanup remains pending; ownerless legacy keys and owners who never return
+require separately authorized operational review. The native test set adds 15
+synthetic assertions and the real API set adds 10 checks, including a race.
+After frontend activation, integrated browser acceptance must additionally verify the old public image URL fails after listing deletion. The existing browser test runs before staging retirement; the separate actual Storage API suite verifies physical deletion. The existing TBB-16 recovery rehearsal runs before
+the staged retirement migration; it is not a bypass for the new policy.
+
+No production deployment. The current candidate requires complete actual API
+and browser validation, physical iOS/Android tests, and an authorized staging
+and rollout plan. Existing public CDN cache behavior and legacy ownership
+must be investigated before claiming a complete production photo erasure.

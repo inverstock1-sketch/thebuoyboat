@@ -46,7 +46,9 @@ export const sequence=Object.freeze([
  ['Photo owner metadata access','supabase/staged/tbb13_photo_owner.sql'],
  ['Original catalog and grants SQL tests','tests/tbb02-catalog.test.sql'],
  ['TBB-08 user isolation and lifecycle SQL tests','tests/tbb08-integration.test.sql'],
- ['TBB-12 sliding-window checks','tests/tbb12-rate.test.sql']
+ ['TBB-12 sliding-window checks','tests/tbb12-rate.test.sql'],
+ ['TBB-18 staged retirement and ownership guard','supabase/staged/tbb18_photo_retirement.sql'],
+ ['TBB-18 retirement reference and RLS tests','tests/tbb18-retirement.test.sql']
 ]);
 async function localPort(){
  const srv=createServer();
@@ -107,13 +109,13 @@ export async function executePg({binaries=discoverPg(),outputDir=path.resolve('t
    }
    const r=psql(['-f',path.join(root,file)]),status=r.exit===0?'PASS':'FAIL';
    report.steps.push({name,file,status,...(status==='FAIL'?{diagnostic:redact(r.error||r.stderr||r.stdout).slice(-3000)}:{})});
-   for(const m of r.stderr.matchAll(/TBB(?:08|12)_PASS: ([^\r\n]+)/g))checks.push(m[1].trim());
+   for(const m of r.stderr.matchAll(/TBB(?:08|12|18)_PASS: ([^\r\n]+)/g))checks.push(m[1].trim());
    if(status==='FAIL')throw Error(name+' did not complete');
   }
   const parallel=await runConcurrency({bin:binaries.psql,args:localPsqlArgs(port,user,['-A','-t','-q']),env:pgEnv,psql,setupFile:path.join(root,'tests/tbb12-concurrency-setup.sql'),onPass:name=>checks.push(name)});
   report.steps.push({name:'TBB-12 different-conversation parallel sender test',...parallel});
   report.sqlAssertions=[...new Set(checks)];
-  const expected=43;
+  const expected=58;
   if(report.sqlAssertions.length!==expected)throw Error('Expected '+expected+' named SQL assertions, observed '+report.sqlAssertions.length);
   const count=must(psql(['-A','-t','-c','select count(*) from auth.users;']),'Rollback check').stdout.trim();
   if(count!=='0')throw Error('Synthetic accounts survived rollback');

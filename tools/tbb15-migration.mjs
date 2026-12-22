@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import path from 'node:path';
 import {createHash} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
-export const migrationFiles=Object.freeze(['tbb02_catalog','tbb02_notify','tbb02_activate','tbb12_message_rate','tbb13_photo_owner'].map(x=>'supabase/staged/'+x+'.sql'));
+export const migrationFiles=Object.freeze(['tbb02_catalog','tbb02_notify','tbb02_activate','tbb12_message_rate','tbb13_photo_owner','tbb18_photo_retirement'].map(x=>'supabase/staged/'+x+'.sql'));
 const tables=['auth.users','public.sellers','public.profiles_private','public.conversations','public.messages','public.notify_prefs','public.push_subscriptions','public.notify_email_log','public.push_config','public.admins','storage.buckets','storage.objects'];
 export const snapshotSql='select jsonb_build_object('+tables.map(t=>"'"+t+"',(select coalesce(jsonb_agg(to_jsonb(v) order by to_jsonb(v)::text),'[]'::jsonb) from "+t+" v)").join(',')+')';
 const schemaSql="select jsonb_build_object('policies',(select jsonb_agg(to_jsonb(p) order by schemaname,tablename,policyname) from pg_policies p where schemaname in ('public','storage')),'realtime',(select jsonb_agg(to_jsonb(p) order by schemaname,tablename) from pg_publication_tables p where pubname='supabase_realtime'),'anonRaw',has_table_privilege('anon','public.sellers','select'),'catalog',to_regclass('public.seller_catalog')::text,'private_schema',to_regnamespace('tbb_private')::text)";

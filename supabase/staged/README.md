@@ -28,3 +28,28 @@ privileges are unchanged. Do not re-run baseline `messages.sql` after this
 migration: it would restore the original count-based trigger. No production
 rollback is automatic; preserve the secure permissions and validate an
 explicit rollback strategy in a disposable environment.
+
+## TBB-18 — photo retirement (staged, prohibited in production until accepted)
+
+The proposed migration is additive and does not delete any Storage rows or
+bytes. It tracks exact generated JPEG keys, preserves pre-existing legacy
+references, guards new references by the authenticated listing owner's stored
+object ownership, and retires a key only after the final catalog reference is
+removed. Per-key transaction locks coordinate reference writes and explicit
+unattached-upload retirement under READ COMMITTED. Restrictive Storage RLS
+prevents deleting active/unclaimed keys, modifying photos in place or
+re-uploading retired names. Use the Storage API (never SQL DELETE for bytes).
+A private durable queue and permanent non-reusable key record are invisible
+to clients except for the authenticated owner's bounded pending-key RPC.
+ 
+The earlier TBB-13/16 recovery and TBB-17 browser tests run *before* this migration, to preserve
+the earlier synthetic lost-image experiment; TBB-18 separately tests that
+intentional deletion of an active object is denied. Production recovery of a
+truly lost object or accidental retirement needs a separately authorized
+procedure, not a client bypass. No existing real photos or legacy records are
+changed by these laboratory tests. Unknown legacy owners, account deletion,
+admin moderation where the owner does not return, old clients and public
+CDN retention need operational review; do not claim instant external CDN
+purge or complete deletion of every existing orphan. Test data is synthetic.
+The proposed frontend extension is not wired into the existing page or worker. No automatic production migrations, no remote project links, and no service
+role in the browser. Validate both SQL and actual service API suites first.
