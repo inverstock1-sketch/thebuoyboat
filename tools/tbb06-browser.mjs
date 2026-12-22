@@ -1,4 +1,4 @@
-// TBB-06 — automated acceptance for the isolated LOCAL preview using installed Chrome/Edge.
+// TBB-07 — automated acceptance (including TBB-06 regression) for the isolated LOCAL preview using installed Chrome/Edge.
 // Node 24+, no npm dependencies, no remote service, no personal browser profile.
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -86,7 +86,7 @@ const title='TBB LAB TEST PART';
 const editedTitle='TBB LAB TEST PART UPDATED';
 const part='TBB-LAB-601';
 export async function executeBrowser({browser=discoverBrowser(),outputDir=path.resolve('tbb06-evidence'),screenshots=false}={}){
- const report={stage:'TBB-06',timestamp:new Date().toISOString(),scope:'Isolated loopback UI; synthetic fixture; Chromium emulation, not real mobile devices or backend',checks:[],pageErrors:[],blockedExternalOrigins:[],externalResponses:[],screenshots:[],browser:null,status:'BLOCKED'};
+ const report={stage:'TBB-07',timestamp:new Date().toISOString(),scope:'Isolated loopback UI; synthetic fixture; Chromium emulation, not real mobile devices or backend',checks:[],pageErrors:[],blockedExternalOrigins:[],externalResponses:[],screenshots:[],browser:null,status:'BLOCKED'};
  let temp,preview,started=false;
  await mkdir(outputDir,{recursive:true});
  const save=async()=>writeFile(path.join(outputDir,'tbb06-browser-evidence.json'),JSON.stringify(report,null,2)+'\n');
@@ -161,6 +161,44 @@ export async function executeBrowser({browser=discoverBrowser(),outputDir=path.r
     }else{assert(!(await visible('#pFilterToggle')),'Desktop filter toggle should be hidden');assert(await visible('#pFilterFields'),'Desktop filters missing')}
     await screenshot('viewport-'+v.width);
     return dims;
+   });
+   await check('Bilingual search guidance fits 320 and 390 px screens',async()=>{
+    const evidence=[];
+    try{
+     for(const v of viewports.filter(x=>x.width<=390)){
+      await send('Emulation.setDeviceMetricsOverride',{width:v.width,height:v.height,deviceScaleFactor:1,mobile:true,screenWidth:v.width,screenHeight:v.height});
+      await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+      for(const lang of ['en','es']){
+       await click('#lang-'+lang);await wait('document.documentElement.lang==='+JSON.stringify(lang),'language '+lang);
+       const result=await evalPage(`(()=>{
+        const input=document.querySelector('#pq'),hint=document.querySelector('#pSearchHint'),form=document.querySelector('#shopSearch');
+        if(!input||!hint||!form)return null;
+        const rect=hint.getBoundingClientRect(),fr=form.getBoundingClientRect(),ir=input.getBoundingClientRect(),st=getComputedStyle(input),hs=getComputedStyle(hint);
+        const range=document.createRange();range.selectNodeContents(hint);
+        const lines=[...range.getClientRects()];
+        const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+        ctx.font=st.font || [st.fontStyle,st.fontWeight,st.fontSize,st.fontFamily].join(' ');
+        const usable=input.clientWidth-parseFloat(st.paddingLeft)-parseFloat(st.paddingRight);
+        return {language:document.documentElement.lang,hint:hint.textContent.trim(),placeholder:input.placeholder,
+         linked:input.getAttribute('aria-describedby')==='pSearchHint',
+         hintFits:rect.height>0&&hs.display!=='none'&&hint.scrollWidth<=hint.clientWidth+1&&hint.scrollHeight<=hint.clientHeight+1&&lines.length>0&&lines.every(r=>r.left>=fr.left-1&&r.right<=fr.right+1&&r.top>=rect.top-1&&r.bottom<=rect.bottom+1),
+         inputFits:ir.left>=fr.left-1&&ir.right<=fr.right+1&&ctx.measureText(input.placeholder).width<=usable+1,
+         pageFits:document.documentElement.scrollWidth<=innerWidth+2};
+       })()`);
+       assert(result,'Search guidance missing');
+       assert(result.linked&&result.hintFits&&result.inputFits&&result.pageFits,'Clipped search guidance at '+v.width+' '+lang+': '+JSON.stringify(result));
+       assert(result.hint===(lang==='en'?'Search by part number, brand or product':'Busca por número de pieza, marca o producto'),'Incorrect translated help text');
+       assert(result.placeholder===(lang==='en'?'Search products':'Buscar productos'),'Incorrect compact placeholder');
+       evidence.push({width:v.width,...result});
+       await screenshot('search-'+v.width+'-'+lang);
+      }
+     }
+     return evidence;
+    }finally{
+     await click('#lang-en');
+     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false,screenWidth:1440,screenHeight:900});
+     await send('Emulation.setTouchEmulationEnabled',{enabled:false,maxTouchPoints:1});
+    }
    });
    await check('EN / ES toggle and persistence',async()=>{
     await click('#lang-es');assert(await evalPage('document.documentElement.lang==="es"'),'Spanish toggle failed');

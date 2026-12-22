@@ -36,7 +36,7 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
-<link rel="stylesheet" href="/assets/tbb-main.dbb3b50cb7f5.css">
+<link rel="stylesheet" href="/assets/tbb-main.ae65702df28c.css">
 <!-- Contador de visitas (GoatCounter): gratis, sin cookies, invisible en la página. -->
 
 </head>
@@ -160,8 +160,9 @@
     <h1 data-i="shopTitle">Marine parts &amp; accessories in South Florida</h1>
     <p data-i="shopSub">Find new, used and surplus marine gear. Check each listing for pickup, delivery or shipping.</p>
     <form class="search" id="shopSearch">
-      <input id="pq" type="search" data-ph="shopPh" data-a11y="shopSearchLabel" aria-label="Search products" placeholder="Search by part number, brand or product">
+      <input id="pq" type="search" data-ph="shopSearchLabel" data-a11y="shopSearchLabel" aria-label="Search products" aria-describedby="pSearchHint" placeholder="Search products">
       <button class="btn" type="submit" data-i="searchBtn">Search</button>
+      <small id="pSearchHint" class="shop-search-hint" data-i="shopPh">Search by part number, brand or product</small>
     </form>
     <div class="cats" id="cats" role="group" data-a11y="shopCategories" aria-label="Product categories"></div>
     <button class="btn ghost shop-publish" type="button" id="sellProdBtn" data-i="sellProdBtn">+ List your product</button>

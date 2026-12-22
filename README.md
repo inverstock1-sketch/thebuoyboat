@@ -41,7 +41,7 @@ filters, session isolation and loopback preview. See the [acceptance checklist](
 Browser-level verification is separate and must not be marked complete based on
 unit tests.
 
-## TBB-06 browser acceptance (existing local Chrome/Edge)
+## TBB-07 browser acceptance (existing local Chrome/Edge)
 
 Use Node 24+ and an already installed Chrome or Edge; do not install anything
 or start a subscription for this test. Run in a disposable checkout:
@@ -51,7 +51,7 @@ node --test tests/*.test.mjs
 node tools/tbb06-browser.mjs --screenshots
 ```
 
-The automated test starts the isolated loopback preview and a temporary headless
+TBB-07 adds a bilingual search guidance fit check at 320 and 390 px; the TBB-06 browser tool name is retained for continuity. Preserve previous evidence in a separate directory. The automated test starts the isolated loopback preview and a temporary headless
 browser profile (not your normal session), blocks external page requests,
 creates a synthetic fixture, and cleans up its temporary resources. It produces
 `tbb06-evidence/tbb06-browser-evidence.json` and optional PNG screenshots.
