@@ -1,10 +1,17 @@
 // The BuoyBoat service worker: versioned assets and offline navigation.
-const CACHE = "buoyboat-v12";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.508e0c693716.css", "/assets/tbb-app.9b549834dc85.js", "/assets/tbb-ui.5f7a859ed293.js"];
+const CACHE = "buoyboat-v13";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.9d195be41935.css", "/assets/tbb-app.9b549834dc85.js", "/assets/tbb-ui.5f7a859ed293.js"];
 const VERSIONED = /^\/assets\/(?:tbb-(?:main|app|ui)\.[a-f0-9]{12}\.(?:css|js)|tbb-demo\/s\d+-[a-f0-9]{12}\.jpg)$/;
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(async c => {
+    await Promise.all(SHELL.map(async p => {
+      const req = new Request(new URL(p, self.location.origin), { credentials: "omit", cache: "reload" });
+      const res = await fetch(req);
+      if (!res.ok) throw new Error("Public shell resource unavailable");
+      if (publicResponse(res)) await c.put(req, res);
+    }));
+  }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
   e.waitUntil(caches.keys()
@@ -12,12 +19,26 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
+// Only the public static app shell can enter Cache Storage. Do not intercept
+// query-string URLs (auth callbacks, chat deep links, etc.), API paths or
+// requests carrying an Authorization header. No private response caching.
+const PUBLIC_PAGES = new Set(["/", "/index.html", "/about/", "/contact/", "/privacy/", "/terms/", "/returns/", "/guides/",
+  "/guides/antifouling-bottom-paint/", "/guides/boat-washing-tips/", "/guides/hurricane-prep-florida/",
+  "/guides/pre-departure-checklist/", "/guides/racor-fuel-filter/"]);
+const STATIC = new Set([...SHELL.filter(p => p !== "/"), "/assets/hero-yacht.jpg", "/qr.png"]);
+function publicResponse(res) {
+  return res.ok && res.type === "basic" && !res.redirected &&
+    !/(?:^|,)\s*(?:private|no-store|no-cache)(?:\s*(?:=|,|$))/i.test(res.headers.get("Cache-Control") || "") &&
+    !(res.headers.get("Vary") || "").split(",").some(v => /^(cookie|authorization|\*)$/i.test(v.trim()));
+}
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
   const nav = req.mode === "navigate";
+  if (url.search || req.headers?.has("Authorization")) return;
+  if (nav ? !PUBLIC_PAGES.has(url.pathname) : !(STATIC.has(url.pathname) || VERSIONED.test(url.pathname))) return;
   const key = nav ? url.origin + url.pathname : req;
   e.respondWith((async () => {
     // If storage is unavailable, still try the network.
@@ -28,8 +49,8 @@ self.addEventListener("fetch", e => {
       if (cached) return cached;
     }
     try {
-      const res = nav ? await fetch(req.url, { cache: "no-cache", credentials: "same-origin" }) : await fetch(req);
-      if (cache && res.ok && res.type === "basic") {
+      const res = nav ? await fetch(req.url, { cache: "no-cache", credentials: "omit" }) : await fetch(req, { credentials: "omit" });
+      if (cache && publicResponse(res)) {
         try { await cache.put(key, res.clone()); } catch (_) { /* storage may be full */ }
       }
       return res;

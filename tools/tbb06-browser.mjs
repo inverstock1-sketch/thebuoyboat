@@ -1,4 +1,4 @@
-// TBB-10 — automated acceptance (including TBB-06/07/09 regression) for the isolated LOCAL preview using installed Chrome/Edge.
+// TBB-11 — automated acceptance (including TBB-06/07/09 regression) for the isolated LOCAL preview using installed Chrome/Edge.
 // Node 24+, no npm dependencies, no remote service, no personal browser profile.
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -86,7 +86,7 @@ const title='TBB LAB TEST PART';
 const editedTitle='TBB LAB TEST PART UPDATED';
 const part='TBB-LAB-601';
 export async function executeBrowser({browser=discoverBrowser(),outputDir=path.resolve('tbb06-evidence'),screenshots=false}={}){
- const report={stage:'TBB-10',timestamp:new Date().toISOString(),scope:'Isolated loopback UI; synthetic fixture; Chromium emulation, not real mobile devices or backend',checks:[],pageErrors:[],blockedExternalOrigins:[],externalResponses:[],screenshots:[],browser:null,status:'BLOCKED'};
+ const report={stage:'TBB-11',timestamp:new Date().toISOString(),scope:'Isolated loopback UI; synthetic fixture; Chromium emulation, not real mobile devices or backend',checks:[],pageErrors:[],blockedExternalOrigins:[],externalResponses:[],screenshots:[],browser:null,status:'BLOCKED'};
  let temp,preview,started=false;
  await mkdir(outputDir,{recursive:true});
  const save=async()=>writeFile(path.join(outputDir,'tbb06-browser-evidence.json'),JSON.stringify(report,null,2)+'\n');
@@ -183,10 +183,11 @@ export async function executeBrowser({browser=discoverBrowser(),outputDir=path.r
          linked:input.getAttribute('aria-describedby')==='pSearchHint',
          hintFits:rect.height>0&&hs.display!=='none'&&hint.scrollWidth<=hint.clientWidth+1&&hint.scrollHeight<=hint.clientHeight+1&&lines.length>0&&lines.every(r=>r.left>=fr.left-1&&r.right<=fr.right+1&&r.top>=rect.top-1&&r.bottom<=rect.bottom+1),
          inputFits:ir.left>=fr.left-1&&ir.right<=fr.right+1&&ctx.measureText(input.placeholder).width<=usable+1,
-         pageFits:document.documentElement.scrollWidth<=innerWidth+2};
+         pageFits:document.documentElement.scrollWidth<=innerWidth+2,
+         touchFits:['#pq','#shopSearch .btn','#pFilterToggle','#sellProdBtn','#lang-en','#lang-es'].every(sel=>{const e=document.querySelector(sel);if(!e)return false;const r=e.getBoundingClientRect();return r.height>=44&&r.width>=44&&r.left>=-1&&r.right<=innerWidth+1})};
        })()`);
        assert(result,'Search guidance missing');
-       assert(result.linked&&result.hintFits&&result.inputFits&&result.pageFits,'Clipped search guidance at '+v.width+' '+lang+': '+JSON.stringify(result));
+       assert(result.linked&&result.hintFits&&result.inputFits&&result.pageFits&&result.touchFits,'Clipped search guidance at '+v.width+' '+lang+': '+JSON.stringify(result));
        assert(result.hint===(lang==='en'?'Search by part number, brand or product':'Busca por número de pieza, marca o producto'),'Incorrect translated help text');
        assert(result.placeholder===(lang==='en'?'Search products':'Buscar productos'),'Incorrect compact placeholder');
        evidence.push({width:v.width,...result});

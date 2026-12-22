@@ -131,3 +131,38 @@ duplicated in technical summaries, and wraps on narrow cards. Sold examples
 remain non-interactive examples. This does not verify inventory, shipping
 cost, OEM compatibility, or payment eligibility. The browser harness checks
 the synthetic card and its Spanish reference on a 390 px viewport.
+
+## TBB-11 security and mobile acceptance checkpoint
+The service worker now limits its cache to anonymous public shell resources,
+known public pages and fingerprinted static assets. Query-string requests,
+unknown routes, and requests bearing an Authorization header bypass interception;
+private/no-store/no-cache responses, redirects and responses varying by
+Authorization/Cookie are not put in Cache Storage. An install may have reduced
+offline coverage if the host discourages caching. Cache v13 removes earlier
+BuoyBoat caches when activated, not unrelated caches. This is a frontend
+precaution; it is not a test of production server authorization, browser HTTP
+cache, or production data. Recovery and chat links retain normal network
+handling. Mobile search, language, filters, publishing and detail controls
+have larger touch targets; form fields are readable and dialogs respect dynamic
+viewport height. Physical phone and service worker lifecycle verification remain
+required (the isolated HTTP preview intentionally disables service workers).
+
+### Single-command acceptance (local, already installed Node 24 and Git)
+From a fresh isolated checkout of the **exact** candidate commit, run:
+```sh
+node tools/tbb11-acceptance.mjs --commit FULL_EXPECTED_COMMIT_SHA
+```
+Use a clean checkout with autocrlf disabled so the byte fingerprints remain
+intact. The runner verifies the commit and clean source before and after,
+runs 76 Node tests, Chrome and Edge separately (14 checks and 10 PNGs per
+browser), then 26 named SQL assertions against a disposable local cluster
+if PostgreSQL is already installed. Missing runtimes return BLOCKED. No
+download, real account, subscription, remote database, or deployment.
+Optional `--out <absolute-new-directory>` writes evidence outside source; otherwise
+a fresh temporary evidence folder is printed. Preserve acceptance.json,
+Resumen.md, node-tests.txt and the browser/SQL evidence subdirectories.
+Exit 0=all laboratory checks PASS; 1=FAIL/incomplete evidence; 2=BLOCKED.
+A lab PASS is not production approval: verify physical iOS Safari and Android
+Chrome, real disposable Supabase services, auth and messaging, concurrent
+access, PWA lifecycle, backup and rollback before any release.
+No payments, legacy feature activation or production data changes in this step.
