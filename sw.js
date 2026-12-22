@@ -1,6 +1,6 @@
 // The BuoyBoat service worker: versioned assets and offline navigation.
-const CACHE = "buoyboat-v6";
-const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.8c0fcb9dea69.css", "/assets/tbb-app.1cebd40104fb.js", "/assets/tbb-ui.058b2eab1346.js"];
+const CACHE = "buoyboat-v7";
+const SHELL = ["/", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/apple-touch-icon.png", "/assets/tbb-main.dbb3b50cb7f5.css", "/assets/tbb-app.59fa9868cee3.js", "/assets/tbb-ui.5f7a859ed293.js"];
 const VERSIONED = /^\/assets\/(?:tbb-(?:main|app|ui)\.[a-f0-9]{12}\.(?:css|js)|tbb-demo\/s\d+-[a-f0-9]{12}\.jpg)$/;
 
 self.addEventListener("install", e => {
