@@ -15,3 +15,16 @@
 This candidate has automated mock tests; it does not certify PostgreSQL or Deno runtime compatibility. No database credentials are included, no SQL has been applied, no user data has been used, no external service is paid for. Validate installed RLS/grants (including any divergent policies), provider allowlist against actual iOS/Android/Firefox/Edge devices, and permissions before approving a rollout. Existing push subscriptions tied to another account must be disabled/re-enabled on that device, not reassigned silently. Legacy unsupported push endpoints are retained but skipped in delivery. Test notifications are limited to one request per user per minute; delivery retries and durable email deduplication are follow-up work. Catalogue pagination and listing write concurrency are also subsequent work. Existing business logic permits public free text; advise sellers not to include sensitive information.
 
 No production deployment or permissions changes are authorized. Preserve original Git reference and original database backup; arrange coordinated rollback and user-facing maintenance plan before applying restrictions. Do not use an automatic rollback that re-exposes private rows.
+
+## TBB-12 extension (disposable sandbox only)
+After step 5, apply `tbb12_message_rate.sql` in the isolated candidate. Native
+PostgreSQL executes it before the catalog, permissions and sliding-window
+checks, then verifies two actual concurrent authenticated sessions across
+different conversations. The migration acquires a write-blocking table lock
+while seeding at most 20 recent timestamps per sender; real rollout must
+measure lock duration on a synthetic representative dataset and coordinate
+migration/rollback. The ledger never stores message bodies, and client
+privileges are unchanged. Do not re-run baseline `messages.sql` after this
+migration: it would restore the original count-based trigger. No production
+rollback is automatic; preserve the secure permissions and validate an
+explicit rollback strategy in a disposable environment.

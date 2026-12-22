@@ -27,7 +27,7 @@ test('SQL sequence is explicit, complete, ordered and excludes production/notifi
  assert.deepEqual(sequence.map(x=>x[1]),[
   'tools/tbb08-postgres-fixture.sql','supabase/setup.sql','supabase/messages.sql','supabase/notifications.sql',
   'supabase/staged/tbb02_catalog.sql','supabase/staged/tbb02_notify.sql','supabase/staged/tbb02_activate.sql',
-  'tests/tbb02-catalog.test.sql','tests/tbb08-integration.test.sql'
+  'supabase/staged/tbb12_message_rate.sql','tests/tbb02-catalog.test.sql','tests/tbb08-integration.test.sql','tests/tbb12-rate.test.sql'
  ]);
  for(const [,file] of sequence)assert(existsSync(new URL('../'+file,import.meta.url)));
 });

@@ -8,6 +8,7 @@ import {createServer} from 'node:net';
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath,pathToFileURL} from 'node:url';
+import {runConcurrency} from './tbb12-concurrency.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const required=['postgres','initdb','pg_ctl','psql'];
 const delay=ms=>new Promise(r=>setTimeout(r,ms));
@@ -40,8 +41,10 @@ export const sequence=Object.freeze([
  ['Additive sanitized catalog','supabase/staged/tbb02_catalog.sql'],
  ['Notification security controls','supabase/staged/tbb02_notify.sql'],
  ['Restrict raw seller access and message columns','supabase/staged/tbb02_activate.sql'],
+ ['Serialized message rate gate','supabase/staged/tbb12_message_rate.sql'],
  ['Original catalog and grants SQL tests','tests/tbb02-catalog.test.sql'],
- ['TBB-08 user isolation and lifecycle SQL tests','tests/tbb08-integration.test.sql']
+ ['TBB-08 user isolation and lifecycle SQL tests','tests/tbb08-integration.test.sql'],
+ ['TBB-12 sliding-window checks','tests/tbb12-rate.test.sql']
 ]);
 async function localPort(){
  const srv=createServer();
@@ -57,7 +60,7 @@ function run(bin,args,env,timeout=120000){
 function must(r,name){if(r.exit!==0)throw Error(name+' failed: '+(r.error||r.stderr||r.stdout).slice(-3000));return r}
 function normalizeDir(p){const s=realpathSync(p);return process.platform==='win32'?s.toLowerCase():s}
 export async function executePg({binaries=discoverPg(),outputDir=path.resolve('tbb08-evidence')}={}){
- const report={stage:'TBB-08',timestamp:new Date().toISOString(),scope:'Disposable local PostgreSQL with minimal Supabase SQL fixtures. Not actual Supabase, Auth/HTTP/storage service/realtime delivery/push/payment.',status:'BLOCKED',database:null,steps:[],sqlAssertions:[],cleanup:null};
+ const report={stage:'TBB-12',timestamp:new Date().toISOString(),scope:'Disposable local PostgreSQL with minimal Supabase SQL fixtures. Not actual Supabase, Auth/HTTP/storage service/realtime delivery/push/payment.',status:'BLOCKED',database:null,steps:[],sqlAssertions:[],cleanup:null};
  await mkdir(outputDir,{recursive:true});const save=()=>writeFile(path.join(outputDir,'tbb08-postgres-evidence.json'),JSON.stringify(report,null,2)+'\n');
  if(!binaries){report.reason='No complete installed PostgreSQL binary set found; no software download or service creation attempted.';await save();return report}
  let temp,cluster,child,started=false,exited=false,log='',initializationComplete=false;
@@ -90,12 +93,14 @@ export async function executePg({binaries=discoverPg(),outputDir=path.resolve('t
   for(const [name,file] of sequence){
    const r=psql(['-f',path.join(root,file)]),status=r.exit===0?'PASS':'FAIL';
    report.steps.push({name,file,status,...(status==='FAIL'?{diagnostic:redact(r.error||r.stderr||r.stdout).slice(-3000)}:{})});
-   for(const m of r.stderr.matchAll(/TBB08_PASS: ([^\r\n]+)/g))checks.push(m[1].trim());
+   for(const m of r.stderr.matchAll(/TBB(?:08|12)_PASS: ([^\r\n]+)/g))checks.push(m[1].trim());
    if(status==='FAIL')throw Error(name+' did not complete');
   }
+  const parallel=await runConcurrency({bin:binaries.psql,args:localPsqlArgs(port,user,['-A','-t','-q']),env:pgEnv,psql,setupFile:path.join(root,'tests/tbb12-concurrency-setup.sql'),onPass:name=>checks.push(name)});
+  report.steps.push({name:'TBB-12 different-conversation parallel sender test',...parallel});
   report.sqlAssertions=[...new Set(checks)];
-  const expected=26;
-  if(report.sqlAssertions.length!==expected)throw Error('Expected '+expected+' TBB-08 named SQL assertions, observed '+report.sqlAssertions.length);
+  const expected=33;
+  if(report.sqlAssertions.length!==expected)throw Error('Expected '+expected+' named SQL assertions, observed '+report.sqlAssertions.length);
   const count=must(psql(['-A','-t','-c','select count(*) from auth.users;']),'Rollback check').stdout.trim();
   if(count!=='0')throw Error('Synthetic accounts survived rollback');
   report.steps.push({name:'Synthetic test accounts rolled back',status:'PASS'});

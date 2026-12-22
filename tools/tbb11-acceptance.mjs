@@ -9,7 +9,7 @@ import {executeBrowser} from './tbb06-browser.mjs';
 import {executePg, discoverPg, cleanEnv} from './tbb08-postgres.mjs';
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const states=['PASS','FAIL','BLOCKED'];
-export const expected=Object.freeze({node:76,browser:14,sql:26});
+export const expected=Object.freeze({node:81,browser:14,sql:33});
 export function overall(statuses){
  return statuses.includes('FAIL')?'FAIL':statuses.length===4&&statuses.every(s=>s==='PASS')?'PASS':'BLOCKED';
 }
@@ -41,7 +41,7 @@ export function browserVerdict(r,pngsOK){
 }
 export function sqlVerdict(r){
  const passed=new Set(r.sqlAssertions||[]).size;
- const status=r.status==='PASS'?(passed===expected.sql&&r.steps?.length===10&&r.steps.every(s=>s.status==='PASS')&&r.cleanup==='PASS'?'PASS':'FAIL'):states.includes(r.status)?r.status:'FAIL';
+ const status=r.status==='PASS'?(passed===expected.sql&&r.steps?.length===13&&r.steps.every(s=>s.status==='PASS')&&r.cleanup==='PASS'?'PASS':'FAIL'):states.includes(r.status)?r.status:'FAIL';
  return {status,passed,total:expected.sql,version:r.database||null,cleanup:r.cleanup,reason:r.reason||null};
 }
 function inside(parent,child){const rel=path.relative(parent,child);return rel===''||(!rel.startsWith('..'+path.sep)&&rel!=='..'&&!path.isAbsolute(rel))}
@@ -76,7 +76,7 @@ async function validPngs(dir,r){
 function failure(e){return {status:'FAIL',reason:String(e.message||e).slice(0,1000)}}
 export async function run({commit,out}){
  verify(commit);const directory=await evidenceDirectory(out);
- const results={stage:'TBB-11',commit,utc:new Date().toISOString(),nodeVersion:process.version,scope:'Local synthetic laboratory only; no Supabase production or real devices',status:'BLOCKED',results:{},productionApproved:false};
+ const results={stage:'TBB-12',commit,utc:new Date().toISOString(),nodeVersion:process.version,scope:'Local synthetic laboratory only; no Supabase production or real devices',status:'BLOCKED',results:{},productionApproved:false};
  const save=async()=>writeFile(path.join(directory,'acceptance.json'),JSON.stringify(results,null,2)+'\n');
  await save();
  const record=async(name,work)=>{console.log('Validating '+name+' ...');try{results.results[name]=await work()}catch(e){results.results[name]=failure(e)}await save();console.log(name+': '+results.results[name].status)};
@@ -97,7 +97,7 @@ export async function run({commit,out}){
  results.status=results.integrity?'FAIL':overall(Object.values(results.results).map(r=>r.status));
  await save();
  const rows=Object.entries(results.results).map(([k,r])=>'| '+k+' | '+r.status+' | '+(r.passed??0)+'/'+(r.total??expected[k]??'—')+' |');
- await writeFile(path.join(directory,'Resumen.md'),['# THE BUOY BOAT — TBB-11','Commit: '+commit,'Resultado local: **'+results.status+'**','','| Prueba | Estado | Comprobaciones |','|---|---|---|',...rows,'','No autoriza producción. Dispositivos físicos, servicios reales, migración y reversión requieren validación independiente.'].join('\n')+'\n');
+ await writeFile(path.join(directory,'Resumen.md'),['# THE BUOY BOAT — TBB-12','Commit: '+commit,'Resultado local: **'+results.status+'**','','| Prueba | Estado | Comprobaciones |','|---|---|---|',...rows,'','No autoriza producción. Dispositivos físicos, servicios reales, migración y reversión requieren validación independiente.'].join('\n')+'\n');
  return {directory,...results};
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){

@@ -154,8 +154,8 @@ node tools/tbb11-acceptance.mjs --commit FULL_EXPECTED_COMMIT_SHA
 ```
 Use a clean checkout with autocrlf disabled so the byte fingerprints remain
 intact. The runner verifies the commit and clean source before and after,
-runs 76 Node tests, Chrome and Edge separately (14 checks and 10 PNGs per
-browser), then 26 named SQL assertions against a disposable local cluster
+runs 81 Node tests, Chrome and Edge separately (14 checks and 10 PNGs per
+browser), then 33 named SQL assertions against a disposable local cluster
 if PostgreSQL is already installed. Missing runtimes return BLOCKED. No
 download, real account, subscription, remote database, or deployment.
 Optional `--out <absolute-new-directory>` writes evidence outside source; otherwise
@@ -166,3 +166,28 @@ A lab PASS is not production approval: verify physical iOS Safari and Android
 Chrome, real disposable Supabase services, auth and messaging, concurrent
 access, PWA lifecycle, backup and rollback before any release.
 No payments, legacy feature activation or production data changes in this step.
+
+## TBB-12 — private, serialized message rate limit
+The staged SQL `supabase/staged/tbb12_message_rate.sql` replaces the original
+count-based anti-spam check with a rolling per-account timestamp ledger
+(up to 20 events within the previous 60 seconds). The row-level conflict
+update serializes concurrent sends even across different conversations.
+The existing client error, inbox summary and participant-only policies are
+preserved. Clients cannot access the ledger. Existing recent messages
+seed the ledger; deleting an account cascades to its ledger. This is
+a **candidate** migration, not executed against a real database.
+
+The native laboratory includes the original 26 assertions, four new boundary
+and privilege assertions, and three observed concurrent-transaction checks.
+The test opens two authenticated psql sessions with the same synthetic sender
+and different conversations, pre-seeds 19 messages, holds the first uncommitted
+write, observes the second actually blocked on the first transaction, then
+requires exactly one commit, one rate_limited error, correct persisted inbox
+and cleanup. It never claims a concurrency PASS without an observed lock.
+The one-command TBB-11 runner now reports TBB-12 with 81 Node tests and 33
+SQL assertions; browser counts are unchanged.
+
+This does not limit registration, storage abuse, notifications or distributed
+multi-account spam. A real disposable Supabase environment must still verify
+DDL compatibility, RLS, concurrent behavior, workload impact, and rollback.
+Do not apply the staged SQL on production based on static or Node results.
