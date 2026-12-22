@@ -54,3 +54,17 @@ test('active fingerprinted extension is identical to reviewed source and wraps a
  calls.length=0;queue=[key];await vm.runInContext('loadSellers()',ctx);await tick();assert.deepEqual(calls,[]);
  LIVE.sessionEpoch++;await vm.runInContext('loadSellers()',ctx);await tick();assert.deepEqual(calls,['tbb_pending_photo_retirements','remove','tbb_pending_photo_retirements']);assert.deepEqual(queue,[]);assert.deepEqual(warnings,[]);
 });
+
+test('deferred extension preserves an in-flight core catalog load sequence',async()=>{
+ const LIVE={uid:null,sessionEpoch:0,status:'loading',sb:{}};
+ let release;
+ const gate=new Promise(resolve=>release=resolve);
+ const ctx=vm.createContext({LIVE,gate,S:{},T:{en:{},es:{}},sessionSnapshot:()=>({uid:LIVE.uid,epoch:LIVE.sessionEpoch,sb:LIVE.sb}),sessionCurrent:()=>true,delItem:async()=>{},saveEdit:async()=>{},toast:()=>{},t:k=>k});
+ vm.runInContext('async function loadSellers(){const seq=(loadSellers.seq||0)+1;loadSellers.seq=seq;await gate;if(loadSellers.seq!==seq)return;LIVE.status="ok"}',ctx);
+ const started=vm.runInContext('loadSellers()',ctx);
+ assert.equal(vm.runInContext('loadSellers.seq',ctx),1);assert.equal(LIVE.status,'loading');
+ vm.runInContext(core,ctx);
+ assert.equal(vm.runInContext('loadSellers.seq',ctx),1);
+ release();await started;assert.equal(LIVE.status,'ok');
+ await vm.runInContext('loadSellers()',ctx);assert.equal(vm.runInContext('loadSellers.seq',ctx),2);
+});

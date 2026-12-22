@@ -43,6 +43,24 @@ function retryRetiredPhotos(session=sessionSnapshot(),warn=false){
   if(result&&warn&&sessionCurrent(session))retryRetiredPhotos(session,true);
   return result;
  };
+ // A catalog load can already be in flight because the core initializes
+ // before this deferred script. Preserve its sequence counter: the core
+ // compares it through the global loadSellers binding when its REST call
+ // returns. Dropping that value silently strands LIVE.status at "loading".
+ const pendingSeq=originalLoad.seq;
  loadSellers=async function(){const result=await originalLoad.apply(this,arguments);oncePerSession();return result};
+ if(Number.isSafeInteger(pendingSeq))loadSellers.seq=pendingSeq;
  oncePerSession();
+ // Also cover a signed-in refresh where the core started the load before
+ // the wrapper was installed. Bound the wait to the original session.
+ const initial=sessionSnapshot();
+ if(initial.uid&&LIVE.status==="loading"){
+  let remaining=40;
+  const checkInitial=()=>{
+   if(!sessionCurrent(initial))return;
+   if(LIVE.status==="ok"){oncePerSession();return}
+   if(LIVE.status==="loading"&&--remaining>0)setTimeout(checkInitial,250);
+  };
+  setTimeout(checkInitial,250);
+ }
 })();
