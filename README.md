@@ -41,6 +41,28 @@ filters, session isolation and loopback preview. See the [acceptance checklist](
 Browser-level verification is separate and must not be marked complete based on
 unit tests.
 
+## TBB-06 browser acceptance (existing local Chrome/Edge)
+
+Use Node 24+ and an already installed Chrome or Edge; do not install anything
+or start a subscription for this test. Run in a disposable checkout:
+
+```sh
+node --test tests/*.test.mjs
+node tools/tbb06-browser.mjs --screenshots
+```
+
+The automated test starts the isolated loopback preview and a temporary headless
+browser profile (not your normal session), blocks external page requests,
+creates a synthetic fixture, and cleans up its temporary resources. It produces
+`tbb06-evidence/tbb06-browser-evidence.json` and optional PNG screenshots.
+Exit 0 = PASS; 1 = FAIL; 2 = BLOCKED (e.g. browser unavailable). You can set
+`TBB_BROWSER_PATH` to an absolute installed Chrome/Edge executable path and
+`TBB_EVIDENCE_DIR` to a separate local evidence directory. Keep the evidence
+out of source control. Do not download a browser if detection fails.
+A PASS covers only the tested isolated Chromium preview, not physical phones,
+the production website, actual accounts, payments, PWA or database integration.
+See [TBB-05 acceptance](tools/TBB05-acceptance.md) for remaining release gates.
+
 ## Supabase integration
 
 Historical baseline SQL remains in `supabase/`; it is not a production migration recipe.
