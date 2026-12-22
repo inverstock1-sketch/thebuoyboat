@@ -122,3 +122,12 @@ sold-example labels stay unchanged. Search still runs on the loaded catalog;
 it does not certify manufacturer's compatibility, guarantee inventory or
 replace server-side pagination. The existing browser harness exercises this
 behavior using a synthetic product.
+
+## TBB-10 product card clarity
+Available listing cards show manufacturer brand and model/part reference when
+present, plus the existing catalog delivery mode (legacy entries may default
+to pickup; confirmation from the seller is still needed). Identity is escaped as text, not
+duplicated in technical summaries, and wraps on narrow cards. Sold examples
+remain non-interactive examples. This does not verify inventory, shipping
+cost, OEM compatibility, or payment eligibility. The browser harness checks
+the synthetic card and its Spanish reference on a 390 px viewport.

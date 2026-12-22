@@ -1,4 +1,4 @@
-// TBB-09 — automated acceptance (including TBB-06/07 regression) for the isolated LOCAL preview using installed Chrome/Edge.
+// TBB-10 — automated acceptance (including TBB-06/07/09 regression) for the isolated LOCAL preview using installed Chrome/Edge.
 // Node 24+, no npm dependencies, no remote service, no personal browser profile.
 import {spawn} from 'node:child_process';
 import {existsSync} from 'node:fs';
@@ -86,7 +86,7 @@ const title='TBB LAB TEST PART';
 const editedTitle='TBB LAB TEST PART UPDATED';
 const part='TBB-LAB-601';
 export async function executeBrowser({browser=discoverBrowser(),outputDir=path.resolve('tbb06-evidence'),screenshots=false}={}){
- const report={stage:'TBB-09',timestamp:new Date().toISOString(),scope:'Isolated loopback UI; synthetic fixture; Chromium emulation, not real mobile devices or backend',checks:[],pageErrors:[],blockedExternalOrigins:[],externalResponses:[],screenshots:[],browser:null,status:'BLOCKED'};
+ const report={stage:'TBB-10',timestamp:new Date().toISOString(),scope:'Isolated loopback UI; synthetic fixture; Chromium emulation, not real mobile devices or backend',checks:[],pageErrors:[],blockedExternalOrigins:[],externalResponses:[],screenshots:[],browser:null,status:'BLOCKED'};
  let temp,preview,started=false;
  await mkdir(outputDir,{recursive:true});
  const save=async()=>writeFile(path.join(outputDir,'tbb06-browser-evidence.json'),JSON.stringify(report,null,2)+'\n');
@@ -223,7 +223,22 @@ export async function executeBrowser({browser=discoverBrowser(),outputDir=path.r
     created=true;const notice=await text('#toast');assert(/only in this local preview/i.test(notice),'Expected local-only save notification');
     const img=await evalPage(`[...document.querySelectorAll("#pgrid .card")].find(e=>e.textContent.includes(${JSON.stringify(title)}))?.querySelector("img")?.getAttribute("src")||""`);assert(img.startsWith('data:image/jpeg;base64,'),'Local photo missing');
     await screenshot('synthetic-listing');
-    return {notice};
+    const meta=await evalPage(`(()=>{const c=[...document.querySelectorAll("#pgrid .card:not(.sold)")].find(e=>e.textContent.includes(${JSON.stringify(title)}));return c?{brand:c.querySelector(".product-brand")?.textContent,part:c.querySelector(".product-part")?.textContent,delivery:c.querySelector(".product-delivery")?.textContent}:null})()`);
+    assert(meta?.brand==='TBB QA'&&meta?.part?.includes(part)&&meta?.delivery?.trim(),'Product identity or declared delivery missing from card');
+    try{
+     await send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:true,screenWidth:390,screenHeight:844});
+     await send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+     await click('#lang-es');
+     await wait('document.documentElement.lang==="es"','Spanish listing metadata');
+     const fits=await evalPage(`(()=>{const card=[...document.querySelectorAll("#pgrid .card:not(.sold)")].find(e=>e.textContent.includes(${JSON.stringify(title)}));if(!card)return false;const ref=card.querySelector(".product-reference"),part=card.querySelector(".product-part");if(!ref||!part)return false;card.scrollIntoView({block:"center"});const r=card.getBoundingClientRect(),rg=document.createRange();rg.selectNodeContents(part);return part.textContent.includes("Modelo / N.º de parte")&&ref.scrollWidth<=ref.clientWidth+1&&[...rg.getClientRects()].every(x=>x.left>=r.left-1&&x.right<=r.right+1)&&document.documentElement.scrollWidth<=innerWidth+2})()`);
+     assert(fits,'Bilingual product card reference clipped at 390 px');
+     await screenshot('product-reference-390-es');
+    }finally{
+     await click('#lang-en');
+     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:900,deviceScaleFactor:1,mobile:false,screenWidth:1440,screenHeight:900});
+     await send('Emulation.setTouchEmulationEnabled',{enabled:false,maxTouchPoints:1});
+    }
+    return {notice,meta};
    });
    if(created){
     await check('Search by part number, price limit and own detail',async()=>{
