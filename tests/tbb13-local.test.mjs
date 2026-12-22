@@ -20,7 +20,7 @@ test('denial cannot be faked by server error or nonempty successful payload',()=
 test('local stack is pinned, branch guarded, test-only, and cleanup required',()=>{
  const s=readFileSync(new URL('../tools/tbb13-local-stack.sh',import.meta.url),'utf8');
  assert.match(s,/RUNNER_ENVIRONMENT:-.*github-hosted/);assert.match(s,/sha256sum --check/);assert.match(s,/unset SUPABASE_ACCESS_TOKEN/);assert.match(s,/stop --no-backup/);
- assert.doesNotMatch(s,/supabase link|db push|functions deploy/);assert.equal(CHECKS.length,16);
+ assert.doesNotMatch(s,/supabase link|db push|functions deploy/);assert.equal(CHECKS.length,21);
 });
 
 test('photo deletion fix is limited to the own photos metadata and preserves bucket isolation',()=>{

@@ -251,3 +251,13 @@ dependency changes. WebKit covers mobile emulated sizes, language, listing
 workflow and PWA privacy/offline operation. It is not an Apple device or
 branded Safari acceptance. No external accounts, payments, production
 credentials, remote database, or deployment are used.
+
+### TBB-16 — separate synthetic Storage image recovery
+The isolated Supabase acceptance also exports the bytes of a newly created
+synthetic seller JPEG and a checksum manifest into the runner's private
+temporary directory. It verifies the manifest, rejects corruption and key
+substitution, removes only that synthetic photo, restores it at the same
+key as the owner, confirms the public catalog reference and matching bytes,
+tests owner/outsider permissions, and cleans up the backup and fixture.
+This is an actual local Storage service exercise, not an export of the
+production bucket or a full disaster-recovery certification.

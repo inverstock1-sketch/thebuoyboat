@@ -1,7 +1,8 @@
 // Real local Supabase API acceptance. Synthetic users only. No service-role key.
 import assert from 'node:assert/strict';
 import {randomUUID,randomBytes} from 'node:crypto';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdtemp,rm} from 'node:fs/promises';
+import {createManifest,verifyBackup,imageDigest} from './tbb16-storage-recovery.mjs';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 export const ORIGIN='http://127.0.0.1:54321';
@@ -21,7 +22,12 @@ export const CHECKS=[
  'Notification function rejects anonymous and invalid input',
  'Notification public key and zero-recipient rate gate',
  'Authenticated owner edits and deletes catalog listing',
- 'Sign-out revokes refresh token'
+ 'Sign-out revokes refresh token',
+ 'Storage backup exports original bytes and catalog reference',
+ 'Manifest rejects tampered backup and mismatched key',
+ 'Synthetic image lost but listing reference remains recoverable',
+ 'Restored original image key and bytes match checksum',
+ 'Recovered image ownership protects it from outsider, then cleanup'
 ];
 export function localPublicConfig(env){
  const entries=new Map();
@@ -79,7 +85,8 @@ export async function execute({statusFile,evidenceFile}){
  const id=()=>randomUUID();
  const runid=randomBytes(8).toString('hex');
  const creds=['seller','buyer','outsider'].map(role=>({email:'tbb13-'+role+'-'+runid+'@example.com',password:'Qa!'+randomBytes(18).toString('hex')}));
- let seller,buyer,outsider,conv,msg,login,channels=[];
+ let seller,buyer,outsider,conv,msg,login,channels=[],backupDir,manifest;
+ const recoveryKey=randomBytes(16).toString('hex')+'.jpg';
  const photo=randomBytes(16).toString('hex')+'.jpg';
  const jpeg=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAQABADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDmqKKK+sPhT//Z','base64');
  const checkpoint=async(i,fn)=>{
@@ -169,9 +176,55 @@ export async function execute({statusFile,evidenceFile}){
    must(await http('/auth/v1/logout?scope=local',{method:'POST',token:login.access_token}),'Local signout');
    const refreshed=await http('/auth/v1/token?grant_type=refresh_token',{method:'POST',json:{refresh_token:login.refresh_token}});assert(!refreshed.ok,'Revoked refresh token accepted');
   });
+  await checkpoint(16,async()=>{
+   backupDir=await mkdtemp(path.join(path.dirname(evidenceFile),'tbb16-jpeg-'));
+   const opt={method:'POST',body:jpeg,headers:{'Content-Type':'image/jpeg','x-upsert':'false'}};
+   must(await storage('object/photos/'+recoveryKey,seller,opt),'Synthetic source photo');
+   first(await insert('sellers',seller,{id:seller.user.id,data:{name:'Synthetic Recovery',products:[{id:'recovery-part',title:'Synthetic recovery part',price:20,photo:recoveryKey.slice(0,-4)}]}}),'Recovery listing');
+   const row=first(await rest('seller_catalog?select=*'),'Recovery catalog projection');assert.equal(row.data.products[0].photo,recoveryKey.slice(0,-4));
+   const original=await storage('object/public/photos/'+recoveryKey);assert(original.ok&&original.bytes.equals(jpeg));
+   manifest=createManifest(recoveryKey,original.bytes);
+   await writeFile(path.join(backupDir,'photo.jpg'),original.bytes,{flag:'wx',mode:0o600});
+   await writeFile(path.join(backupDir,'manifest.json'),JSON.stringify(manifest),{flag:'wx',mode:0o600});
+   report.storageRecovery={sourceSha256:manifest.sha256,bytes:manifest.bytes};
+  });
+  await checkpoint(17,async()=>{
+   const stored=JSON.parse(await readFile(path.join(backupDir,'manifest.json'),'utf8')),bytes=await readFile(path.join(backupDir,'photo.jpg'));
+   verifyBackup(stored,bytes,recoveryKey);
+   const tampered=Buffer.from(bytes);tampered[10]^=1;
+   assert.throws(()=>verifyBackup(stored,tampered,recoveryKey));
+   assert.throws(()=>verifyBackup(stored,bytes,'0'.repeat(32)+'.jpg'));
+  });
+  await checkpoint(18,async()=>{
+   // Only this randomly generated synthetic object; keep the listing to test its existing reference.
+   verifyBackup(JSON.parse(await readFile(path.join(backupDir,'manifest.json'),'utf8')),await readFile(path.join(backupDir,'photo.jpg')),recoveryKey);
+   const removed=must(await storage('object/photos',seller,{method:'DELETE',json:{prefixes:[recoveryKey]}}),'Synthetic source loss');
+   assert(removed.some(x=>x.name===recoveryKey));assert(!(await storage('object/public/photos/'+recoveryKey)).ok);
+   assert.equal(first(await rest('seller_catalog?select=*'),'Surviving listing').data.products[0].photo,recoveryKey.slice(0,-4));
+  });
+  await checkpoint(19,async()=>{
+   const stored=JSON.parse(await readFile(path.join(backupDir,'manifest.json'),'utf8')),bytes=await readFile(path.join(backupDir,'photo.jpg'));
+   verifyBackup(stored,bytes,recoveryKey);
+   must(await storage('object/photos/'+recoveryKey,seller,{method:'POST',body:bytes,headers:{'Content-Type':'image/jpeg','x-upsert':'false'}}),'Restore synthetic photo as owner');
+   const restored=await storage('object/public/photos/'+recoveryKey);assert(restored.ok&&restored.bytes.equals(bytes));
+   assert.equal(imageDigest(restored.bytes),stored.sha256);report.storageRecovery.restoredSha256=imageDigest(restored.bytes);
+   assert.equal(first(await rest('seller_catalog?select=*'),'Restored listing').data.products[0].photo,recoveryKey.slice(0,-4));
+  });
+  await checkpoint(20,async()=>{
+   const listOpt={method:'POST',json:{prefix:'',limit:100,offset:0}};
+   assert(must(await storage('object/list/photos',seller,listOpt),'Restored owner listing').some(x=>x.name===recoveryKey));
+   assert(!must(await storage('object/list/photos',outsider,listOpt),'Outsider listing').some(x=>x.name===recoveryKey));
+   await storage('object/photos',outsider,{method:'DELETE',json:{prefixes:[recoveryKey]}});
+   assert.equal(imageDigest((await storage('object/public/photos/'+recoveryKey)).bytes),manifest.sha256);
+   const removed=must(await storage('object/photos',seller,{method:'DELETE',json:{prefixes:[recoveryKey]}}),'Cleanup recovery object');assert(removed.some(x=>x.name===recoveryKey));
+   assert(!(await storage('object/public/photos/'+recoveryKey)).ok);
+   must(await rest('sellers?id=eq.'+seller.user.id,seller,{method:'DELETE'}),'Cleanup recovery listing');
+   assert.equal(must(await rest('seller_catalog?select=*'),'Empty recovery catalog').length,0);
+   await rm(backupDir,{recursive:true,force:true});backupDir=null;report.storageRecovery.backupCleanup='PASS';
+  });
   report.status=report.checks.length===CHECKS.length&&report.checks.every(c=>c.status==='PASS')?'PASS':'FAIL';
  }catch(e){report.reason=String(e.message).slice(0,300)}
- finally{for(const c of channels)try{c.close()}catch{};report.passed=report.checks.filter(c=>c.status==='PASS').length;await save()}
+ finally{for(const c of channels)try{c.close()}catch{};if(backupDir)try{await rm(backupDir,{recursive:true,force:true})}catch{report.status='FAIL';report.reason='Synthetic backup cleanup failed'};report.passed=report.checks.filter(c=>c.status==='PASS').length;await save()}
  return report;
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
