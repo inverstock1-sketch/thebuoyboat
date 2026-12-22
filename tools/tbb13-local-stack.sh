@@ -49,7 +49,7 @@ echo 'TBB13: obtain the pinned local-only Supabase CLI'
 curl --fail --silent --show-error --location --retry 2 --max-time 120 --output "$archive" https://github.com/supabase/cli/releases/download/v2.75.0/supabase_linux_amd64.tar.gz
 printf '%s  %s\n' 'e5597462f865d5ac72af0453358e37ecb0d85962ad6914a114a53de847303bde' "$archive" | sha256sum --check
 tar -xzf "$archive" -C "$lab" supabase
-"$cli" --version
+(cd "$lab"; "$cli" --version)
 test -z "$(docker ps -a --format '{{.Names}}' | grep -F "$project" || true)"
 # No linked project and no user configuration. New project ID and synthetic data.
 mkdir "$lab/project"

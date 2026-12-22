@@ -62,7 +62,7 @@ export class CDP{
  }
  close(){try{this.ws.close()}catch{}}
 }
-async function withBrowser(browser,profile,work){
+export async function withBrowser(browser,profile,work){
  const child=spawn(browser,launchArgs(profile),{stdio:['ignore','ignore','pipe'],windowsHide:true});
  let detail='',error=null,exit=false;
  child.on('error',e=>{error=e;exit=true});child.on('exit',()=>exit=true);

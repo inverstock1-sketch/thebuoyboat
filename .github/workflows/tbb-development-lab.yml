@@ -49,7 +49,11 @@ jobs:
           if ($result -ne 0 -and (Test-Path (Join-Path $evidence 'node-tests.txt'))) {
             Get-Content (Join-Path $evidence 'node-tests.txt')
           }
-          exit $result
+          # New isolated origin and temporary profiles; no personal browser or real service.
+          & $node tools/tbb14-pwa-ci.mjs $evidence
+          $pwaResult = $LASTEXITCODE
+          if ($result -ne 0) { exit $result }
+          exit $pwaResult
 
   database:
     # Native Postgres refuses a Windows administrator. Use the normal

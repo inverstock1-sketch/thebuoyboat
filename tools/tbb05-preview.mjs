@@ -8,7 +8,7 @@ const MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8',
 const CSP="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; frame-src 'none'; object-src 'none'; worker-src 'none'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 const banner='<div role="status" style="background:#FFF4CF;color:#4B3500;padding:10px;text-align:center;font:700 13px system-ui">LAB ONLY / SOLO LABORATORIO · No live data, purchases or accounts / Sin datos, compras ni cuentas reales</div>';
 const protection='<script>(()=>{document.addEventListener("click",e=>{const a=e.target.closest("a[href]");if(!a)return;let u;try{u=new URL(a.href,location.href)}catch(_){e.preventDefault();return}if(u.origin!==location.origin){e.preventDefault();e.stopImmediatePropagation();alert("Lab only: external navigation disabled / Navegación externa desactivada.")}},true);document.addEventListener("submit",e=>{const a=e.target.action;if(a&&new URL(a,location.href).origin!==location.origin){e.preventDefault();e.stopImmediatePropagation()}},true)})();</script>';
-function isolateHtml(html){
+export function isolateHtml(html){
  // Remove third-party scripts and resource hints rather than merely relying on CSP.
  const result=html.replace(/<script\b(?=[^>]*\bsrc=["'](?:https?:)?\/\/)[^>]*>[\s\S]*?<\/script>/gi,'')
   .replace(/<link\b(?=[^>]*\bhref=["'](?:https?:)?\/\/)[^>]*>/gi,m=>/rel=["'](?:canonical|alternate)["']/i.test(m)?m:'');

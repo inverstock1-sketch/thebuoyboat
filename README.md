@@ -226,3 +226,11 @@ still uses public image retrieval, not public object listing. Outsider
 metadata/listing and deletion are explicitly tested. Objects without an
 owner are not made deletable by clients; review those separately in any
 future authorized migration.
+
+### TBB-14 — Dedicated progressive web application checks
+The desktop CI also uses separate temporary Chromium profiles and an isolated
+loopback origin to exercise the actual service worker: installation, public
+assets, cache privacy, public pages offline, offline resource response types and
+non-public requests that must fail closed. The normal TBB-05 preview remains
+non-cacheable and does not permit a service worker. These checks use no live
+accounts, payment processing, public deployment, or actual mobile devices.
