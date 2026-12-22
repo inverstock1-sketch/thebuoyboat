@@ -155,10 +155,10 @@ jobs:
           export npm_config_cache="$lab/npm-cache"
           npm --prefix "$lab" --registry=https://registry.npmjs.org install --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.58.2
           "$nodebin" -e 'const p=require(process.argv[1]);if(p.version!=="1.58.2")process.exit(1)' "$lab/node_modules/playwright-core/package.json"
-          "$nodebin" "$lab/node_modules/playwright-core/cli.js" install --with-deps webkit
+          timeout --kill-after=15s 360s "$nodebin" "$lab/node_modules/playwright-core/cli.js" install --with-deps webkit
           export TBB15_PLAYWRIGHT_ENTRY="$lab/node_modules/playwright-core/index.js"
           set +e
-          "$nodebin" tools/tbb15-webkit.mjs
+          timeout --kill-after=15s 240s "$nodebin" tools/tbb15-webkit.mjs
           result=$?
           set -e
           test -z "$(git status --porcelain=v1 --untracked-files=all --ignored=matching)"

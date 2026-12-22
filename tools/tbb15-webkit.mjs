@@ -13,7 +13,7 @@ export function permitOrigin(url,origin){
 export async function executeWebkit({webkit,devices}){
  const report={stage:'TBB-15',scope:'Playwright WebKit engine on Linux; mobile emulation and real WK service worker. Not physical devices or branded Safari.',browser:null,status:'BLOCKED',checks:[],screenshots:[],externalResponses:[],pageErrors:[]};
  let browser,preview,pwa,context,pwaContext;
- const check=async(name,fn)=>{try{await fn();report.checks.push({name,status:'PASS'})}catch(e){report.checks.push({name,status:'FAIL',reason:String(e.message).slice(0,500)})}};
+ const check=async(name,fn)=>{console.log('START '+name);try{await fn();report.checks.push({name,status:'PASS'});console.log('PASS '+name)}catch(e){report.checks.push({name,status:'FAIL',reason:String(e.message).slice(0,500)});console.log('FAIL '+name+' '+String(e.message).slice(0,250))}};
  try{
   if(!webkit||!devices?.['iPhone 13'])throw Error('Pinned Playwright WebKit required');
   browser=await webkit.launch({headless:true});report.browser=browser.version();
@@ -66,10 +66,10 @@ export async function executeWebkit({webkit,devices}){
    await page.locator('#pTitleIn').fill(title+' edited');await page.locator('#agree_p').check();await page.locator('#prodForm').evaluate(f=>f.requestSubmit());
    await page.waitForFunction(t=>document.querySelector('#pgrid').textContent.includes(t),title+' edited');
    await page.locator('#pq').fill(part);await page.locator('#pgrid .card:not(.sold) button[data-popen]').click();
-   page.once('dialog',d=>d.accept());await click('#modal [data-del]');await page.waitForFunction(()=>!document.querySelector('#pgrid .card:not(.sold)'));
+   await click('#modal [data-del]');await page.waitForFunction(()=>!document.querySelector('#pgrid .card:not(.sold)'));
    await nav();assert(!(await page.locator('#pgrid').innerText()).includes(title));
   });
-  await context.close();context=null;
+  console.log('WebKit: closing storefront context');await context.close();context=null;console.log('WebKit: starting PWA context');
   pwa=await startPwaPreview();pwaContext=await browser.newContext({...devices['iPhone 13'],serviceWorkers:'allow'});attach(pwaContext,pwa.origin);
   const wp=await pwaContext.newPage();wp.setDefaultTimeout(12000);
   await wp.goto(pwa.origin+'/',{waitUntil:'load'});
@@ -96,7 +96,7 @@ export async function executeWebkit({webkit,devices}){
   await check('No external response or unexpected JS error',async()=>{assert.deepEqual(report.externalResponses,[]);assert.deepEqual(report.pageErrors,[])});
   report.status=report.checks.length===expectedWebkit&&report.checks.every(x=>x.status==='PASS')?'PASS':'FAIL';
  }catch(e){report.reason=String(e.message).slice(0,1000);report.status=report.browser?'FAIL':'BLOCKED'}
- finally{for(const c of [context,pwaContext,browser])if(c)try{await c.close()}catch{report.status='FAIL'};for(const s of [preview,pwa])if(s)await s.close().catch(()=>{report.status='FAIL'})}
+ finally{console.log('WebKit: checks finished; closing contexts and loopback servers');for(const c of [context,pwaContext,browser])if(c)try{await c.close()}catch{report.status='FAIL'};for(const s of [preview,pwa])if(s)await s.close().catch(()=>{report.status='FAIL'})}
  return report;
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){

@@ -100,4 +100,21 @@ rc=$?
 set -e
 echo "TBB13: Node integration exit=$rc"
 if test -f "$lab/evidence.json"; then cat "$lab/evidence.json"; fi
+if test "$rc" != 0; then exit "$rc"; fi
+echo 'TBB17: real browser interface against this disposable local stack'
+export PATH="$(dirname "$nodebin"):$PATH"
+export npm_config_cache="$lab/browser-npm-cache"
+mkdir "$lab/browser"
+timeout --kill-after=10s 150s npm --prefix "$lab/browser" --registry=https://registry.npmjs.org install --ignore-scripts --no-audit --no-fund --save-exact playwright-core@1.58.2 @supabase/supabase-js@2.121.0
+"$nodebin" -e 'if(require(process.argv[1]).version!=="1.58.2"||require(process.argv[2]).version!=="2.121.0")process.exit(1)' "$lab/browser/node_modules/playwright-core/package.json" "$lab/browser/node_modules/@supabase/supabase-js/package.json"
+sdk="$lab/browser/node_modules/@supabase/supabase-js/dist/umd/supabase.js"
+test -f "$sdk"
+chrome="$(command -v google-chrome || command -v google-chrome-stable || true)"
+if test ! -x "$chrome"; then echo 'TBB17 BLOCKED: installed Chrome unavailable'; exit 2; fi
+set +e
+timeout --kill-after=15s 360s "$nodebin" "$root/tools/tbb17-live-browser.mjs" "$lab/status.env" "$lab/live-evidence.json" "$lab/browser/node_modules/playwright-core/index.js" "$sdk" "$chrome"
+rc=$?
+set -e
+if test -f "$lab/live-evidence.json"; then cat "$lab/live-evidence.json"; fi
+echo "TBB17: browser integration exit=$rc"
 exit "$rc"
