@@ -91,3 +91,28 @@ jobs:
             fi
           done
           exit "$result"
+
+  supabase-integration:
+    # Isolated local stack only. Never attach a real project or use paid runners.
+    if: github.repository == 'inverstock1-sketch/thebuoyboat' && github.event.repository.private == false && github.ref == 'refs/heads/tbb/florida-development'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Preserve file byte fingerprints
+        run: git config --global core.autocrlf false
+      - name: Checkout exact development revision (no persistent token)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Local Supabase container acceptance
+        shell: bash
+        run: |
+          set -eu
+          nodebin=""
+          for candidate in "$RUNNER_TOOL_CACHE"/node/24.*/x64/bin/node "$RUNNER_TOOL_CACHE"/node/24.*/x64/node; do
+            if test -x "$candidate"; then nodebin="$candidate"; fi
+          done
+          if test -z "$nodebin" && command -v node >/dev/null && node --version | grep -q '^v24\.'; then nodebin="$(command -v node)"; fi
+          if ! test -x "$nodebin"; then echo 'BLOCKED: installed Node 24 executable not found'; exit 2; fi
+          bash tools/tbb13-local-stack.sh "$nodebin"

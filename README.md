@@ -201,3 +201,20 @@ A single-suite PASS is scoped to its suite, not the entire lab. Windows
 administrator refusal is not bypassed; the distributed suite never starts
 the installed PostgreSQL service. No artifact uploads/storage, paid runner,
 scheduled job, deployment, Supabase connection or persistent checkout token.
+
+## TBB-13 — actual local Supabase integration
+A third development-only standard hosted CI job downloads the pinned,
+SHA256-verified Supabase CLI 2.75.0 into runner scratch, initializes a
+new project with synthetic users, applies only the seven reviewed SQL
+files, starts actual Auth, PostgREST, Storage, Realtime and Edge Runtime
+containers, then performs sixteen real HTTP/WebSocket checks. No remote
+project linking, production host, service-role key in the test client,
+external notification recipient, payment, personal device or persisted
+artifact. The stack and its volumes are stopped with no backup at exit.
+No local computer installation. Hosted downloads are official open-source
+laboratory components. This requires free standard runner resources and
+public repository; no paid runner. The existing 85 Node checks, 28 Chromium
+checks and 33 native SQL assertions remain required. A blocked container
+startup or failed API test is not accepted. The isolated local stack does
+not represent production configuration, real mobile devices or real
+notification delivery.
