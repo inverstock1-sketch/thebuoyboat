@@ -86,3 +86,29 @@ restrictions, verify RLS/grants, test real browsers, and obtain director approva
 
 Do not alter production keys, permissions, domain settings, payment configuration,
 legal text, logo, or previously reserved features without approval.
+
+## TBB-08 native PostgreSQL laboratory (no Supabase connection)
+
+Run `node tools/tbb08-postgres.mjs` using an already installed PostgreSQL
+distribution (all of postgres, initdb, pg_ctl, psql) and Node 24. Optionally set
+`TBB_PG_BIN` to the absolute local installation's bin directory. No downloads,
+Docker, Supabase project, remote DB address, credentials, or billing are needed.
+The runner creates a random-password temporary PostgreSQL cluster listening
+only at 127.0.0.1 on an ephemeral port. It confirms the exact new data directory
+and generated username before applying any scripts, strips inherited database
+environment configuration, and shuts down/removes only its own resources.
+Evidence: `tbb08-evidence/tbb08-postgres-evidence.json`. Exit 0 = PASS, 1 = FAIL,
+2 = BLOCKED; BLOCKED means no complete installed runtime or startup failure.
+Preserve evidence outside source control. Never manually use these fixtures
+against an existing PostgreSQL or Supabase database.
+
+The SQL fixture mimics only the minimal auth identity, storage metadata and
+publication objects required to run the original and staged SQL. It uses
+synthetic accounts and transaction rollback. The runner checks 26 named
+assertions for role-based catalog, private profiles, cross-user modifications,
+conversations, message rate limits, endpoint ownership, and the notification
+claim. This is not an actual Supabase Auth, PostgREST, Storage, Realtime,
+Deno Edge Function or HTTP test. Concurrent spam rate limits, production
+grants, live external services, device-level acceptance and rollout/rollback
+remain unverified; all require separate authorization. Continue to preserve
+the original staging and release instructions.
