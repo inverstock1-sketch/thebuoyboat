@@ -44,7 +44,7 @@ function harness(){
   async put(k,r){if(installing)preload.push(new URL(k.url).pathname);entries.set(key(k),r)}
  };
  const self={location:{origin},addEventListener(name,fn){handlers[name]=fn},skipWaiting:async()=>{},clients:{claim:async()=>{}}};
- const caches={open:async()=>cache,keys:async()=>['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','unrelated'],delete:async k=>{deleted.push(k)}};
+ const caches={open:async()=>cache,keys:async()=>['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','buoyboat-v13','unrelated'],delete:async k=>{deleted.push(k)}};
  const fetch=async(k,opts)=>{if(installing){assert.equal(k.credentials,'omit');return response(new URL(k.url).pathname,networkStatus)}requests.push([key(k),opts]);if(!online)throw Error('offline');return response('network',networkStatus)};
  vm.runInNewContext(read('sw.js').toString(),{self,caches,fetch,URL,Response,Request,Promise});
  return {preload,entries,deleted,requests,offline(){online=false},status(n){networkStatus=n},headers(v){networkHeaders=v},redirect(v){redirected=v},response,key,async event(name){installing=name==='install';let pending;handlers[name]({waitUntil(p){pending=p}});try{await pending}finally{installing=false}},request(path,mode='same-origin',method='GET',headers={}){let result;handlers.fetch({request:{url:key(path),mode,method,headers:new Headers(headers)},respondWith(p){result=p}});return result}};
@@ -52,7 +52,7 @@ function harness(){
 test('install precaches all essential assets but not demo JPEGs; activation only deletes older app caches',async()=>{
  const h=harness();await h.event('install');await h.event('activate');
  for(const p of h.preload)assert(p==='/'||existsSync(new URL(p.slice(1),root)),p);
- assert.deepEqual(h.deleted,['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12']);
+ assert.deepEqual(h.deleted,['buoyboat-v5','buoyboat-v6','buoyboat-v7','buoyboat-v8','buoyboat-v9','buoyboat-v10','buoyboat-v11','buoyboat-v12','buoyboat-v13']);
  for(const b of bundles)assert(h.preload.includes('/'+b[1]));
  assert(!h.preload.some(p=>p.includes('tbb-demo')));
 });
