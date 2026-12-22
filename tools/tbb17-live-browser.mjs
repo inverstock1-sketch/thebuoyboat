@@ -27,7 +27,7 @@ export function disposable(env=process.env){
 }
 export async function executeLive({chromium,config,sdkPath,executablePath,evidenceFile}){
  if(!disposable())throw Error('Hosted disposable CI only');
- const r={stage:'TBB-19',scope:'Actual Chrome + local Supabase services, synthetic browser signup, profile, publication, chat and logout. No production access.',commit:process.env.GITHUB_SHA,status:'BLOCKED',checks:[],blockedExternal:0,externalResponses:0,pageErrors:0,apiResponses:{},screenshots:[]};
+ const r={stage:'TBB-19',scope:'Actual Chrome + local Supabase services, synthetic browser signup, profile, publication, chat and logout. No production access.',commit:process.env.GITHUB_SHA,status:'BLOCKED',checks:[],blockedExternal:0,externalResponses:0,pageErrors:0,apiResponses:{},apiHttpStatus:{},screenshots:[]};
  let browser,preview,substep=null;const contexts=[];
  const trace=label=>{substep=label;console.log('TBB17 detail: '+label)};
  const save=()=>writeFile(evidenceFile,JSON.stringify(r,null,2)+'\n');
@@ -48,22 +48,29 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
  async function newPage(){
   const c=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'});contexts.push(c);
   await c.route('**/*',route=>{if(permitLiveRequest(route.request().url(),preview.origin))return route.continue();r.blockedExternal++;return route.abort()});
-  c.on('response',res=>{if(!permitLiveRequest(res.url(),preview.origin))r.externalResponses++;else if(new URL(res.url()).origin===ORIGIN){const service=new URL(res.url()).pathname.split('/')[1];r.apiResponses[service]=(r.apiResponses[service]||0)+1}});
+  c.on('response',res=>{if(!permitLiveRequest(res.url(),preview.origin))r.externalResponses++;else if(new URL(res.url()).origin===ORIGIN){const service=new URL(res.url()).pathname.split('/')[1];r.apiResponses[service]=(r.apiResponses[service]||0)+1;const status=service+':'+res.status();r.apiHttpStatus[status]=(r.apiHttpStatus[status]||0)+1}});
   const p=await c.newPage();p.setDefaultTimeout(12000);p.setDefaultNavigationTimeout(20000);p.on('pageerror',()=>r.pageErrors++);
   return p;
  }
  async function nav(p,query=''){const target=preview.origin+'/'+query+'#tienda';if(p.url()===target)await p.reload({waitUntil:'load'});else await p.goto(target,{waitUntil:'load'});await ready(p)}
  async function auth(p,role,up){
-  const a=creds[role];await nav(p,up?'?registro=1':'?login=1');await loc(p,'#authForm').waitFor();
-  await fill(p,'#auEmail',a.email);await fill(p,'#auPass',a.password);await click(p,'#auGo');
-  await p.waitForFunction(()=>!!LIVE.uid);
-  if(!up){await p.waitForFunction(()=>LIVE.status==='ok'&&profileOK());await hidden(p);return}
-  await loc(p,'#acctForm').waitFor();await fill(p,'#aFull',a.name);await fill(p,'#aPhone',a.phone);
+  const a=creds[role];
+  try{
+  trace('auth '+role+' navigate and wait for catalog');await nav(p,up?'?registro=1':'?login=1');
+  trace('auth '+role+' wait for visible auth form');await loc(p,'#authForm').waitFor();assert.equal(await loc(p,'[data-au][aria-selected=true]').getAttribute('data-au'),up?'up':'in');
+  trace('auth '+role+' fill form and submit');await fill(p,'#auEmail',a.email);await fill(p,'#auPass',a.password);await click(p,'#auGo');
+  trace('auth '+role+' await authenticated session');await p.waitForFunction(()=>!!LIVE.uid);
+  if(!up){trace('auth login ready');await p.waitForFunction(()=>LIVE.status==='ok'&&profileOK());await hidden(p);return}
+  trace('auth '+role+' wait for visible profile form');await loc(p,'#acctForm').waitFor();await fill(p,'#aFull',a.name);await fill(p,'#aPhone',a.phone);
   if(role==='seller'){
    for(const [sel,v] of [['#dobD','01'],['#dobM','01'],['#dobY','1980']])await loc(p,sel).selectOption(v);
    await fill(p,'#aAddr',privateAddress);await fill(p,'#aCity','Miami');await fill(p,'#aState','FL');await fill(p,'#aZip','33101');await fill(p,'#aCountry','United States');await fill(p,'#aName','QA marine seller');
   }
-  await click(p,'#acctForm button[type=submit]');await p.waitForFunction(s=>s?sellerOK():profileOK(),role==='seller');await hidden(p);await ready(p);
+  trace('auth '+role+' submit profile and verify readiness');await click(p,'#acctForm button[type=submit]');await p.waitForFunction(s=>s?sellerOK():profileOK(),role==='seller');await hidden(p);await ready(p);
+  }catch(e){
+   r.authDiagnostic=await p.evaluate(()=>({liveStatus:typeof LIVE==='object'?LIVE.status:'missing',liveOn:typeof LIVE==='object'&&LIVE.on,authenticated:typeof LIVE==='object'&&!!LIVE.uid,modalKind:document.querySelector('#modal')?.dataset.kind||'',scrimHidden:document.querySelector('#scrim')?.hidden,authFormPresent:!!document.querySelector('#authForm'),profileFormPresent:!!document.querySelector('#acctForm'),authTab:document.querySelector('[data-au][aria-selected="true"]')?.dataset.au||'',queryLogin:new URL(location.href).searchParams.has('login'),querySignup:new URL(location.href).searchParams.has('registro'),toastVisible:!document.querySelector('#toast')?.hidden,authMessagePresent:!!document.querySelector('#auMsg')?.textContent})).catch(()=>null);
+   throw e;
+  }
  }
  async function menu(p,k){await click(p,'#acctBtn');await click(p,'#acctMenu [data-menu="'+k+'"]')}
  async function logout(p){await menu(p,'out');await p.waitForFunction(()=>!LIVE.uid&&!LIVE.priv&&!LIVE.me&&MSG.convs.length===0);await hidden(p);await ready(p)}
@@ -72,6 +79,8 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
  async function send(p,text){await fill(p,'#chatIn',text);await click(p,'#chatForm button[type=submit]');await p.waitForFunction(t=>document.querySelector('#chatList')?.textContent.includes(t),text)}
  async function inbox(p){await menu(p,'msgs');await loc(p,'#modal[data-kind="msgs"]').waitFor()}
  try{
+  const catalog=await fetch(ORIGIN+'/rest/v1/seller_catalog?select=id,data&limit=5000',{headers:{apikey:config.key,Authorization:'Bearer '+config.key},redirect:'error',signal:AbortSignal.timeout(10000)});
+  r.catalogPreflightHttp=catalog.status;assert.equal(catalog.status,200);assert(Array.isArray(await catalog.json()));
   preview=await startLivePreview({config,sdkPath});browser=await chromium.launch({executablePath,headless:true});r.browser=browser.version();r.status='FAIL';
   const seller=await newPage(),buyer=await newPage(),outsider=await newPage(),anon=await newPage();
   let sellerId,anonPhoto;
