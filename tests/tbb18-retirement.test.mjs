@@ -68,3 +68,59 @@ test('deferred extension preserves an in-flight core catalog load sequence',asyn
  release();await started;assert.equal(LIVE.status,'ok');
  await vm.runInContext('loadSellers()',ctx);assert.equal(vm.runInContext('loadSellers.seq',ctx),2);
 });
+
+test('owner queue drains multiple batches, enforces 200-key budget and does not touch unconfirmed keys',async()=>{
+ const names=Array.from({length:205},(_,i)=>i.toString(16).padStart(32,'0')+'.jpg');
+ let queue=[...names],calls=[],reads=0;
+ const LIVE={uid:'A',epoch:1};
+ LIVE.sb={rpc:async()=>{reads++;return {data:queue.slice(0,50),error:null}},storage:{from:bucket=>{assert.equal(bucket,'photos');return {remove:async keys=>{assert(keys.length<=50);calls.push([...keys]);assert.deepEqual([...keys],queue.slice(0,50));queue=queue.slice(keys.length);return {error:null}}}}}};
+ const ctx=vm.createContext({LIVE,sessionSnapshot:()=>({uid:LIVE.uid,epoch:LIVE.epoch,sb:LIVE.sb}),sessionCurrent:s=>s.uid===LIVE.uid&&s.epoch===LIVE.epoch&&s.sb===LIVE.sb});
+ vm.runInContext(helper,ctx);
+ assert.equal(await vm.runInContext('flushRetiredPhotos()',ctx),false);
+ assert.equal(calls.length,4);assert.equal(reads,5);assert.deepEqual(queue,names.slice(200));
+ assert.equal(await vm.runInContext('flushRetiredPhotos()',ctx),true);
+ assert.equal(calls.length,5);assert.deepEqual(queue,[]);
+ assert.deepEqual(calls.flat(),names);
+});
+
+function writeHarness(){
+ const calls=[],warnings=[];let next='a'.repeat(32),success=false,uploadGate=null,writeGate=null,reference=false,queue=[],rpcError=false;
+ const LIVE={uid:'A',sessionEpoch:1,status:'ok',me:{products:[]},assets:{async upload(){const id=next;if(uploadGate)await uploadGate;return {id}}}};
+ const originalUpload=LIVE.assets.upload;
+ LIVE.sb={rpc:async(name,params)=>{calls.push({name,keys:params?.keys?[...params.keys]:null,uid:LIVE.uid});if(name==='tbb_retire_unattached_photos'){if(rpcError)return {error:{code:'synthetic'},data:null};if(reference)return {data:[],error:null};queue.push(...params.keys);return {data:[...params.keys],error:null}}return {data:queue.slice(0,50),error:null}},storage:{from(bucket){assert.equal(bucket,'photos');return{remove:async keys=>{calls.push({name:'remove',keys:[...keys],uid:LIVE.uid});queue=queue.filter(k=>!keys.includes(k));return {error:null}}}}}};
+ const S={edit:{gone:[]}},ctx=vm.createContext({LIVE,S,T:{en:{},es:{}},sessionSnapshot:()=>({uid:LIVE.uid,epoch:LIVE.sessionEpoch,sb:LIVE.sb}),sessionCurrent:s=>s.uid===LIVE.uid&&s.epoch===LIVE.sessionEpoch&&s.sb===LIVE.sb,toast:x=>warnings.push(x),t:k=>k,sid:String,photosOf:x=>x.photos||[],
+  liveAdd:async()=>{await LIVE.assets.upload({});if(writeGate)await writeGate;return success},
+  saveEdit:async()=>{await LIVE.assets.upload({});if(writeGate)await writeGate;return success},
+  delItem:async()=>{},loadSellers:async()=>{}});
+ vm.runInContext(core,ctx);
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ return {LIVE,calls,warnings,tick,originalUpload,run:(name='liveAdd')=>vm.runInContext(name+'()',ctx),
+  config:x=>{if('next' in x)next=x.next;if('success' in x)success=x.success;if('uploadGate' in x)uploadGate=x.uploadGate;if('writeGate' in x)writeGate=x.writeGate;if('reference' in x)reference=x.reference;if('rpcError' in x)rpcError=x.rpcError}};
+}
+test('failed creation and editing retire only their newly uploaded keys; successful saves preserve them',async()=>{
+ const h=writeHarness();await h.tick();h.calls.length=0;
+ assert.equal(await h.run(),false);await h.tick();
+ assert.equal(h.LIVE.assets.upload,h.originalUpload);
+ assert.deepEqual(h.calls.map(x=>x.name),['tbb_retire_unattached_photos','tbb_pending_photo_retirements','remove','tbb_pending_photo_retirements']);
+ assert.deepEqual(h.calls[0].keys,[key]);assert.deepEqual(h.calls[2].keys,[key]);
+ h.calls.length=0;h.config({next:'b'.repeat(32),success:true});
+ assert.equal(await h.run('saveEdit'),true);await h.tick();assert.deepEqual(h.calls,[]);
+ h.config({next:'c'.repeat(32),success:false,reference:true});
+ assert.equal(await h.run('saveEdit'),false);await h.tick();
+ assert.deepEqual(h.calls.map(x=>x.name),['tbb_retire_unattached_photos']);
+ assert.deepEqual(h.calls[0].keys,['c'.repeat(32)+'.jpg']);
+ h.calls.length=0;h.config({next:'d'.repeat(32),reference:false,rpcError:true});
+ assert.equal(await h.run(),false);await h.tick();
+ assert.deepEqual(h.calls.map(x=>x.name),['tbb_retire_unattached_photos']);assert(h.warnings.includes('photoOrphanPending'));
+});
+test('overlapping writes are rejected and account switch cannot retire prior-session uploads',async()=>{
+ const h=writeHarness();await h.tick();h.calls.length=0;
+ let release;const gate=new Promise(r=>release=r);h.config({uploadGate:gate});
+ const pending=h.run();
+ assert.equal(await h.run('saveEdit'),false);assert(h.warnings.includes('photoSaveBusy'));
+ h.LIVE.uid='B';h.LIVE.sessionEpoch++;
+ h.config({next:'b'.repeat(32),uploadGate:null,success:true});
+ assert.equal(await h.run(),true);
+ release();await pending;await h.tick();
+ assert.deepEqual(h.calls,[]);assert.equal(h.LIVE.assets.upload,h.originalUpload);
+});

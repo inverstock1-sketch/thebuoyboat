@@ -287,3 +287,22 @@ No production deployment. The current candidate requires complete actual API
 and browser validation, physical iOS/Android tests, and an authorized staging
 and rollout plan. Existing public CDN cache behavior and legacy ownership
 must be investigated before claiming a complete production photo erasure.
+
+
+### TBB-20 — bounded retirement and failed publication
+
+The proposed development extension drains up to four owner-only batches
+(50 keys each) per pass, rechecks the ledger after each Storage call, and
+coalesces simultaneous cleanup requests. New upload tracking is scoped to
+one authenticated listing operation: when an unsuccessful listing save
+returns, only the exact new keys observed by that operation are sent to the
+existing owner-only unattached-photo RPC. Existing listing references and
+other accounts remain protected by the server locks and ownership checks.
+Unknown upload outcomes, closed tabs, account changes, and owners who never
+return are not claimed as automatically cleaned. No arbitrary bucket scans.
+
+The 15-step integrated browser suite adds one synthetic rejected catalog
+write while using real local Storage upload, public read and retirement.
+The rejected write is the only injected response. Before/after HTTP status
+and the lack of a published listing are mandatory. Neither this test nor
+the client module runs against production in the development laboratory.

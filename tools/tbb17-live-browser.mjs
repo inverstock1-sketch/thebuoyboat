@@ -19,6 +19,7 @@ export const checks=Object.freeze([
  'Outsider inbox excludes private chat',
  'Seller edits listing; independent browser sees updated listing',
  'Seller deletes listing; independent browser no longer sees it and old public photo is unavailable',
+ 'Rejected synthetic listing save retires its newly uploaded Storage photo',
  'Account switch clears private UI, old messages and ownership flags',
  'No external HTTP responses or unexpected page JavaScript errors'
 ]);
@@ -27,7 +28,7 @@ export function disposable(env=process.env){
 }
 export async function executeLive({chromium,config,sdkPath,executablePath,evidenceFile}){
  if(!disposable())throw Error('Hosted disposable CI only');
- const r={stage:'TBB-19',scope:'Actual Chrome + local Supabase services, synthetic browser signup, profile, publication, chat and logout. No production access.',commit:process.env.GITHUB_SHA,status:'BLOCKED',checks:[],blockedExternal:0,externalResponses:0,pageErrors:0,apiResponses:{},apiHttpStatus:{},screenshots:[]};
+ const r={stage:'TBB-20',scope:'Actual Chrome + local Supabase services, synthetic browser signup, profile, publication, chat and logout. No production access.',commit:process.env.GITHUB_SHA,status:'BLOCKED',checks:[],blockedExternal:0,externalResponses:0,pageErrors:0,apiResponses:{},apiHttpStatus:{},screenshots:[]};
  let browser,preview,substep=null;const contexts=[];
  const trace=label=>{substep=label;console.log('TBB17 detail: '+label)};
  const save=()=>writeFile(evidenceFile,JSON.stringify(r,null,2)+'\n');
@@ -147,8 +148,57 @@ export async function executeLive({chromium,config,sdkPath,executablePath,eviden
    }while(Date.now()<deadline);
    assert([400,404].includes(r.retiredPhotoHttp),'Old public photo still accessible');
   });
-  await note(12,async()=>{await logout(seller);assert.equal(await seller.evaluate(()=>document.querySelector('#modal').textContent),'');await auth(seller,'outsider',false);await inbox(seller);assert.equal(await loc(seller,'#modal [data-conv]').count(),0);const body=await seller.locator('body').innerText();assert(!body.includes(message)&&!body.includes(privateAddress)&&!body.includes(reply));assert(await seller.evaluate(()=>!LIVE.owner&&!LIVE.prods.some(p=>p.mine)))});
-  await note(13,async()=>{assert.equal(r.externalResponses,0);assert.equal(r.pageErrors,0);for(const k of ['auth','rest','storage'])assert(r.apiResponses[k]>0)});
+  await note(12,async()=>{
+   // Inject only a deterministic rejection of one synthetic seller upsert.
+   // The upload, public read and retirement RPC/Storage calls are real.
+   const failedTitle=title+' rejected',failedPart=part+'-REJECT';
+   trace('open new synthetic listing form');await click(seller,'#sellProdBtn');await loc(seller,'#pTitleIn').waitFor();
+   for(const [sel,value] of [['#pTitleIn',failedTitle],['#pPriceIn','25'],['#pPartIn',failedPart],['#pBrandIn','QA'],['#pDescIn','Synthetic failed publication']])await fill(seller,sel,value);
+   await loc(seller,'#pCatIn').selectOption('accesorios');await loc(seller,'#pCityIn').selectOption('miami');
+   const png=await seller.evaluate(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.fillStyle='#874f23';x.fillRect(0,0,32,32);return c.toDataURL('image/png').split(',')[1]});
+   await loc(seller,'#pPhotoIn').setInputFiles({name:'synthetic-rejected.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+   await loc(seller,'#agree_p').check();
+   const exact=url=>url.origin===ORIGIN&&url.pathname==='/rest/v1/sellers';
+   let photoUrl=null,rejected=0,probeFailed=false;
+   const inject=async route=>{
+    const req=route.request();
+    if(req.method()!=='POST')return route.fallback();
+    let body;try{body=req.postDataJSON()}catch{return route.fallback()}
+    const item=(Array.isArray(body)?body:[body]).flatMap(x=>Array.isArray(x?.data?.products)?x.data.products:[]).find(x=>x.title===failedTitle&&x.part===failedPart);
+    if(!item)return route.fallback();
+    rejected++;
+    try{
+     assert(Array.isArray(item.photos));const uploaded=item.photos.filter(f=>typeof f?.a==='string'&&/^[a-f0-9]{32}$/.test(f.a));
+     assert.equal(uploaded.length,1);
+     photoUrl=ORIGIN+'/storage/v1/object/public/photos/'+uploaded[0].a+'.jpg';
+     const before=await fetch(photoUrl,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4000)});
+     r.failedUploadBeforeHttp=before.status;assert.equal(before.status,200);
+     const bytes=Buffer.from(await before.arrayBuffer());assert.equal(bytes.subarray(0,2).toString('hex'),'ffd8');
+    }catch(e){probeFailed=true}
+    return route.fulfill({status:403,headers:{'access-control-allow-origin':preview.origin,'content-type':'application/json'},body:JSON.stringify({code:'42501',message:'Synthetic listing write rejected by test'})});
+   };
+   await seller.route(exact,inject);
+   try{
+    trace('submit and reject only synthetic catalog write');
+    const response=seller.waitForResponse(res=>exact(new URL(res.url()))&&res.request().method()==='POST'&&res.status()===403);
+    await loc(seller,'#prodForm').evaluate(f=>f.requestSubmit());await response;
+    assert.equal(rejected,1);assert(!probeFailed&&photoUrl);
+    await seller.waitForFunction(t=>!!LIVE.me&&!LIVE.me.products.some(p=>p.title===t),failedTitle);
+    trace('verify only newly uploaded photograph disappears');
+    const deadline=Date.now()+12000;
+    do{
+     const res=await fetch(photoUrl,{cache:'no-store',redirect:'error',signal:AbortSignal.timeout(4000)});
+     r.failedUploadAfterHttp=res.status;await res.arrayBuffer();
+     if([400,404].includes(res.status))break;
+     assert.equal(res.status,200);
+     await new Promise(resolve=>setTimeout(resolve,300));
+    }while(Date.now()<deadline);
+    assert([400,404].includes(r.failedUploadAfterHttp),'Failed publication photo still accessible');
+    await nav(anon);assert(await anon.evaluate(t=>!LIVE.prods.some(p=>p.title===t),failedTitle));
+   }finally{await seller.unroute(exact,inject)}
+  });
+  await note(13,async()=>{await logout(seller);assert.equal(await seller.evaluate(()=>document.querySelector('#modal').textContent),'');await auth(seller,'outsider',false);await inbox(seller);assert.equal(await loc(seller,'#modal [data-conv]').count(),0);const body=await seller.locator('body').innerText();assert(!body.includes(message)&&!body.includes(privateAddress)&&!body.includes(reply));assert(await seller.evaluate(()=>!LIVE.owner&&!LIVE.prods.some(p=>p.mine)))});
+  await note(14,async()=>{assert.equal(r.externalResponses,0);assert.equal(r.pageErrors,0);for(const k of ['auth','rest','storage'])assert(r.apiResponses[k]>0)});
   r.status='PASS';
  }catch(e){r.reason=e?.name==='TimeoutError'?'Browser wait timed out':e?.name==='AssertionError'?'Acceptance assertion failed':'Browser or service initialization/operation failed'}
  finally{for(const c of contexts)try{await c.close()}catch{r.status='FAIL'};if(browser)try{await browser.close()}catch{r.status='FAIL'};if(preview)try{await preview.close()}catch{r.status='FAIL'};await save()}

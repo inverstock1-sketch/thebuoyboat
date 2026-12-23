@@ -23,5 +23,5 @@ test('live preview only rewrites exact active candidate config and permits anony
 });
 test('actual browser runner gates all execution to exact disposable CI and names each acceptance check',()=>{
  const env={GITHUB_ACTIONS:'true',RUNNER_ENVIRONMENT:'github-hosted',GITHUB_REPOSITORY:'inverstock1-sketch/thebuoyboat',GITHUB_REF:'refs/heads/tbb/florida-development',TBB13_DISPOSABLE:'yes'};
- assert(disposable(env));for(const k of Object.keys(env))assert(!disposable({...env,[k]:'other'}));assert(!disposable({}));assert.equal(checks.length,14);assert.equal(new Set(checks).size,14);
+ assert(disposable(env));for(const k of Object.keys(env))assert(!disposable({...env,[k]:'other'}));assert(!disposable({}));assert.equal(checks.length,15);assert.equal(new Set(checks).size,15);
 });

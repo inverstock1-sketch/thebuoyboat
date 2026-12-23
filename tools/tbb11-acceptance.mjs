@@ -9,7 +9,7 @@ import {executeBrowser} from './tbb06-browser.mjs';
 import {executePg, discoverPg, cleanEnv} from './tbb08-postgres.mjs';
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const states=['PASS','FAIL','BLOCKED'];
-export const expected=Object.freeze({node:99,browser:14,sql:58});
+export const expected=Object.freeze({node:102,browser:14,sql:58});
 export function overall(statuses,requiredCount=4){
  return statuses.includes('FAIL')?'FAIL':statuses.length===requiredCount&&statuses.every(s=>s==='PASS')?'PASS':'BLOCKED';
 }
